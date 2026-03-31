@@ -7,6 +7,7 @@
 - [Renesas RA Zephyr Support](https://github.com/renesas/zephyr/wiki/Renesas-RA-Zephyr-Support)
 - [Renesas RX Zephyr Support](https://github.com/renesas/zephyr/wiki/Renesas-RX-Zephyr-Support)
 - [Renesas RZ Zephyr Support](https://github.com/renesas/zephyr/wiki/Renesas-RZ-Zephyr-Support)
+- [Renesas RH850 Zephyr Support](https://github.com/renesas/zephyr/wiki/Renesas-RH850-Zephyr-Support)
 
 ## Samples and Demo Hardware Configuration Reference
 
@@ -70,5 +71,13 @@
 * [RZ/G2UL-SMARC Sample and Demo hardware configuration](https://github.com/renesas/zephyr/wiki/RZG2UL%E2%80%90SMARC-Sample-and-Demo-hardware-configuration) <br>
 * [RZ/A3UL-SMARC Sample and Demo hardware configuration](https://github.com/renesas/zephyr/wiki/RZA3UL%E2%80%90SMARC-Sample-and-Demo-hardware-configuration) <br>
 * [RZ/A2M-EVK Sample and Demo hardware configuration](https://github.com/renesas/zephyr/wiki/RZA2M%E2%80%90EVK-Sample-and-Demo-hardware-configuration) <br>
+
+</details>
+
+<details>
+<summary>RH850 Sample and Demo Hardware configuration</summary>
+
+* [RH850-U2B-292PIN Sample and Demo hardware configuration](https://github.com/renesas/zephyr/wiki/RH850‐U2B‐292PIN-Sample-and-Demo-hardware-configuration) <br>
+* [RH850-U2B-468PIN Sample and Demo hardware configuration](https://github.com/renesas/zephyr/wiki/RH850‐U2B‐468PIN-Sample-and-Demo-hardware-configuration) <br>
 
 </details>

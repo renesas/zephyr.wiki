@@ -14,6 +14,7 @@ About detail support status of each MCU/MPU family please visit:
 - [Renesas RA Zephyr Support](https://github.com/renesas/zephyr/wiki/Renesas-RA-Zephyr-Support)
 - [Renesas RX Zephyr Support](https://github.com/renesas/zephyr/wiki/Renesas-RX-Zephyr-Support)
 - [Renesas RZ Zephyr Support](https://github.com/renesas/zephyr/wiki/Renesas-RZ-Zephyr-Support)
+- [Renesas RH850 Zephyr Support](https://github.com/renesas/zephyr/wiki/Renesas-RH850-Zephyr-Support)
 
 
 For any any request, discussion or concern related to Renesas Zephyr support you can contact Renesas FAE or contact us on [Renesas Zephyr discord channel](https://discord.com/channels/720317445772017664/941333129556279366)
