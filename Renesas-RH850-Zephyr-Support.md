@@ -7,20 +7,20 @@ The following content in this page describes current Zephyr support status for R
 
 ## List of supported RH850 devices on Zephyr
 
-| Device name | Status | Samples and demo Hardware connection|
+| Board name | Status | Samples and demo Hardware connection|
 | ----------- | ------ | ---------------- |
 | [Y-RH850-U2B-292PIN-PB-T1-V1][Y-RH850-U2B-292PIN-PB-T1-V1 link] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [ RH850-U2B-292PIN Sample and Demo hardware configuration][RH850-U2B-292PIN-HW connection] |
 | [Y-RH850-U2B-468PIN-PB-T1-V1][Y-RH850-U2B-468PIN-PB-T1-V1 link] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [ RH850-U2B-468PIN Sample and Demo hardware configuration][RH850-U2B-468PIN-HW connection] |
 
 ## HWIP support status:
 
-* RH850/U2B (G4MH): 292, 468 pins variant
+* RH850/U2B10 (G4MH): 292, 468 pins variant
 
 |Renesas HW IP| Mapping to Zephyr | Status | Board |
 | ----------- | --------- | ------------| ------ |
-| I/O Ports | [Pinctrl][Pinctrl] | *Available* | All available devices |
-| RLIN3 (UART) | [UART][UART]| *Available* | All available devices |
-| OSTM | [System Timer][System Timer] | *Available* | All available devices |
+| I/O Ports | [Pinctrl][Pinctrl] | *Planning for Zephyr v4.5* | All available devices |
+| RLIN3 (UART) | [UART][UART]| *Planning for Zephyr v4.5* | All available devices |
+| OSTM | [System Timer][System Timer] | *Planning for Zephyr v4.5* | All available devices |
 
 ## WIP integration branch information
 
@@ -31,9 +31,9 @@ The following content in this page describes current Zephyr support status for R
 
 [Y-RH850-U2B-292PIN-PB-T1-V1 link]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-u2b-292pin-pb-t1-v1>
 [Y-RH850-U2B-468PIN-PB-T1-V1 link]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-u2b-468pin-pb-t1-v1>
-[wip_rh850 branch]: <https://rcar-env.dgn.renesas.com/gitlab/mcu_fsp/mcu-zephyr-develop/zephyr/-/tree/wip_rh850>
-[RH850-U2B-292PIN-HW connection]: <>
-[RH850-U2B-468PIN-HW connection]: <>
+[wip_rh850 branch]: <https://github.com/renesas/zephyr/tree/wip_rh850>
+[RH850-U2B-292PIN-HW connection]: <https://github.com/renesas/zephyr/wiki/RH850‐U2B‐292PIN-Sample-and-Demo-hardware-configuration>
+[RH850-U2B-468PIN-HW connection]: <https://github.com/renesas/zephyr/wiki/RH850‐U2B‐468PIN-Sample-and-Demo-hardware-configuration>
 
 
 [GPIO]: <https://docs.zephyrproject.org/latest/hardware/peripherals/gpio.html>
