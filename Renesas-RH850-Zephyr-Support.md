@@ -22,6 +22,36 @@ The following content in this page describes current Zephyr support status for R
 | RLIN3 (UART) | [UART][UART]| *Planning for Zephyr v4.5* | All available devices |
 | OSTM | [System Timer][System Timer] | *Planning for Zephyr v4.5* | All available devices |
 
+## Build and Flash guideline
+
+For required tool and environment setup to develop Zephyr, please check: [Getting started guide](https://docs.zephyrproject.org/latest/develop/getting_started/index.html)
+
+Currently RH850 arch hasn't support on Zephyr SDK yet, so we need to setup IAR RH850 toolchain.
+
+Following step are required for build and flashing Zephyr binary image to RH850 board.
+
+**Software preparation:**
+- Download and install a release v3.20.1 or newer of IAR toolchain for RH850: https://www.iar.com/embedded-development-tools
+- Download and install Renesas Flash Programmer: https://www.renesas.com/en/software-tool/renesas-flash-programmer-programming-gui
+
+**NOTE:** Please make sure that the installed software are added into environment PATH
+
+**Build environment setup:**
+
+- Set Zephyr toolchain variant to IAR: `$ export ZEPHYR_TOOLCHAIN_VARIANT=iar`
+
+- Export IAR toolchain PATH for Zephyr build system:   `$ export IAR_TOOLCHAIN_PATH=<path/to/your/rh850>`
+
+  e.g
+
+  `$ export IAR_TOOLCHAIN_PATH=/opt/toolchains/IAR/ewrh850-3.20.1/bin/rh850`
+
+**Build command:**
+  `$ west build -b pb_rh850u2b_292pin -p always samples/hello_world`
+
+**Flash command:**
+  `$ west flash`
+
 ## WIP integration branch information
 
 | Branch name | Information |
