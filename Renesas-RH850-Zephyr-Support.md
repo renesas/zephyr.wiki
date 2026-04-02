@@ -2,8 +2,11 @@ The following content in this page describes current Zephyr support status for R
 
 ## Table of contents
 
-* [List of supported RH850 devices on Zephyr](#list-of-supported-rh850-devices-on-zephyr)
-* [HWIP support status](#hwip-support-status)
+- [Table of contents](#table-of-contents)
+- [List of supported RH850 devices on Zephyr](#list-of-supported-rh850-devices-on-zephyr)
+- [HWIP support status:](#hwip-support-status)
+- [Build and Flash guideline](#build-and-flash-guideline)
+- [WIP integration branch information](#wip-integration-branch-information)
 
 ## List of supported RH850 devices on Zephyr
 
@@ -18,9 +21,9 @@ The following content in this page describes current Zephyr support status for R
 
 |Renesas HW IP| Mapping to Zephyr | Status | Board |
 | ----------- | --------- | ------------| ------ |
-| I/O Ports | [Pinctrl][Pinctrl] | *Planning for Zephyr v4.5* | All available devices |
-| RLIN3 (UART) | [UART][UART]| *Planning for Zephyr v4.5* | All available devices |
-| OSTM | [System Timer][System Timer] | *Planning for Zephyr v4.5* | All available devices |
+| I/O Ports | [Pinctrl][Pinctrl] | Available on Renesas [wip_rh850][wip_rh850 branch] branch, *planning for Zephyr v4.5* | All available devices |
+| RLIN3 (UART) | [UART][UART]| Available on Renesas [wip_rh850][wip_rh850 branch] branch, *planning for Zephyr v4.5* | All available devices |
+| OSTM | [System Timer][System Timer] | Available on Renesas [wip_rh850][wip_rh850 branch] branch, *planning for Zephyr v4.5* | All available devices |
 
 ## Build and Flash guideline
 
