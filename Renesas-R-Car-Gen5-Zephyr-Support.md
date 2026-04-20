@@ -55,3 +55,25 @@ At this time, no direct flashing method is officially supported by this Zephyr p
    * Build command:
        * `west build -p always -b rcar_ironhide_x5h/r8a7800/r52 tests/drivers/uart/uart_basic_api`
 
+
+[wip_rcarsoc branch]: <https://github.com/renesas/zephyr/tree/wip_rcarsoc>
+
+[GPIO]: <https://docs.zephyrproject.org/latest/hardware/peripherals/gpio.html>
+[UART]: <https://docs.zephyrproject.org/latest/hardware/peripherals/uart.html>
+[SPI]: <https://docs.zephyrproject.org/latest/hardware/peripherals/uart.html>
+[I2C]: <https://docs.zephyrproject.org/latest/hardware/peripherals/i2c.html>
+[PWM]: <https://docs.zephyrproject.org/latest/hardware/peripherals/pwm.html>
+[Counter]: <https://docs.zephyrproject.org/latest/hardware/peripherals/counter.html>
+[ADC]: <https://docs.zephyrproject.org/latest/hardware/peripherals/adc.html>
+[Flash]: <https://docs.zephyrproject.org/latest/hardware/peripherals/flash.html>
+[System Timer]: <https://docs.zephyrproject.org/latest/doxygen/html/group__clock__apis.html>
+[Clock Control]: <https://docs.zephyrproject.org/latest/hardware/peripherals/clock_control.html>
+[DMA]: <https://docs.zephyrproject.org/latest/hardware/peripherals/dma.html>
+[CAN]: <https://docs.zephyrproject.org/latest/hardware/peripherals/can/index.html>
+[Pinctrl]: <https://docs.zephyrproject.org/latest/hardware/pinctrl/index.html>
+[MBOX]: <https://docs.zephyrproject.org/latest/hardware/peripherals/mbox.html>
+[Ethernet]: <https://docs.zephyrproject.org/latest/connectivity/networking/api/ethernet.html>
+[USB]: <https://docs.zephyrproject.org/latest/connectivity/usb/index.html>
+[I2S]: <https://docs.zephyrproject.org/latest/hardware/peripherals/audio/i2s.html>
+[RTC]: <https://docs.zephyrproject.org/latest/hardware/peripherals/rtc.html>
+[Watchdog]: <https://docs.zephyrproject.org/latest/hardware/peripherals/watchdog.html>
