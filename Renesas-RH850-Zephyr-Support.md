@@ -1,43 +1,93 @@
 The following content in this page describes current Zephyr support status for Renesas RH850 Automotive MCU family, for detail about RH850 MCUs, please visit [RH850 Automotive Microcontrollers (MCUs)](https://www.renesas.com/en/products/microcontrollers-microprocessors/rh850-automotive-mcus)
 
-## Table of contents
+# Table of contents
 
 - [Table of contents](#table-of-contents)
-- [List of supported RH850 devices on Zephyr](#list-of-supported-rh850-devices-on-zephyr)
-- [HWIP support status:](#hwip-support-status)
+- [Overview](#overview)
+  - [System Requirements](#system-requirements)
+  - [Supported Device List](#supported-device-list)
+  - [Supported Board List](#supported-board-list)
+  - [HWIP and Driver List](#hwip-and-driver-list)
 - [Build and Flash guideline](#build-and-flash-guideline)
-- [WIP integration branch information](#wip-integration-branch-information)
+- [Limitations](#limitations)
+- [Next Release](#next-release)
 
-## List of supported RH850 devices on Zephyr
+---------------------------------------------------------------------------------
 
-| Board name | Status | Samples and demo Hardware connection|
-| ----------- | ------ | ---------------- |
-| [Y-RH850-U2B-292PIN-PB-T1-V1][Y-RH850-U2B-292PIN-PB-T1-V1 link] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [ RH850-U2B-292PIN Sample and Demo hardware configuration][RH850-U2B-292PIN-HW connection] |
-| [Y-RH850-U2B-468PIN-PB-T1-V1][Y-RH850-U2B-468PIN-PB-T1-V1 link] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [ RH850-U2B-468PIN Sample and Demo hardware configuration][RH850-U2B-468PIN-HW connection] |
+# Overview
 
-## HWIP support status:
+This page describes the content of Renesas RH850 MCU Zephyr components, restrictions and points for caution.  <br> This product is an Alpha version of the product under development.  Please read the following notes carefully before using this product.
 
-* RH850/U2B10 (G4MH): 292, 468 pins variant
+## System Requirements
 
-|Renesas HW IP| Mapping to Zephyr | Status | Board |
-| ----------- | --------- | ------------| ------ |
-| I/O Ports | [Pinctrl][Pinctrl] | Available on Renesas [wip_rh850][wip_rh850 branch] branch, *planning for Zephyr v4.5* | All available devices |
-| RLIN3 (UART) | [UART][UART]| Available on Renesas [wip_rh850][wip_rh850 branch] branch, *planning for Zephyr v4.5* | All available devices |
-| OSTM | [System Timer][System Timer] | Available on Renesas [wip_rh850][wip_rh850 branch] branch, *planning for Zephyr v4.5* | All available devices |
+The Renesas RH850 MCU is currently supported on [Zephyr v4.4.0](https://docs.zephyrproject.org/4.4.0/).
 
-## Build and Flash guideline
+**Supported Host OS**
+- Ubuntu version 24.04 LTS and later
+- Windows 10 or 11
 
-For required tool and environment setup to develop Zephyr, please check: [Getting started guide](https://docs.zephyrproject.org/latest/develop/getting_started/index.html)
+**Development Environments**
 
-Currently RH850 arch hasn't support on Zephyr SDK yet, so we need to setup IAR RH850 toolchain.
+For development environment setup, please refer to the [Getting started](https://docs.zephyrproject.org/4.4.0/develop/getting_started/index.html) for Zephyr v4.4.0.
 
-Following step are required for build and flashing Zephyr binary image to RH850 board.
+For getting the Zephyr source code step, please use the following command instead of the default west initialization command to get [wip_rh850][wip_rh850 branch] repository:
 
-**Software preparation:**
+- **Replace**: west init ~/zephyrproject, 
+- **by**: west init -m https://github.com/renesas/zephyr.git --mr wip_rh850
+
+**Additional Software Preparation:**
 - Download and install a release v3.20.1 or newer of IAR toolchain for RH850: https://www.iar.com/embedded-development-tools
 - Download and install Renesas Flash Programmer: https://www.renesas.com/en/software-tool/renesas-flash-programmer-programming-gui
 
-**NOTE:** Please make sure that the installed software are added into environment PATH
+**NOTE:**
+- Please make sure that the installed softwares are added into environment PATH
+- IAR tool chain is commercial of toolchain suit so please register IAR license before to use it in this product. Please refer below related IAR toolchain:
+  - https://www.iar.com/support/iar-educational-license/
+  - https://docs.zephyrproject.org/latest/develop/toolchains/iar_arm_toolchain.html
+
+**Work In Progress (WIP) branch**
+
+| Branch name | Information |
+| ------ | ------ |
+| [ZephyrOs:wip_rh850][wip_rh850 branch] | Includes Zephyr OS, device drivers, board support, and related components.|
+| [hal_renesas:wip_rh850][wip_rh850 HAL branch] | Includes the HAL layer of Renesas RH850 Automotive MCU FSP source code|
+
+## Supported Device List
+
+| Group name    | Number of pins | Chip Part Number/SoC Name | Chip Version |
+| ------------- | -------------- | ---------------- | ------------ |
+| RH850 U2B10   | 292            | R7F70254xAFABB-C | T.B.D        |
+| RH850 U2B10   | 468            | R7F70254xAFABG-C | T.B.D        |
+| RH850 U2B10   | 468            | R7F70254xFABG-C  | T.B.D        |
+| RH850 U2C8    | 292            | R7F702600AFABB-C | T.B.D        |
+| RH850 U2C8    | 292            | R7F702600FABB-C  | T.B.D        |
+
+## Supported Board List
+
+| Board name (Zephyr board name) | Status | Samples and demo Hardware connection|
+| ----------- | ------ | ---------------- |
+| [Y-RH850-U2B-292PIN-PB-T1-V1][Y-RH850-U2B-292PIN-PB-T1-V1 link] (pb_rh850u2b_292pin) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [ RH850-U2B-292PIN Sample and Demo hardware configuration][RH850-U2B-292PIN-HW connection] |
+| [Y-RH850-U2B-468PIN-PB-T1-V1][Y-RH850-U2B-468PIN-PB-T1-V1 link] (pb_rh850u2b_468pin) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [ RH850-U2B-468PIN Sample and Demo hardware configuration][RH850-U2B-468PIN-HW connection] |
+| [Y-RH850-U2C-292PIN-PB-T1-V1][Y-RH850-U2C-292PIN-PB-T1-V1 link] (pb_rh850u2c_292pin) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [ RH850-U2C-292PIN Sample and Demo hardware configuration][RH850-U2C-292PIN-HW connection] |
+
+## HWIP and Driver List
+
+|Renesas HW IP| Mapping to Zephyr | Status | Board |
+| ----------- | --------- | ------------| ------ |
+| I/O Ports | [GPIO][GPIO] <br> [Pinctrl][Pinctrl] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
+| RLIN3 (UART) | [UART][UART]| Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
+| OSTM | [System Timer][System Timer] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
+| External Interrupt | Interrupt Controller | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
+| Ethernet T1S | [Ethernet][Ethernet] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | only RH850 U2C8 |
+| Ethernet PHY | [Ethernet][Ethernet] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | only RH850 U2C8 |
+
+--------------------------------------------------------------------------------------------------------------------
+
+# Build and Flash guideline
+
+Following steps are required for build and flashing Zephyr binary image to Renesas RH850 MCU U2x board.
+
+Currently RH850 arch hasn't support on Zephyr SDK yet, so we need to setup IAR RH850 toolchain.
 
 **Build environment setup:**
 
@@ -49,24 +99,42 @@ Following step are required for build and flashing Zephyr binary image to RH850 
 
   `$ export IAR_TOOLCHAIN_PATH=/opt/toolchains/IAR/ewrh850-3.20.1/bin/rh850`
 
-**Build command:**
-  `$ west build -b pb_rh850u2b_292pin -p always samples/hello_world`
+**Build command:** 
+- When executing the build command on a different board, replace the board name/SoC name (pb_rh850u2b_292pin/r7f70254xafabb-c) with the corresponding target values. 
+   - Please refer to the [Supported Device List](#supported-device-list) table for the list of supported SoC name.
+   - Please refer to the [Supported Board List](#supported-board-list) table for the list of supported Board name.
+  
+  e.g:  `$ west build -b pb_rh850u2b_292pin/r7f70254xafabb-c -p always samples/hello_world`
+
+- Once the build is completed successfully, apply the common flash command as described below:
 
 **Flash command:**
-  `$ west flash`
+  `$ west flash -- --tool-opt="-auth id FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF -osc 20“`
 
-## WIP integration branch information
+---------------------------------------------------------------------------------
 
-| Branch name | Information |
-| ------ | ------ |
-| [wip_rh850][wip_rh850 branch] | Work in progress for RH850 platforms. Contain latest supports for RH850 platforms. It included modules under review in Pull Request (PR).|
+# Limitations
+| No    | Item           | Description of limitations |
+| ----- | -------------- | -------------------------- |
+| 1     | UART           | When running at a baud rate of 1 Mbps, the processing time is slower than the rate at which new bytes are received, causing an overrun error. |
 
+---------------------------------------------------------------------------------
+
+# Next Release
+| Relase version        | Relase date    | Release Scope              |
+| --------------------- | -------------- | -------------------------- |
+| U2x Beta1 release     | June 30 2026   | **Supported Devices:** <br> - RH850 U2A16: R7F702300BEBBC, R7F702300BEBBB, R7F702300BFABA <br> - RH850 U2B24-E: R7F70259xFDBC-C, R7F7025BxFDBB -C
+|                       |                | **Device Drivers:** Counter, SPI, I2C, CRC ADC, WDG, CAN,DMA, OWM, RTC, PIC, Clock Control
+|                       |                | **Supported Boards:** <br> - Y-RH850-U2A-516PIN-PB-T1-V1 (pb_rh850u2a_516pin) <br> - Y-RH850-U2A-373PIN-PB-T1-V1 (pb_rh850u2a_373pin) <br> - Y-RH850-U2A-292PIN-PB-T1-V2 (pb_rh850u2a_292pin) <br> - Y-RH850-U2BE-516PIN-PB-T1-V1 (pb_rh850u2be_516pin) <br> - Y-RH850-U2BE-292PIN-PB-T1-V1 (pb_rh850u2be_292pin)
 
 [Y-RH850-U2B-292PIN-PB-T1-V1 link]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-u2b-292pin-pb-t1-v1>
 [Y-RH850-U2B-468PIN-PB-T1-V1 link]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-u2b-468pin-pb-t1-v1>
+[Y-RH850-U2C-292PIN-PB-T1-V1 link]: <https://www.renesas.com/en/document/mat/rh850u2c-292pin-users-manual-piggyback-board-y-rh850-u2c-292pin-pb-t1-v1-rev401>
 [wip_rh850 branch]: <https://github.com/renesas/zephyr/tree/wip_rh850>
+[wip_rh850 HAL branch]: <https://github.com/renesas/hal_renesas/tree/wip_rh850>
 [RH850-U2B-292PIN-HW connection]: <https://github.com/renesas/zephyr/wiki/RH850‐U2B‐292PIN-Sample-and-Demo-hardware-configuration>
 [RH850-U2B-468PIN-HW connection]: <https://github.com/renesas/zephyr/wiki/RH850‐U2B‐468PIN-Sample-and-Demo-hardware-configuration>
+[RH850-U2C-292PIN-HW connection]: <https://github.com/renesas/zephyr/wiki/RH850‐U2C‐292PIN-Sample-and-Demo-hardware-configuration>
 
 
 [GPIO]: <https://docs.zephyrproject.org/latest/hardware/peripherals/gpio.html>
