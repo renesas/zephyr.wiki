@@ -79,5 +79,6 @@
 
 * [RH850-U2B-292PIN Sample and Demo hardware configuration](https://github.com/renesas/zephyr/wiki/RH850‐U2B‐292PIN-Sample-and-Demo-hardware-configuration) <br>
 * [RH850-U2B-468PIN Sample and Demo hardware configuration](https://github.com/renesas/zephyr/wiki/RH850‐U2B‐468PIN-Sample-and-Demo-hardware-configuration) <br>
+* [RH850-U2C-292PIN Sample and Demo hardware configuration](https://github.com/renesas/zephyr/wiki/RH850‐U2C‐292PIN-Sample-and-Demo-hardware-configuration) <br>
 
 </details>

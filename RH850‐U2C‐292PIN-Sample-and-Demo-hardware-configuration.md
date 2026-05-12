@@ -3,10 +3,10 @@ Followings are hardware connection and test samples for Y-RH850-U2C-292PIN-PB-T1
 # Table of contents
 
 - [Table of contents](#table-of-contents)
-- [**Default UART connection**](#default-uart-connection)
-- [**Flash command**](#flash-command)
-- [**Hardware connection for UART samples**](#hardware-connection-for-uart-samples)
-- [**Hardware connection for GPIO samples**](#hardware-connection-for-gpio-samples)
+- [Default UART Connection](#default-uart-connection)
+- [Flash Command](#flash-command)
+- [UART Sample](#uart-sample)
+- [GPIO Sample](#gpio-sample)
 - [Ethernet Sample](#ethernet-sample)
   - [1. Hardware Configuration](#1-hardware-configuration)
     - [Board](#board)
@@ -23,7 +23,7 @@ Followings are hardware connection and test samples for Y-RH850-U2C-292PIN-PB-T1
 
 ---------------------------------------------------------------------------------
 
-# **Default UART connection**
+# Default UART Connection
 
 | HW               | Configurations    | Remark                             |
 | ---------------- | ----------------- | ---------------------------------- |
@@ -34,7 +34,7 @@ The UART port can be accessed by connecting a USB-to-TTL converter to the UART0 
 
 ---------------------------------------------------------------------------------
 
-# **Flash command**
+# Flash Command
 - Before using the flash command, follow this guide to install the [Renesas Flash Programmer (RFP) Host Tools](https://docs.zephyrproject.org/latest/develop/flash_debug/host-tools.html#renesas-flash-programmer-rfp-host-tools).
 
 - Then, use the following command to flash the code to the board:
@@ -42,7 +42,7 @@ The UART port can be accessed by connecting a USB-to-TTL converter to the UART0 
 
 ---------------------------------------------------------------------------------
 
-# **Hardware connection for UART samples**
+# UART Sample
 
 * [echo_bot](https://docs.zephyrproject.org/latest/samples/drivers/uart/echo_bot/README.html) (samples/drivers/uart/echo_bot):
 
@@ -58,7 +58,7 @@ The UART port can be accessed by connecting a USB-to-TTL converter to the UART0 
 
 ---------------------------------------------------------------------------------
 
-# **Hardware connection for GPIO samples**
+# GPIO Sample
 
 * [Blinky](https://docs.zephyrproject.org/latest/samples/basic/blinky/README.html) (samples/basic/blinky): Simple LED blinky
    * Hardware configuration:

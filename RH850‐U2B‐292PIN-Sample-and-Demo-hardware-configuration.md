@@ -3,14 +3,14 @@ Followings are hardware connection and test samples for Y-RH850-U2B-292PIN-PB-T1
 # Table of contents
 
 - [Table of contents](#table-of-contents)
-- [**Default UART connection**](#default-uart-connection)
+- [**Default UART Connection**](#default-uart-connection)
 - [**Flash command**](#flash-command)
-- [**Hardware connection for UART samples**](#hardware-connection-for-uart-samples)
-- [**Hardware connection for GPIO samples**](#hardware-connection-for-gpio-samples)
+- [**UART Sample**](#uart-sample)
+- [**GPIO Sample**](#gpio-sample)
 
 ---------------------------------------------------------------------------------
 
-# **Default UART connection**
+# **Default UART Connection**
 
 | HW               | Board Pin        | Configuration                      |
 | ---------------- | ---------------- | ---------------------------------- |
@@ -27,7 +27,7 @@ The UART port can be accessed by connecting a USB-to-TTL converter to the UART0 
 
 ---------------------------------------------------------------------------------
 
-# **Hardware connection for UART samples**
+# **UART Sample**
 
 * [echo_bot](https://docs.zephyrproject.org/latest/samples/drivers/uart/echo_bot/README.html) (samples/drivers/uart/echo_bot):
 
@@ -43,7 +43,7 @@ The UART port can be accessed by connecting a USB-to-TTL converter to the UART0 
 
 ---------------------------------------------------------------------------------
 
-# **Hardware connection for GPIO samples**
+# **GPIO Sample**
 
 * [Blinky](https://docs.zephyrproject.org/latest/samples/basic/blinky/README.html) (samples/basic/blinky): Simple LED blinky
    * Hardware configuration:
