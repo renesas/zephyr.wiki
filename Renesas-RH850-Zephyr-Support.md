@@ -18,6 +18,8 @@ The following content in this page describes current Zephyr support status for R
 
 This page describes the content of Renesas RH850 MCU Zephyr components, restrictions and points for caution.  <br> This product is an Alpha version of the product under development.  Please read the following notes carefully before using this product.
 
+Latest release tag: [wip_rh850_260511](https://github.com/renesas/zephyr/tree/wip_rh850_260511)
+
 ## System Requirements
 
 The Renesas RH850 MCU is currently supported on [Zephyr latest](https://docs.zephyrproject.org/).
