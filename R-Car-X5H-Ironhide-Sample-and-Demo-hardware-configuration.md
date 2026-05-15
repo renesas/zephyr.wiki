@@ -27,7 +27,7 @@ west build -p always -b rcar_ironhide_x5h/r8a7800/r52 <application_path>
 
 ## 2. Flash Command
 
-At this time, no direct flashing method is officially supported by this Zephyr port. However, it is possible to load the Zephyr binary via: [How to flash bootloaders to the Ironhide board ](https://rcar-env.pages.rcarenv.dgn.renesas.com/rcar-sdk-document/startup_guide/current/body.html#_silrfs2x_how_to_build_and_run_r_car_xos_sample_application) and replace `Test Bare metal RT` images with Zephyr images for corresponding cores.
+At this time, no direct flashing method is officially supported by this Zephyr port. However, it is possible to load the Zephyr binary via specific method, please refer to the supplementary documentation: [R-CarX5H_MDP_SDK1_StartupGuide.pdf](https://github.com/user-attachments/files/27801605/R-CarX5H_MDP_SDK1_StartupGuide.pdf).
 
 
 ## UART Sample

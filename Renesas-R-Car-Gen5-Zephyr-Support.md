@@ -6,6 +6,7 @@
   - [Supported Devices List](#supported-devices-list)
   - [Supported Boards List](#supported-boards-list)
   - [HWIP and Driver List](#hwip-and-driver-list)
+- [Samples](#samples)
 - [Limitations](#limitations)
 - [Next Release](#next-release)
 
@@ -18,20 +19,22 @@ This product is an Alpha version of a product under development. Please read the
 
 ## System Requirements
 
-The R-Car X5H SoC is currently supported on [Zephyr v4.3.0](https://docs.zephyrproject.org/4.3.0/). Support for newer versions will be added in future releases.
+**Note 1:** To run Zephyr images on the R-Car X5H device, the required software and tools must be obtained from the Gen5 SDK release package. If you need access to the appropriate sources, please contact us.
+**Note 2:** This page provides supplementary documentation customized for Zephyr: [R-CarX5H_MDP_SDK1_StartupGuide.pdf](https://github.com/user-attachments/files/27801605/R-CarX5H_MDP_SDK1_StartupGuide.pdf). Please refer to it for a quick start.
+**Note 3:** This release version is currently supported on https://docs.zephyrproject.org/4.3.0/. Support for newer versions will be added in future releases.
 
 **Supported Host OS**
 - Ubuntu version 24.04 LTS and later
 - Windows 10 or 11
 
-**Development Environments**
+**Zephyr Development Environments**
 
 For development environment setup, please refer to the [Getting started](https://docs.zephyrproject.org/4.3.0/develop/getting_started/index.html) for Zephyr v4.3.0.
 
 For getting the Zephyr source code step, please use the following command instead of the default west initialization command to get [wip_rcarsoc][wip_rcarsoc branch] repository:
 
 - **Replace**: west init ~/zephyrproject,
-- **by**: west init -m https://github.com/renesas/zephyr.git --mr wip_rcarsoc ~/zephyrproject
+- **by**: west init -m https://github.com/renesas/zephyr.git --mr wip_rcarsoc
 
 **Work In Progress (WIP) branch**
 
@@ -61,6 +64,10 @@ For getting the Zephyr source code step, please use the following command instea
 | Generic Timer | [System Timer][System Timer] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | Clock Controller | [Clock Control][Clock Control] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 
+# Samples
+
+Refer to the [R-Car X5H Ironhide Sample and Demo hardware configuration][R-Car X5H Ironhide HW connection link] section in the sidebar for instructions on executing the samples.
+
 # Limitations
 
 None
@@ -68,7 +75,7 @@ None
 # Next Release
 | Release version         | Release date     | Release Scope              |
 | ---------------------- | --------------- | -------------------------- |
-| Phase2                 | July 31 2026    |**Support modules list:**  I2S (SSIU, ADG), I2C, Audio-Codec (AK4619), Ethernet (TSNES), PHY, MDIO, Ethernet (RSW3 – Forwarding feature), DMA (Audio-DMAC) and Sub-system Audio. <br> **Zephyr version:** [4.4.0](https://docs.zephyrproject.org/4.4.0) <br> **Note:** The plan is still under discussion and may be adjusted.|
+| Phase2                 | July 31 2026    |**Support modules list:**  I2S (SSIU, ADG), I2C, Audio-Codec (AK4619), Ethernet (TSNES), PHY, MDIO, Ethernet (RSW3 – Forwarding feature), DMA (Audio-DMAC) and Sub-system Audio. <br> **Zephyr version:** [4.4.0](https://docs.zephyrproject.org/4.4.0) <br>  <br> **Note:** The plan is still under discussion and may be adjusted.|
 
 
 [wip_rcarsoc branch]: <https://github.com/renesas/zephyr/tree/wip_rcarsoc>
