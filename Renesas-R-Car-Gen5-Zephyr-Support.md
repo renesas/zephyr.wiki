@@ -1,13 +1,13 @@
 # Table of contents
 
+- [Table of contents](#table-of-contents)
 - [Overview](#overview)
   - [System Requirements](#system-requirements)
   - [Supported Devices List](#supported-devices-list)
   - [Supported Boards List](#supported-boards-list)
   - [HWIP and Driver List](#hwip-and-driver-list)
-- [Build and Flash Guideline](#build-and-flash-guideline)
-  - [1. Build Command](#1-build-command)
-  - [2. Flash Command](#2-flash-command)
+- [Limitations](#limitations)
+- [Next Release](#next-release)
 
 ---
 
@@ -55,20 +55,20 @@ For getting the Zephyr source code step, please use the following command instea
 
 |Renesas HW IP| Mapping to Zephyr | Status | Board |
 | ----------- | --------- | ------------| ------ |
-| I/O Ports | [GPIO][GPIO] <br> [Pinctrl][Pinctrl] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
+| I/O Ports | [GPIO][GPIO] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
+| I/O Ports | [Pinctrl][Pinctrl] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | SCIF0 (UART) | [UART][UART]| Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | Generic Timer | [System Timer][System Timer] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | Clock Controller | [Clock Control][Clock Control] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 
 # Limitations
-| No    | Item           | Description of limitations |
-| ----- | -------------- | -------------------------- |
-| 1     | T.B.D           | T.B.D |
+
+None
 
 # Next Release
 | Release version         | Release date     | Release Scope              |
 | ---------------------- | --------------- | -------------------------- |
-| Beta1                  | June 30 2026    |**Support Device:** <br> **Support Boards:** <br> - R-Car X5H Ironhide <br> **Device Driver:** <br> **Zephyr version:** v4.5.0 |
+| Phase2                 | July 31 2026    |**Support modules list:**  I2S (SSIU, ADG), I2C, Audio-Codec (AK4619), Ethernet (TSNES), PHY, MDIO, Ethernet (RSW3 – Forwarding feature), DMA (Audio-DMAC) and Sub-system Audio. <br> **Zephyr version:** [4.4.0](https://docs.zephyrproject.org/4.4.0) <br> **Note:** The plan is still under discussion and may be adjusted.|
 
 
 [wip_rcarsoc branch]: <https://github.com/renesas/zephyr/tree/wip_rcarsoc>
