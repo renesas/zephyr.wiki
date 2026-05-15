@@ -10,10 +10,10 @@ The default UART port can be accessed by connecting a USB 2.0 Micro-B cable to t
 
 Open a serial terminal, such as Tera Term or minicom, with the following settings:
 
-Speed: 115200
-Data: 8 bits
-Parity: None
-Stop bits: 1
+- Speed: 115200
+- Data: 8 bits
+- Parity: None
+- Stop bits: 1
 
 ## Build and Flash Guideline
 
