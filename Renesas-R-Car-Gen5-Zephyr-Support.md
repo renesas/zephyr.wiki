@@ -40,6 +40,8 @@ For getting the Zephyr source code step, please use the following command instea
 | ------ | ------ |
 | [ZephyrOS:wip_rcarsoc][wip_rcarsoc branch] | Includes Zephyr OS, device drivers, board support, and related components.|
 
+Release tag: https://github.com/renesas/zephyr/tree/wip_rcarsoc_20260514
+
 ## Supported Devices List
 
 | Group name    | Number of pins | Chip Part Number/SoC Name | Chip Version|
