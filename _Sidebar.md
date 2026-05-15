@@ -8,6 +8,7 @@
 - [Renesas RX Zephyr Support](https://github.com/renesas/zephyr/wiki/Renesas-RX-Zephyr-Support)
 - [Renesas RZ Zephyr Support](https://github.com/renesas/zephyr/wiki/Renesas-RZ-Zephyr-Support)
 - [Renesas RH850 Zephyr Support](https://github.com/renesas/zephyr/wiki/Renesas-RH850-Zephyr-Support)
+- [Renesas R-Car Gen5 Zephyr Support](https://github.com/renesas/zephyr/wiki/Renesas-R-Car-Gen5-Zephyr-Support)
 
 ## Samples and Demo Hardware Configuration Reference
 
@@ -79,6 +80,12 @@
 
 * [RH850-U2B-292PIN Sample and Demo hardware configuration](https://github.com/renesas/zephyr/wiki/RH850‐U2B‐292PIN-Sample-and-Demo-hardware-configuration) <br>
 * [RH850-U2B-468PIN Sample and Demo hardware configuration](https://github.com/renesas/zephyr/wiki/RH850‐U2B‐468PIN-Sample-and-Demo-hardware-configuration) <br>
-* [RH850-U2C-292PIN Sample and Demo hardware configuration](https://github.com/renesas/zephyr/wiki/RH850‐U2C‐292PIN-Sample-and-Demo-hardware-configuration) <br>
+
+</details>
+
+<details>
+<summary>R-Car Gen5 Sample and Demo Hardware configuration</summary>
+
+* [R-Car X5H Ironhide Sample and Demo hardware configuration](https://github.com/renesas/zephyr/wiki/R-Car-X5H-Ironhide-Sample-and-Demo-hardware-configuration) <br>
 
 </details>
