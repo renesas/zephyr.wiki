@@ -19,7 +19,9 @@ This product is an Alpha version of a product under development. Please read the
 
 ## System Requirements
 
-**Note 1:** To run Zephyr images on the R-Car X5H device, the required software and tools must be obtained from the Gen5 SDK release package. If you need access to the appropriate sources, please contact us. <br> **Note 2:** This page provides supplementary documentation customized for Zephyr: [R-CarX5H_MDP_SDK1_StartupGuide.pdf](https://github.com/user-attachments/files/27801605/R-CarX5H_MDP_SDK1_StartupGuide.pdf). Please refer to it for a quick start. <br> **Note 3:** This release version is currently supported on https://docs.zephyrproject.org/4.3.0/. Support for newer versions will be added in future releases.
+**Note 1:** To run Zephyr images on the R-Car X5H device, the required software and tools must be obtained from the [Gen5 SDK 4.32.0](https://renesasgroup.sharepoint.com/sites/Gen5-SW_Development/SitePages/Gen5-SDKv4.32.0-Release.aspx) release package. If you need access to the appropriate sources, please contact us. <br>
+**Note 2:** This page provides supplementary documentation customized for Zephyr: [R-CarX5H_MDP_SDK1_StartupGuide.pdf](https://github.com/user-attachments/files/27801605/R-CarX5H_MDP_SDK1_StartupGuide.pdf). Please refer to it for a quick start. <br>
+**Note 3:** This release version is currently supported on https://docs.zephyrproject.org/4.3.0/. Support for newer versions will be added in future releases.
 
 **Supported Host OS**
 - Ubuntu version 24.04 LTS and later
