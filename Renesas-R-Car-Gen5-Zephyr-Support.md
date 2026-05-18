@@ -72,7 +72,7 @@ Refer to the [R-Car X5H Ironhide Sample and Demo hardware configuration][R-Car X
 
 # Limitations
 
-None
+The supported modules currently utilize only the hardware resources (e.g., channels and port pins) available on the X5H IronHide board. Full hardware support will be included in the end of July/End release
 
 # Next Release
 | Release version         | Release date     | Release Scope              |
