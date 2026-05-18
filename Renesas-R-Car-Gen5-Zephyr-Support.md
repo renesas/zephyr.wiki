@@ -62,7 +62,7 @@ Release tag: https://github.com/renesas/zephyr/tree/wip_rcarsoc_20260514
 | ----------- | --------- | ------------| ------ |
 | I/O Ports | [GPIO][GPIO] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | I/O Ports | [Pinctrl][Pinctrl] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
-| SCIF0 (UART) | [UART][UART]| Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
+| SCIF1 (UART) | [UART][UART]| Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | Generic Timer | [System Timer][System Timer] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | Clock Controller | [Clock Control][Clock Control] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 
@@ -72,7 +72,7 @@ Refer to the [R-Car X5H Ironhide Sample and Demo hardware configuration][R-Car X
 
 # Limitations
 
-The supported modules currently utilize only the hardware resources (e.g., channels and port pins) available on the X5H IronHide board. Full hardware support will be included in the end of July/End release
+The supported modules currently utilize only the hardware resources (e.g., channels and port pins) available on the R-Car X5H Ironhide board. Full hardware support will be included in the end of July/End release
 
 # Next Release
 | Release version         | Release date     | Release Scope              |
