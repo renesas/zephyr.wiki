@@ -2,11 +2,12 @@ The following content in this page describe current Zephyr support status for Re
 
 ## Table of contents
 
-* [List of supported RA devices on Zephyr](#List-of-supported-RA-devices-on-Zephyr)
-* [HWIP support status](#HWIP-support-status)
-* [Build and Flash guideline](#Build-and-Flash-guideline)
-* [WIP integration branch information](#WIP-integration-branch-information)
-* [Special sample application](#Special-sample-application)
+- [Table of contents](#table-of-contents)
+- [List of supported RA devices on Zephyr](#list-of-supported-ra-devices-on-zephyr)
+- [HWIP support status](#hwip-support-status)
+- [Build and Flash guideline](#build-and-flash-guideline)
+- [WIP integration branch information](#wip-integration-branch-information)
+- [Special sample application](#special-sample-application)
 
 ## List of supported RA devices on Zephyr
 
@@ -122,7 +123,23 @@ For required tool and environment setup to develop Zephyr, please check: [Gettin
 
 | Branch name | Information |
 | ------ | ------ |
-| [wip_ra](https://github.com/renesas/zephyr/tree/wip_ra) | Work in progress for RA platforms. Contain latest supports for RA platforms. It included modules under review in Pull Request (PR).|
+| [wip_ra](https://github.com/renesas/zephyr/tree/wip_ra) | Work in progress for RA platforms. Includes features not yet upstreamed and changes currently under review in open Pull Requests.|
+
+**Recent additions in `wip_ra` compared to [v4.4 branch](https://github.com/zephyrproject-rtos/zephyr/tree/v4.4-branch):**
+
+| Area | New features |
+| --- | --- |
+| Low-power | Common LPM-based power management for RA SoCs (RA8x1/RA8x2 migration, RA8 poweroff) and PM support across key RA drivers (ADC, CAN, I2C, SPI, SDHC, counters, GLCDC, MIPI-DSI, USB UDC, WDT, etc.). |
+| Wake-up Controller | Renesas RA LPM WUC driver plus test coverage, including 2 new samples located in `samples/boards/renesas/lpm`. |
+| Low power timer | ULPT counter driver with RA8 ULPT DT/binding updates and tests. |
+| LIN | New LIN controller API, initial RA SCI_B LIN driver support, DT updates, LIN Click shield support, documentation, and samples/tests. |
+| USB host | Renesas RA USB host controller (UHC) driver with DT/board enablement and USB shell sample support. |
+| Storage/SD | SDHC/SDIO updates (IRQ/card detect, CMD53, in-band interrupts, SDIO interrupt wiring) and RA8M2 SDHC configuration. |
+| Flash/Partitions | Migrate RA Flash-HP/Flash-LP partitions and related board DT/tests to `mapped-partition` (align with Zephyr partitioning updates). |
+| OSPI | OSPI NOR support for RA8x2 boards, OSPI_B driver refactor, and littlefs sample/test. |
+| RMAC enhancements | VLAN/promiscuous, ESWM port forward, fixed-link handling and bridge sample overlay updates. |
+| SoC/tooling | Enable I/D-cache (RA8M1/RA8T1), ARM_MPU enablement (RA8D1), clock-control sys_clk selection fix, `hal_renesas` revision update, and CRC fix. |
+| ETHERC enhancements | Support network DMA buffer allocation into No-Cache memory and Zero-copy in HAL layer. |
 
 For on going PR on Zephyr upstream activity regarding Renesas RA MCU series on Zephyr, please visit: https://github.com/zephyrproject-rtos/zephyr/labels/platform%3A%20Renesas%20RA
 
