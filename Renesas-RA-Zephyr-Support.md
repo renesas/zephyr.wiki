@@ -125,9 +125,9 @@ For required tool and environment setup to develop Zephyr, please check: [Gettin
 | ------ | ------ |
 | [wip_ra](https://github.com/renesas/zephyr/tree/wip_ra) | Work in progress for RA platforms. Includes features not yet upstreamed and changes currently under review in open Pull Requests.|
 
-**Recent additions in `wip_ra` compared to [v4.4 branch](https://github.com/zephyrproject-rtos/zephyr/tree/v4.4-branch):**
+**Additions in `wip_ra` compared to [v4.4 branch](https://github.com/zephyrproject-rtos/zephyr/tree/v4.4-branch):**
 
-| Area | New features |
+| Area | Features |
 | --- | --- |
 | Low-power | Common LPM-based power management for RA SoCs (RA8x1/RA8x2 migration, RA8 poweroff) and PM support across key RA drivers (ADC, CAN, I2C, SPI, SDHC, counters, GLCDC, MIPI-DSI, USB UDC, WDT, etc.). |
 | Wake-up Controller | Renesas RA LPM WUC driver plus test coverage, including 2 new samples located in `samples/boards/renesas/lpm`. |
