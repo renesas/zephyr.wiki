@@ -136,7 +136,8 @@ For required tool and environment setup to develop Zephyr, please check: [Gettin
 | USB host | Renesas RA USB host controller (UHC) driver with DT/board enablement and USB shell sample support. |
 | Storage/SD | SDHC/SDIO updates (IRQ/card detect, CMD53, in-band interrupts, SDIO interrupt wiring) and RA8M2 SDHC configuration. |
 | Flash/Partitions | Migrate RA Flash-HP/Flash-LP partitions and related board DT/tests to `mapped-partition` (align with Zephyr partitioning updates). |
-| OSPI | OSPI NOR support for RA8x2 boards, OSPI_B driver refactor, and littlefs sample/test. |
+| OSPI | OSPI NOR support for RA8x2 boards, OSPI_B driver refactor with XIP mode, littlefs sample/test, EK-RA8M2 OSPI boot variant, and external flash writer utility sample. |
+| Crypto | ML-DSA 87 post-quantum digital signature support across Zephyr and MCUboot (bootloader verification, imgtool signing, crypto tests, and sysbuild integration). |
 | RMAC enhancements | VLAN/promiscuous, ESWM port forward, fixed-link handling and bridge sample overlay updates. |
 | SoC/tooling | Enable I/D-cache (RA8M1/RA8T1), ARM_MPU enablement (RA8D1), clock-control sys_clk selection fix, `hal_renesas` revision update, and CRC fix. |
 | ETHERC enhancements | Support network DMA buffer allocation into No-Cache memory and Zero-copy in HAL layer. |
