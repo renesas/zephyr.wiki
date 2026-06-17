@@ -27,7 +27,7 @@ west build -p always -b rcar_ironhide_x5h/r8a7800/r52 <application_path>
 
 ## 2. Flash Command
 
-At this time, no direct flashing method is officially supported by this Zephyr port. However, it is possible to load the Zephyr binary via specific method, please refer to the supplementary documentation: [R-CarX5H_MDP_SDK1_StartupGuide.pdf](https://github.com/user-attachments/files/27801605/R-CarX5H_MDP_SDK1_StartupGuide.pdf).
+At this time, no direct flashing method is officially supported by this Zephyr port. However, it is possible to load the Zephyr binary via specific method.
 
 
 ## UART Sample
