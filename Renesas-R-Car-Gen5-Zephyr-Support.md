@@ -44,9 +44,9 @@ Release tag: https://github.com/renesas/zephyr/tree/wip_rcarsoc_20260514
 
 ## Supported Devices List
 
-| Group name    | Number of pins | Chip Part Number/SoC Name | Chip Version|
-| ------------- | -------------- | ------------------------- | ----------- |
-| R-Car X5H     | 55 x 55          | R8A7800                   | 1.0         |
+| Group name    | Chip Part Number/SoC Name |
+| ------------- | ------------------------- |
+| R-Car X5H     | R8A7800                   |
 
 ## Supported Boards List
 
