@@ -131,7 +131,8 @@ Refer to the “RH850 Sample and Demo Hardware Configuration” section in the s
 # Next Release
 | Relase version        | Relase date    | Release Scope              |
 | --------------------- | -------------- | -------------------------- |
-| U2x Beta1 release     | June 30 2026   | **Supported Devices:** <br> - RH850 U2A16: R7F702300BEBBC, R7F702300EBBG-C, R7F702300AEBBC-C <br> - RH850 U2B24-E: R7F7025BxFABC-C. <br> **Device Drivers:** Counter, SPI, I2C, CRC ADC, WDG, CAN, DMA, PWM, RTC, PIC, Clock Control. <br> **Supported Boards:** <br> - Y-RH850-U2A-516PIN-PB-T1-V1 (pb_rh850u2a_516pin) <br> - Y-RH850-U2BE-516PIN-PB-T1-V1 (pb_rh850u2be_516pin)|
+| U2x Beta1 release     | June 30 2026   | **Supported Devices:** <br> - RH850 U2A16: R7F702300BEBBC, R7F702300EBBG-C, R7F702300AEBBC-C. <br> **Device Drivers:** Counter, SPI, I2C, CRC ADC, WDG, CAN, DMA, PWM, RTC, PIC, Clock Control. <br> **Supported Boards:** <br> - Y-RH850-U2A-516PIN-PB-T1-V1 (pb_rh850u2a_516pin).|
+
 
 [Y-RH850-U2B-292PIN-PB-T1-V1 link]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-u2b-292pin-pb-t1-v1>
 [Y-RH850-U2B-468PIN-PB-T1-V1 link]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-u2b-468pin-pb-t1-v1>
