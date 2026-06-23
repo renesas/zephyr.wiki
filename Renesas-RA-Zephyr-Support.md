@@ -125,7 +125,7 @@ For required tool and environment setup to develop Zephyr, please check: [Gettin
 | ------ | ------ |
 | [wip_ra](https://github.com/renesas/zephyr/tree/wip_ra) | Work in progress for RA platforms. Includes features not yet upstreamed and changes currently under review in open Pull Requests.|
 
-**Additions in `wip_ra` compared to [v4.4 branch](https://github.com/zephyrproject-rtos/zephyr/tree/v4.4-branch):**
+**Additions in `wip_ra` compared to Zephyr [main](https://github.com/zephyrproject-rtos/zephyr/):**
 
 | Area | Features |
 | --- | --- |
@@ -139,8 +139,9 @@ For required tool and environment setup to develop Zephyr, please check: [Gettin
 | OSPI | OSPI NOR support for RA8x2 boards, OSPI_B driver refactor with XIP mode, littlefs sample/test, EK-RA8M2 OSPI boot variant, and external flash writer utility sample. |
 | Crypto | ML-DSA 87 post-quantum digital signature support across Zephyr and MCUboot (bootloader verification, imgtool signing, crypto tests, and sysbuild integration). |
 | RMAC enhancements | VLAN/promiscuous, ESWM port forward, fixed-link handling and bridge sample overlay updates. |
-| SoC/tooling | Enable I/D-cache (RA8M1/RA8T1), ARM_MPU enablement (RA8D1), clock-control sys_clk selection fix, `hal_renesas` revision update, and CRC fix. |
+| SoC/tooling | Enable I/D-cache (RA8M1/RA8T1), ARM_MPU enablement (RA8D1), clock-control sys_clk selection fix, `hal_renesas` revision update. |
 | ETHERC enhancements | Support network DMA buffer allocation into No-Cache memory and Zero-copy in HAL layer. |
+| ADC_B | Renesas ADC_B support for RA8x2 series|
 
 For on going PR on Zephyr upstream activity regarding Renesas RA MCU series on Zephyr, please visit: https://github.com/zephyrproject-rtos/zephyr/labels/platform%3A%20Renesas%20RA
 
