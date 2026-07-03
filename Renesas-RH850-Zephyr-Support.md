@@ -16,9 +16,9 @@ The following content in this page describes current Zephyr support status for R
 
 # Overview
 
-This page describes the content of Renesas RH850 MCU Zephyr components, restrictions and points for caution.  <br> This product is an Alpha version of the product under development.  Please read the following notes carefully before using this product.
+This page describes the content of Renesas RH850 MCU Zephyr components, restrictions and points for caution.  <br> This product is an Beta version of the product under development.  Please read the following notes carefully before using this product.
 
-Latest release tag: [wip_rh850_260511](https://github.com/renesas/zephyr/tree/wip_rh850_260511)
+Latest release tag: [wip_rh850_260630](https://github.com/renesas/zephyr/releases/tag/wip_rh850_260630)
 
 ## System Requirements
 
@@ -39,7 +39,7 @@ For getting the Zephyr source code step, please use the following command instea
 
 **Additional Software Preparation:**
 
-- Download and install a release v3.20.1 or newer of IAR toolchain for RH850: https://www.iar.com/embedded-development-tools
+- Download and install a release v3.20.2 or newer of IAR toolchain for RH850: https://www.iar.com/embedded-development-tools
 - Download and install Renesas Flash Programmer: https://www.renesas.com/en/software-tool/renesas-flash-programmer-programming-gui
 
 **NOTE:**
@@ -51,39 +51,55 @@ For getting the Zephyr source code step, please use the following command instea
 
 **Work In Progress (WIP) branch**
 
-| Branch name | Information |
-| ------ | ------ |
-| [ZephyrOs:wip_rh850][wip_rh850 branch] | Includes Zephyr OS, device drivers, board support, and related components.|
-| [hal_renesas:wip_rh850][wip_rh850 HAL branch] | Includes the HAL layer of Renesas RH850 Automotive MCU FSP source code|
+| Branch name                                   | Information                                                                |
+| --------------------------------------------- | -------------------------------------------------------------------------- |
+| [ZephyrOs:wip_rh850][wip_rh850 branch]        | Includes Zephyr OS, device drivers, board support, and related components. |
+| [hal_renesas:wip_rh850][wip_rh850 HAL branch] | Includes the HAL layer of Renesas RH850 Automotive MCU FSP source code     |
 
 ## Supported Device List
 
-| Group name    | Number of pins | Chip Part Number/SoC Name |
-| ------------- | -------------- | ---------------- |
-| RH850 U2B10   | 468            | R7F70254xAFABG-C |
-| RH850 U2B10   | 468            | R7F70254xFABG-C  |
-| RH850 U2B10   | 292            | R7F70254xAFABB-C |
-| RH850 U2C8    | 292            | R7F702600AFABB-C |
-| RH850 U2C8    | 292            | R7F702600FABB-C  |
+| Group name  | Number of pins | Chip Part Number/SoC Name |
+| ----------- | -------------- | ------------------------- |
+| RH850 U2A16 | 516            | R7F702300EBBG-C           |
+| RH850 U2A16 | 516            | R7F702300AEBBC-C          |
+| RH850 U2A16 | 516            | R7F702300BEBBC-C          |
+| RH850 U2B10 | 468            | R7F70254xFABG-C           |
+| RH850 U2B10 | 468            | R7F70254xAFABG-C          |
+| RH850 U2B10 | 292            | R7F70254xAFABB-C          |
+| RH850 U2C8  | 292            | R7F702600AFABB-C          |
+| RH850 U2C8  | 292            | R7F702600FABB-C           |
 
 ## Supported Board List
 
-| Board name (Zephyr board name) | Status | Samples and demo Hardware connection|
-| ----------- | ------ | ---------------- |
+| Board name (Zephyr board name)                                                       | Status                                                    | Samples and demo Hardware connection                                                       |
+| ------------------------------------------------------------------------------------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| [Y-RH850-U2A-516PIN-PB-T1-V1][Y-RH850-U2A-516PIN-PB-T1-V1 link] (pb_rh850u2a_516pin) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [ RH850-U2A-516PIN Sample and Demo hardware configuration][RH850-U2A-516PIN-HW connection] |
 | [Y-RH850-U2B-292PIN-PB-T1-V1][Y-RH850-U2B-292PIN-PB-T1-V1 link] (pb_rh850u2b_292pin) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [ RH850-U2B-292PIN Sample and Demo hardware configuration][RH850-U2B-292PIN-HW connection] |
 | [Y-RH850-U2B-468PIN-PB-T1-V1][Y-RH850-U2B-468PIN-PB-T1-V1 link] (pb_rh850u2b_468pin) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [ RH850-U2B-468PIN Sample and Demo hardware configuration][RH850-U2B-468PIN-HW connection] |
 | [Y-RH850-U2C-292PIN-PB-T1-V1][Y-RH850-U2C-292PIN-PB-T1-V1 link] (pb_rh850u2c_292pin) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [ RH850-U2C-292PIN Sample and Demo hardware configuration][RH850-U2C-292PIN-HW connection] |
 
 ## HWIP and Driver List
 
-|Renesas HW IP| Mapping to Zephyr | Status | Board |
-| ----------- | --------- | ------------| ------ |
-| I/O Ports | [GPIO][GPIO] <br> [Pinctrl][Pinctrl] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
-| RLIN3 (UART) | [UART][UART]| Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
-| OSTM | [System Timer][System Timer] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
-| External Interrupt | Interrupt Controller | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
-| Ethernet T1S | [Ethernet][Ethernet] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | only RH850 U2C8 |
-| Ethernet PHY | [Ethernet][Ethernet] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | only RH850 U2C8 |
+| Renesas HW IP      | Mapping to Zephyr                    | Status                                                    | Board                 |
+| ------------------ | ------------------------------------ | --------------------------------------------------------- | --------------------- |
+| ADCK/ADCJ          | [ADC][ADC]                           | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
+| RS-CANFD           | [CAN][CAN]                           | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
+| Clock control      | [Clock Control][Clock Control]       | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
+| OSTM               | [Counter][Counter]                   | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
+| KCRC               | [CRC][CRC]                           | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
+| DMAC               | [DMA][DMA]                           | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
+| Ethernet T1S       | [Ethernet][Ethernet]                 | Available on Renesas [wip_rh850][wip_rh850 branch] branch | only RH850 U2C8       |
+| Ethernet PHY       | [Ethernet][Ethernet]                 | Available on Renesas [wip_rh850][wip_rh850 branch] branch | only RH850 U2C8       |
+| External Interrupt | Interrupt Controller                 | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
+| RIIC               | [I2C][I2C]                           | Available on Renesas [wip_rh850][wip_rh850 branch] branch | only RH850 U2A16/U2B10 |
+| I/O Ports          | [GPIO][GPIO] <br> [Pinctrl][Pinctrl] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
+| OSTM               | [System Timer][System Timer]         | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
+| RLIN3 (UART)       | [UART][UART]                         | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
+| RTCA               | [RTC][RTC]                           | Available on Renesas [wip_rh850][wip_rh850 branch] branch | only RH850 U2C8/U2A16 |
+| MSPI               | [SPI][SPI]                           | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
+| WDTB               | [Watchdog][Watchdog]                 | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
+| TAUD               | [PWM][PWM]                           | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
+
 
 --------------------------------------------------------------------------------------------------------------------
 
@@ -101,7 +117,7 @@ Currently RH850 arch hasn't support on Zephyr SDK yet, so we need to setup IAR R
 
   e.g
 
-  `$ export IAR_TOOLCHAIN_PATH=/opt/toolchains/IAR/ewrh850-3.20.1/bin/rh850`
+  `$ export IAR_TOOLCHAIN_PATH=/opt/toolchains/IAR/ewrh850-3.20.2/bin/rh850`
 
 **Build command:** 
 - When executing the build command on a different board, replace the board name/SoC name (pb_rh850u2b_292pin/r7f70254xafabb-c) with the corresponding target values. 
@@ -122,33 +138,43 @@ Refer to the “RH850 Sample and Demo Hardware Configuration” section in the s
 ---------------------------------------------------------------------------------
 
 # Limitations
-| No    | Item           | Description of limitations |
-| ----- | -------------- | -------------------------- |
-| 1     | UART           | When running at a baud rate of 1 Mbps, the processing time is slower than the rate at which new bytes are received, causing an overrun error. |
+| No  | Item | Description of limitations                                                                                                                    |
+| --- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | UART | When running at a baud rate of 1 Mbps, the processing time is slower than the rate at which new bytes are received, causing an overrun error. |
+| 2   | ADC  | The current implementation supports only the following basic ADC features (applies to both the ADCK and ADCJ drivers): <br> 10-bit and 12-bit unsigned right-aligned raw data acquisition. <br> Default MPX value only. <br> Software-triggered conversion only (no A/D timer, hardware or external trigger). <br> One selected scan group per Zephyr ADC request. <br> CPU-based result read only (no DMA/DTC transfer). <br> No oversampling, differential channels, programmable gain or acquisition-time control. |
+| 3   | CAN  | The current implementation supports only the following basic CANFD features: <br> Transmit Buffer. <br> Receive Buffer, Receive FIFO, Common FIFO Receive Mode. <br> Internal Loopback and Inter-channel Test Mode. <br> Receive Filter (Acceptance Filter List). <br> Error Bit Detection, Bus Error Warning/Passive and Bus-Off reporting. |
+| 4   | PWM  | Only PWM Output Function is supported (no input capture, compare or edge detection). <br> Slave channels assigned to the same master share the same PWM period. |
+| 5  | I2C  | Controller (master) mode only; target (slave) mode is not supported. <br> Supported bus speeds are Standard, Fast and Fast-plus; High-speed mode is not supported. <br> Transfers are blocking only (no asynchronous API); no bus-recovery support. |
 
 ---------------------------------------------------------------------------------
 
 # Next Release
-| Relase version        | Relase date    | Release Scope              |
-| --------------------- | -------------- | -------------------------- |
-| U2x Beta1 release     | June 30 2026   | **Supported Devices:** <br> - RH850 U2A16: R7F702300BEBBC, R7F702300EBBG-C, R7F702300AEBBC-C. <br> **Device Drivers:** Counter, SPI, I2C, CRC ADC, WDG, CAN, DMA, PWM, RTC, PIC, Clock Control. <br> **Supported Boards:** <br> - Y-RH850-U2A-516PIN-PB-T1-V1 (pb_rh850u2a_516pin).|
+
+| Relase version    | Relase date  | Release Scope                                                                                                                                                                                                                                                                       |
+| ----------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Beta2 release | Sep 30 2026 |(Subject to be changed) I2S, PWM3P, Ethernet TSN, PSI5, RSENT |
 
 
+[Y-RH850-U2A-516PIN-PB-T1-V1 link]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-u2a-516pin-pb-t1-v1>
 [Y-RH850-U2B-292PIN-PB-T1-V1 link]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-u2b-292pin-pb-t1-v1>
 [Y-RH850-U2B-468PIN-PB-T1-V1 link]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-u2b-468pin-pb-t1-v1>
-[Y-RH850-U2C-292PIN-PB-T1-V1 link]: <https://www.renesas.com/en/document/mat/rh850u2c-292pin-users-manual-piggyback-board-y-rh850-u2c-292pin-pb-t1-v1-rev401>
+[Y-RH850-U2C-292PIN-PB-T1-V1 link]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-u2c-292pin-pb-t1-v1>
+[Y-RH850-X2x-MB-T1-V1 link]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-x2x-mb-t1-v1>
+
 
 [wip_rh850 branch]: <https://github.com/renesas/zephyr/tree/wip_rh850>
 [wip_rh850 HAL branch]: <https://github.com/renesas/hal_renesas/tree/wip_rh850>
 
+[RH850-U2A-516PIN-HW connection]: <https://github.com/renesas/zephyr/wiki/RH850‐U2A‐516PIN-Sample-and-Demo-hardware-configuration>
 [RH850-U2B-292PIN-HW connection]: <https://github.com/renesas/zephyr/wiki/RH850‐U2B‐292PIN-Sample-and-Demo-hardware-configuration>
 [RH850-U2B-468PIN-HW connection]: <https://github.com/renesas/zephyr/wiki/RH850‐U2B‐468PIN-Sample-and-Demo-hardware-configuration>
 [RH850-U2C-292PIN-HW connection]: <https://github.com/renesas/zephyr/wiki/RH850‐U2C‐292PIN-Sample-and-Demo-hardware-configuration>
 
 
+[CRC]: <https://docs.zephyrproject.org/latest/hardware/peripherals/crc.html>
 [GPIO]: <https://docs.zephyrproject.org/latest/hardware/peripherals/gpio.html>
 [UART]: <https://docs.zephyrproject.org/latest/hardware/peripherals/uart.html>
-[SPI]: <https://docs.zephyrproject.org/latest/hardware/peripherals/uart.html>
+[SPI]: <https://docs.zephyrproject.org/latest/hardware/peripherals/spi.html>
 [I2C]: <https://docs.zephyrproject.org/latest/hardware/peripherals/i2c.html>
 [PWM]: <https://docs.zephyrproject.org/latest/hardware/peripherals/pwm.html>
 [Counter]: <https://docs.zephyrproject.org/latest/hardware/peripherals/counter.html>

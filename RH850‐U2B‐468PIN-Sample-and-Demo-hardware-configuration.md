@@ -3,12 +3,22 @@ Followings are hardware connection and test samples for Y-RH850-U2B-468PIN-PB-T1
 # Table of contents
 
 - [Table of contents](#table-of-contents)
+- [Option Byte Configuration](#option-byte-configuration)
 - [Default UART Connection](#default-uart-connection)
 - [Flash command](#flash-command)
 - [UART Sample](#uart-sample)
 - [GPIO Sample](#gpio-sample)
+- [ADC Samples and Tests](#adc-samples-and-tests)
+  - [ADC Hardware Connection](#adc-hardware-connection)
+  - [ADC Samples](#adc-samples)
+  - [ADC zTests](#adc-ztests)
 
 ---------------------------------------------------------------------------------
+# Option Byte Configuration
+Before flashing the RH850/X2x devices, verify that the OPBT3[0:1] settings are configured as follows:
+- STMSEL0 = 0
+- STMSEL1 = 0
+
 # Default UART Connection
 
 | HW               | Board Pin         | Remark                             |
@@ -46,12 +56,12 @@ The UART port can be accessed by connecting a USB-to-TTL converter to the UART0 
 	 | ----------- | ------- | -------------------- |
 	 | LED2        | CN17    | Jumper on pins 15-16 |
 
-    * Build command: `$ west build -p always -b pb_rh850u2c_292pin/r7f702600afabb-c samples/basic/blinky`
+    * Build command: `$ west build -p always -b pb_rh850u2b_468pin/r7f70254xafabg-c samples/basic/blinky`
 
 * **zTest gpio_api_1pin** (tests/drivers/gpio/gpio_api_1pin):
 
    * Hardware configuration: No additional connection
-   * Build command: `west build -p always -b pb_rh850u2c_292pin/r7f702600afabb-c tests/drivers/gpio/gpio_api_1pin`
+   * Build command: `west build -p always -b pb_rh850u2b_468pin/r7f70254xafabg-c tests/drivers/gpio/gpio_api_1pin`
 
 * **zTest gpio_basic_api** (tests/drivers/gpio/gpio_basic_api):
 
@@ -60,4 +70,46 @@ The UART port can be accessed by connecting a USB-to-TTL converter to the UART0 
 	 | --------- | --------------- | ---------------------------------------------- |
  	 | P34_1     | CN14_8          | Connect to P34_0 (CN5_7)                       |
 
-   * Build command: `west build -p always -b pb_rh850u2c_292pin/r7f702600afabb-c tests/drivers/gpio/gpio_basic_api`
+   * Build command: `west build -p always -b pb_rh850u2b_468pin/r7f70254xafabg-c tests/drivers/gpio/gpio_basic_api`
+
+---------------------------------------------------------------------------------
+
+# ADC Sample
+
+The ADC module supports ADC conversion validation for this board.
+
+## ADC Hardware Connection
+
+| ADC Signal | Board Pin / Jumper | Configuration |
+| ---------- | ------------------ | ------------- |
+| ADCK0 channel 4 | CN13 pin 13 / AN01_0 | Connect to CN29-10 pull-up |
+| A0VREFH | CN10 [8-9] | A0VREFH 5.0V |
+| A0VCC | CN10 [11-12] | A0VCC 5.0V |
+
+## ADC Samples
+
+* [adc_dt](https://docs.zephyrproject.org/latest/samples/drivers/adc/adc_dt/README.html) (samples/drivers/adc/adc_dt):
+
+   * Hardware configuration: refer to [ADC Hardware Connection](#adc-hardware-connection).
+   * Build command:
+       * `west build -p always -b pb_rh850u2b_468pin/r7f70254xafabg-c samples/drivers/adc/adc_dt`
+
+* [adc_sequence](https://docs.zephyrproject.org/latest/samples/drivers/adc/adc_sequence/README.html) (samples/drivers/adc/adc_sequence):
+
+   * Hardware configuration: refer to [ADC Hardware Connection](#adc-hardware-connection).
+   * Build command:
+       * `west build -p always -b pb_rh850u2b_468pin/r7f70254xafabg-c samples/drivers/adc/adc_sequence`
+
+## ADC zTests
+
+* **zTest adc_api** (tests/drivers/adc/adc_api):
+
+   * Hardware configuration: refer to [ADC Hardware Connection](#adc-hardware-connection).
+   * Build command:
+       * `west build -p always -b pb_rh850u2b_468pin/r7f70254xafabg-c tests/drivers/adc/adc_api`
+
+* **zTest adc_accuracy_test** (tests/drivers/adc/adc_accuracy_test):
+
+   * Hardware configuration: refer to [ADC Hardware Connection](#adc-hardware-connection).
+   * Build command:
+       * `west build -p always -b pb_rh850u2b_468pin/r7f70254xafabg-c tests/drivers/adc/adc_accuracy_test`

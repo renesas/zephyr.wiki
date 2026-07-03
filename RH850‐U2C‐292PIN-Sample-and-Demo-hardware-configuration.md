@@ -3,6 +3,7 @@ Followings are hardware connection and test samples for Y-RH850-U2C-292PIN-PB-T1
 # Table of contents
 
 - [Table of contents](#table-of-contents)
+- [Option Byte Configuration](#option-byte-configuration)
 - [Default UART Connection](#default-uart-connection)
 - [Flash Command](#flash-command)
 - [UART Sample](#uart-sample)
@@ -20,8 +21,16 @@ Followings are hardware connection and test samples for Y-RH850-U2C-292PIN-PB-T1
     - [Expected Output](#expected-output)
   - [4. Sample Application — `samples/net/dhcpv4_client`](#4-sample-application--samplesnetdhcpv4_client)
     - [Expected Output](#expected-output-1)
+- [ADC Samples and Tests](#adc-samples-and-tests)
+  - [ADC Hardware Connection](#adc-hardware-connection)
+  - [ADC Samples](#adc-samples)
+  - [ADC zTests](#adc-ztests)
 
 ---------------------------------------------------------------------------------
+# Option Byte Configuration
+Before flashing the RH850/X2x devices, verify that the OPBT3[0:1] settings are configured as follows:
+- STMSEL0 = 0
+- STMSEL1 = 0
 
 # Default UART Connection
 
@@ -90,7 +99,7 @@ The UART port can be accessed by connecting a USB-to-TTL converter to the UART0 
 
 ### Board
 
-- [RH850,R-Car U5x Common Main board](https://www.renesas.com/en/design-resources/boards-kits/y-common-mb-t1-v1)
+- [RH850 Common Main board](https://www.renesas.com/en/design-resources/boards-kits/y-common-mb-t1-v1)
 - [Ethernet Extension Board for 10BASE-T1S](https://www.renesas.com/en/design-resources/boards-kits/y-common-10base-t1s-nn)
 - Renesas **Y-RH850-U2C-292PIN-PB-T1-V1** (r7f702600afabb)
 - Ethernet T1S interface connected to **ETNF0** peripheral
@@ -142,11 +151,10 @@ etnf0_default: etnf0_default {
 
 | Config Symbol | Default | Range | Description |
 |---------------|---------|-------|-------------|
-| `CONFIG_ETH_RENESAS_RCARMCU` | y (auto) | — | Enable Renesas RH850/U2C Ethernet ETNF driver |
-| `CONFIG_ETH_RENESAS_RX_THREAD_STACK_SIZE` | 1500 | — | RX handler thread stack size (bytes) |
-| `CONFIG_ETH_RENESAS_RX_THREAD_PRIORITY` | 2 | — | RX thread cooperative priority |
-| `CONFIG_ETH_RENESAS_TX_BUF_NUM` | 4 | 1–8 | Number of TX descriptors |
-| `CONFIG_ETH_RENESAS_RX_BUF_NUM` | 4 | 1–8 | Number of RX descriptors |
+| `CONFIG_ETH_RENESAS_RH850_ETNF` | y (auto) | — | Enable Renesas RH850 Ethernet T1S (10BASE-T1S) MAC driver |
+| `CONFIG_ETH_RENESAS_RH850_ETNF_RX_THREAD_STACK_SIZE` | 1500 | — | RX processing thread stack size (bytes) |
+| `CONFIG_ETH_RENESAS_RH850_ETNF_RX_THREAD_PRIORITY` | 2 | — | RX thread cooperative priority |
+| `CONFIG_ETH_RENESAS_RH850_ETNF_MAX_BROADCAST_PKTS` | 0 | 0–65535 | Maximum continuous broadcast frames before filtering |
 
 ### DTS Node Reference
 
@@ -155,7 +163,7 @@ The ETNF0 peripheral node in `r7f7026xx.dtsi`:
 ```dts
 /* ETNF0 MAC node */
 etnf0: ethernet@ff1d0000 {
-    compatible = "renesas,rcarmcu-ethernet-etnf";
+    compatible = "renesas,rh850-ethernet-etnf";
     reg = <0xff1d0000 0x77c>;
     interrupts = <536 0>;
     interrupt-parent = <&intc2>;
@@ -396,3 +404,45 @@ west build -p always -b pb_rh850u2c_292pin/r7f702600afabb samples/net/dhcpv4_cli
 > **Note:** The warning `DHCP server provided more DNS servers than can be saved` is non-critical and does not affect DHCPv4 functionality.
 
 ---------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------
+
+# ADC Samples
+
+The ADC module supports ADC conversion validation for this board.
+
+## ADC Hardware Connection
+
+| ADC Signal | Board Pin / Jumper | Configuration |
+| ---------- | ------------------ | ------------- |
+| ADCK input | CN15-7 / AP0_4 / ADCKAI4 | Connect to CN12-1 |
+| Pull-up | JP14 [1-2] | 5.0V |
+| AAVREFH | JP1 [2-3] | AAVREFH 5.0V |
+
+## ADC Samples
+
+* [adc_dt](https://docs.zephyrproject.org/latest/samples/drivers/adc/adc_dt/README.html) (samples/drivers/adc/adc_dt):
+
+   * Hardware configuration: refer to [ADC Hardware Connection](#adc-hardware-connection).
+   * Build command:
+       * `west build -p always -b pb_rh850u2c_292pin/r7f702600afabb-c samples/drivers/adc/adc_dt`
+
+* [adc_sequence](https://docs.zephyrproject.org/latest/samples/drivers/adc/adc_sequence/README.html) (samples/drivers/adc/adc_sequence):
+
+   * Hardware configuration: refer to [ADC Hardware Connection](#adc-hardware-connection).
+   * Build command:
+       * `west build -p always -b pb_rh850u2c_292pin/r7f702600afabb-c samples/drivers/adc/adc_sequence`
+
+## ADC zTests
+
+* **zTest adc_api** (tests/drivers/adc/adc_api):
+
+   * Hardware configuration: refer to [ADC Hardware Connection](#adc-hardware-connection).
+   * Build command:
+       * `west build -p always -b pb_rh850u2c_292pin/r7f702600afabb-c tests/drivers/adc/adc_api`
+
+* **zTest adc_accuracy_test** (tests/drivers/adc/adc_accuracy_test):
+
+   * Hardware configuration: refer to [ADC Hardware Connection](#adc-hardware-connection).
+   * Build command:
+       * `west build -p always -b pb_rh850u2c_292pin/r7f702600afabb-c tests/drivers/adc/adc_accuracy_test`
