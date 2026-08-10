@@ -22,7 +22,7 @@ For required tool and environment setup to develop Zephyr, please check: [System
 ## 1. Build Command
 
 ```sh
-west build -p always -b rcar_ironhide_x5h/r8a7800/r52 <application_path>
+west build -p always -b rcar_ironhide_x5h/r8a78000/r52 <application_path>
 ```
 
 ## 2. Flash Command
@@ -36,40 +36,40 @@ At this time, no direct flashing method is officially supported by this Zephyr p
 
    * Hardware configuration: refer to [default UART connection](#default-uart-connection).
    * Build command:
-       * `$ west build -b rcar_ironhide_x5h/r8a7800/r52 -p always samples/hello_world`
+       * `$ west build -b rcar_ironhide_x5h/r8a78000/r52 -p always samples/hello_world`
    * Flash command: refer to [2. Flash Command](#2-flash-command).
 
 * [echo_bot](https://docs.zephyrproject.org/latest/samples/drivers/uart/echo_bot/README.html) (samples/drivers/uart/echo_bot):
 
    * Hardware configuration: refer to [default UART connection](#default-uart-connection).
    * Build command:
-       * `west build -p always -b rcar_ironhide_x5h/r8a7800/r52 samples/drivers/uart/echo_bot`
+       * `west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/drivers/uart/echo_bot`
    * Flash command: refer to [2. Flash Command](#2-flash-command).
 
 * zTest uart_basic_api (tests/drivers/uart/uart_basic_api):
 
    * Hardware configuration: refer to [default UART connection](#default-uart-connection).
    * Build command:
-       * `west build -p always -b rcar_ironhide_x5h/r8a7800/r52 tests/drivers/uart/uart_basic_api`
+       * `west build -p always -b rcar_ironhide_x5h/r8a78000/r52 tests/drivers/uart/uart_basic_api`
    * Flash command: refer to [2. Flash Command](#2-flash-command).
 
 ## GPIO Sample
 
 * [Blinky](https://docs.zephyrproject.org/latest/samples/basic/blinky/README.html) (samples/basic/blinky): Simple LED blinky
     * HW configuration: refer to [default UART connection](#default-uart-connection).
-    * Build command: `$ west build -p always -b rcar_ironhide_x5h/r8a7800/r52 samples/basic/blinky`
+    * Build command: `$ west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/basic/blinky`
    * Flash command: refer to [2. Flash Command](#2-flash-command).
 
 * [Button](https://docs.zephyrproject.org/latest/samples/basic/button/README.html) (samples/basic/button): Simple button test
     * HW configuration: refer to [default UART connection](#default-uart-connection).
-    * Build command: `$ west build -p always -b rcar_ironhide_x5h/r8a7800/r52 samples/basic/button`
+    * Build command: `$ west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/basic/button`
    * Flash command: refer to [2. Flash Command](#2-flash-command).
 
 ## DMA Sample
 
 * zTest chan_blen_transfer (tests/drivers/dma/chan_blen_transfer):
     * HW configuration: refer to [default UART connection](#default-uart-connection).
-    * Build command: `$ west build -p always -b rcar_ironhide_x5h/r8a7800/r52 tests/drivers/dma/chan_blen_transfer`
+    * Build command: `$ west build -p always -b rcar_ironhide_x5h/r8a78000/r52 tests/drivers/dma/chan_blen_transfer`
    * Flash command: refer to [2. Flash Command](#2-flash-command).
 
 ## Ethernet Sample
@@ -78,7 +78,7 @@ At this time, no direct flashing method is officially supported by this Zephyr p
 
 #### Board
 
-- Renesas **R-Car Ironhide X5H** (rcar_ironhide_x5h_r8a7800_r52)
+- Renesas **R-Car Ironhide X5H** (rcar_ironhide_x5h_r8a78000_r52)
 - Ethernet interface used: **TSN Endpoint Station channel 4** (`tsnes4`), forwarded through **R-Switch3** (`rswitch3`) **Port 5** over SGMII to an external **TI DP83869** copper PHY.
 
 #### Ethernet Data Path
@@ -102,7 +102,7 @@ TSNES4
 
 #### Pin Control DTS
 
-Defined in `rcar_ironhide_x5h_r8a7800_r52-pinctrl.dtsi`:
+Defined in `rcar_ironhide_x5h_r8a78000_r52-pinctrl.dtsi`:
 
 ```dts
 rsw3_etha4_mdc_default: rsw3_etha4_mdc_default {
@@ -137,7 +137,7 @@ rsw3_etha4_mdio_default: rsw3_etha4_mdio_default {
 
 #### DTS Node Reference
 
-The Ethernet path nodes are defined in `rcar_gen5_cr52.dtsi` / `r8a7800.dtsi` and are **disabled by default**:
+The Ethernet path nodes are defined in `rcar_gen5_cr52.dtsi` / `r8a78000.dtsi` and are **disabled by default**:
 
 ```dts
 /* R-Switch 3 Port 5 (connects tsnes4 to phy2 via XPCS channel 5) */
@@ -161,7 +161,7 @@ tsnes4: ethernet@c9c70000 {
 };
 ```
 
-Enabled in `rcar_ironhide_x5h_r8a7800_r52.dts` (MDIO bus, PHY and MAC address):
+Enabled in `rcar_ironhide_x5h_r8a78000_r52.dts` (MDIO bus, PHY and MAC address):
 
 ```dts
 &mdio4 {
@@ -197,18 +197,18 @@ The [zperf](https://docs.zephyrproject.org/latest/samples/net/zperf/README.html)
 
 **Board-specific files added:**
 
-- `samples/net/zperf/boards/rcar_ironhide_x5h_r8a7800_r52.conf`
-- `samples/net/zperf/boards/rcar_ironhide_x5h_r8a7800_r52.overlay`
+- `samples/net/zperf/boards/rcar_ironhide_x5h_r8a78000_r52.conf`
+- `samples/net/zperf/boards/rcar_ironhide_x5h_r8a78000_r52.overlay`
 
 **Build command:**
 
 ```sh
-west build -p always -b rcar_ironhide_x5h/r8a7800/r52 samples/net/zperf
+west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/net/zperf
 ```
 
 **Flash command:** refer to [2. Flash Command](#2-flash-command).
 
-**Board overlay (`rcar_ironhide_x5h_r8a7800_r52.overlay`):**
+**Board overlay (`rcar_ironhide_x5h_r8a78000_r52.overlay`):**
 
 ```dts
 &tsnes4 {
@@ -228,7 +228,7 @@ west build -p always -b rcar_ironhide_x5h/r8a7800/r52 samples/net/zperf
 };
 ```
 
-**Board config (`rcar_ironhide_x5h_r8a7800_r52.conf`):**
+**Board config (`rcar_ironhide_x5h_r8a78000_r52.conf`):**
 
 ```kconfig
 CONFIG_NET_L2_ETHERNET=y
@@ -321,20 +321,20 @@ The [dhcpv4_client](https://docs.zephyrproject.org/latest/samples/net/dhcpv4_cli
 
 **Board-specific files added:**
 
-- `samples/net/dhcpv4_client/boards/rcar_ironhide_x5h_r8a7800_r52.conf`
-- `samples/net/dhcpv4_client/boards/rcar_ironhide_x5h_r8a7800_r52.overlay`
+- `samples/net/dhcpv4_client/boards/rcar_ironhide_x5h_r8a78000_r52.conf`
+- `samples/net/dhcpv4_client/boards/rcar_ironhide_x5h_r8a78000_r52.overlay`
 
 **Build command:**
 
 ```sh
-west build -p always -b rcar_ironhide_x5h/r8a7800/r52 samples/net/dhcpv4_client
+west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/net/dhcpv4_client
 ```
 
 **Flash command:** refer to [2. Flash Command](#2-flash-command).
 
-**Board overlay (`rcar_ironhide_x5h_r8a7800_r52.overlay`):** same as the [zperf overlay](#sample-application-samplesnetzperf) above — enables `tsnes4`, `port5`, `mdio4` and `phy2`.
+**Board overlay (`rcar_ironhide_x5h_r8a78000_r52.overlay`):** same as the [zperf overlay](#sample-application-samplesnetzperf) above — enables `tsnes4`, `port5`, `mdio4` and `phy2`.
 
-**Board config (`rcar_ironhide_x5h_r8a7800_r52.conf`):**
+**Board config (`rcar_ironhide_x5h_r8a78000_r52.conf`):**
 
 ```kconfig
 CONFIG_NET_L2_ETHERNET=y
