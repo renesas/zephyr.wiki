@@ -41,7 +41,7 @@ For getting the Zephyr source code step, please use the following command instea
 | [ZephyrOS:wip_rcarsoc][wip_rcarsoc branch] | Includes Zephyr OS, device drivers, board support, and related components.|
 | [hal_renesas:wip_rcarsoc][wip_rcarsoc HAL branch] | Includes the HAL layer of Renesas R-Car X5H SoC source code |
 
-Release tag: https://github.com/renesas/zephyr/tree/wip_rcarsoc_20260514
+Release tag: https://github.com/renesas/zephyr/tree/wip_rcarsoc_20260810
 
 ## Supported Devices List
 
@@ -70,7 +70,7 @@ Release tag: https://github.com/renesas/zephyr/tree/wip_rcarsoc_20260514
 | AK4619 | [Audio Codec][CODEC] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | TSNES <br> RSW3 <br> ETH-PCS | [Ethernet][Ethernet] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | MDIO | [MDIO][MDIO] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
-| Q32XX <br> DP83869 (Texas Instruments) | [Ethernet PHY][ETH-PHY] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
+| DP83869 (Texas Instruments) | [Ethernet PHY][ETH-PHY] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | Multi Protocol PHY | - | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 
 # Samples
@@ -91,14 +91,12 @@ Refer to the [R-Car X5H Ironhide Sample and Demo hardware configuration][R-Car X
 | 7 | I2S | Only half-duplex communication is supported, which is the minimum required to support the AK4619 codec on the X5H board (only one (SD) data line is available). <br> Only the SSI05 channel is supported, to match the current AK4619 support on the X5H board. <br> The 44.1 kHz sample rate cannot be tested, since the board uses a 24.576 MHz crystal. |
 | 8 | Ethernet | AVB/TSN features are not supported, including hardware timestamping for gPTP/PTP, Qav/CBS traffic shaping, VLAN PCP-based priority handling, scheduled traffic, AVTP/AVB support, and frame preemption. <br> Only basic routing (forwarding) is supported on RSwitch3, which is required by the Ethernet (TSNES) driver. |
 | 9 | MDIO | A hardware resource conflict with U-Boot and Linux occurs when using MDIO; this issue is currently under investigation. |
-| 10 | Ethernet PHY (DP83869) | - |
-| 11 | Ethernet PHY (Q32XX)| Auto-negotiation configuration is not supported yet. <br> 10 Gb/s link speed is not yet supported (5 Gb/s is supported). |
-| 12 | MP-PHY | Only MP-PHY configuration for Ethernet is supported; other functions such as PCIe and USB are not supported. |
+| 10 | MP-PHY | Only MP-PHY configuration for Ethernet is supported; other functions such as PCIe and USB are not supported. |
 
 # Next Release
 | Release version         | Release date     | Release Scope              |
 | ---------------------- | --------------- | -------------------------- |
-| Phase3                 | Oct 30 2026    |**Support module:**  to be updated. <br> **Zephyr version:** [4.4.0](https://docs.zephyrproject.org/4.4.0) <br>  <br> **Note:** The plan is still under discussion and may be adjusted.|
+| Phase3                 | Oct 30 2026    |**Support module:**  The plan is still under discussion.|
 
 
 [wip_rcarsoc branch]: <https://github.com/renesas/zephyr/tree/wip_rcarsoc>

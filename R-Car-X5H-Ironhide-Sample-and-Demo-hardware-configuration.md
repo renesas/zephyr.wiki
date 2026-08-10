@@ -84,7 +84,7 @@ At this time, no direct flashing method is officially supported by this Zephyr p
 #### Ethernet Data Path
 
 ```
-TSNES4 
+TSNES4
   -> R-Switch3 (rswitch3) Port 5 (port5, port@5)
   -> XPCS channel 5 (pcs_ch5, SGMII)
   -> Multi-Protocol PHY / SerDes (mp_phy)
@@ -351,3 +351,49 @@ A Wireshark capture on the host, filtered on `eth.addr == 74:90:50:48:DF:57` (th
 ![alt text](images/gen5/dhcpv4_client_wireshark.png)
 
 ---
+
+## Audio Sample
+
+### Sample Application — `samples/drivers/i2s/i2s_record_playback_rcar`
+
+This sample is used to test the R-Car Gen5 I2S driver by capturing audio from a codec into a RAM buffer and then playing the same buffer back through the codec.
+
+#### Hardware connection:
+
+* Connect Upper part of CN39 (3.5-mm stereo TRS jack) to headphone.
+* Connect Lower part of CN39 (3.5-mm stereo TRS jack) to self-powered microphone (DC biased microphone), or to audio LINE-OUT port of your PC in case this microphone is not available.
+
+#### Build command:
+
+```sh
+west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/drivers/i2s/i2s_record_playback_rcar
+```
+
+**Flash command:** refer to [2. Flash Command](#2-flash-command).
+
+#### Expected Output
+
+The sample is console driven:
+  * Type r to record CONFIG_RECORD_TIME seconds of audio (I2S RX).
+  * Type p to play back the most recently recorded audio (I2S TX).
+  * Type e to exit the sample.
+
+### Sample Application — `samples/drivers/i2s/i2s_codec`
+
+This sample demonstrates how to use an I2S driver in a simple processing of an audio stream. It configures and starts from memory buffer (sample sine wave) or from DMIC to record i2s data and send to codec with DMA.
+
+#### Hardware connection:
+
+* Connect Upper part of CN39 (3.5-mm stereo TRS jack) to headphone.
+
+#### Build command:
+
+```sh
+west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/drivers/i2s/i2s_codec
+```
+
+**Flash command:** refer to [2. Flash Command](#2-flash-command).
+
+#### Expected Output
+
+You should hear the sine wave played back in a continuous loop through the connected headphones.
