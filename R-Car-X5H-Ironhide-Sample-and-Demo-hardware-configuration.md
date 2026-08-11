@@ -195,6 +195,13 @@ Enabled in `rcar_ironhide_x5h_r8a78000_r52.dts` (MDIO bus, PHY and MAC address):
 
 The [zperf](https://docs.zephyrproject.org/latest/samples/net/zperf/README.html) sample is an Ethernet network benchmark tool that measures upload and download throughput using TCP or UDP.
 
+
+**Requirements**:
+
+- iPerf (v2.0.10 and newer) installed on the host machine
+- Wireshark installed on the host machine (optional) 
+
+
 **Board-specific files added:**
 
 - `samples/net/zperf/boards/rcar_ironhide_x5h_r8a78000_r52.conf`
@@ -318,6 +325,12 @@ TX path (board → host) sustains ~44 Mbps with 0% packet loss.
 ### Sample Application — `samples/net/dhcpv4_client`
 
 The [dhcpv4_client](https://docs.zephyrproject.org/latest/samples/net/dhcpv4_client/README.html) sample starts a DHCPv4 client, gets an IPv4 address from the DHCPv4 server, and prints address, lease time, netmask and router information to the serial console.
+
+**Requirements**:
+
+- DHCPv4 Server: Install a server like `dnsmasq` or ISC `dhcpd/ kea` on the host machine
+- Wireshark installed on the host machine (optional) 
+
 
 **Board-specific files added:**
 
