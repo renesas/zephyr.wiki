@@ -152,7 +152,7 @@ Refer to the “RH850 Sample and Demo Hardware Configuration” section in the s
 
 | Relase version    | Relase date  | Release Scope                                                                                                                                                                                                                                                                       |
 | ----------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Beta2 release | Sep 30 2026 |(Subject to be changed) I2S, PWM3P, Ethernet TSN, PSI5, RSENT |
+| Beta2 release | Oct 31 2026 |(Subject to be changed) I2S, PWM3P, Ethernet TSN, PSI5, RSENT |
 
 
 [Y-RH850-U2A-516PIN-PB-T1-V1 link]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-u2a-516pin-pb-t1-v1>
