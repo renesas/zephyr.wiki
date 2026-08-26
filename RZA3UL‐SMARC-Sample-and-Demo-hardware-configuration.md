@@ -81,7 +81,7 @@ The UART port is accessed by USB Type-microB Connector (CN14).
     * Build command: `$ west build -p always -b rza3ul_smarc tests/drivers/pwm/pwm_api`
 
 * **zTest pwm_loopback** (tests/drivers/pwm/pwm_loopback)
-    * HW configuration: wire PMOD0, pin 8 (GPT ch1 - MTIOCA) to PMOD0, pin 3 (GPT ch3 - MTIOCA)
+    * HW configuration: wire PMOD0, pin 8 (MTU1 - MTIOCA) to PMOD0, pin 3 (MTU3 - MTIOCA)
     * Build command: `$ west build -p always -b rza3ul_smarc tests/drivers/pwm/pwm_loopback`
 
 ## **Hardware connection for SPI samples**
