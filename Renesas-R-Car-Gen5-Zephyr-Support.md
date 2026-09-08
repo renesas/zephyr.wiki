@@ -22,7 +22,7 @@ This product is an Alpha version of a product under development. Please read the
 **Note:** This release version is currently supported on https://docs.zephyrproject.org/4.4.0/. Support for newer versions will be added in future releases.
 
 **Supported Host OS**
-- Ubuntu version 24.04 LTS and later
+- Ubuntu version 22.04/24.04 LTS and later
 - Windows 10 or 11
 
 **Zephyr Development Environments**
