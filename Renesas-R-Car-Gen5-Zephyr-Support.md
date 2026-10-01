@@ -74,7 +74,6 @@ Release tag: https://github.com/renesas/zephyr/tree/wip_rcarsoc_20260810
 | Q32xx | [Ethernet PHY][ETH-PHY] | Will be available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | Multi Protocol PHY | - | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | WWDT | [Watchdog][Watchdog] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
-| Back-up Buffer (BKBUF) | - | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | - | [Power Management (Power Domain)][Power Domain] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | - | [Power Management (System Power)][System Power] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | Reset Controller | [Reset Controller][Reset Controller] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
