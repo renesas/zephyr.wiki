@@ -199,7 +199,7 @@ The [zperf](https://docs.zephyrproject.org/latest/samples/net/zperf/README.html)
 **Requirements**:
 
 - iPerf (v2.0.10 and newer) installed on the host machine
-- Wireshark installed on the host machine (optional) 
+- Wireshark installed on the host machine (optional)
 
 
 **Board-specific files added:**
@@ -329,7 +329,7 @@ The [dhcpv4_client](https://docs.zephyrproject.org/latest/samples/net/dhcpv4_cli
 **Requirements**:
 
 - DHCPv4 Server: Install a server like `dnsmasq` or ISC `dhcpd/ kea` on the host machine
-- Wireshark installed on the host machine (optional) 
+- Wireshark installed on the host machine (optional)
 
 
 **Board-specific files added:**
@@ -410,3 +410,44 @@ west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/drivers/i2s/i2s_c
 #### Expected Output
 
 You should hear the sine wave played back in a continuous loop through the connected headphones.
+
+---
+
+## WATCHDOG Sample
+
+**Note**: `wdt_basic_api` and `wdt_variables` need a variable to retain value after the watchdog reset in order to reflect the reset cause. R-Car Gen 5 SRAM is not retained across a reset, so these tests place that variable in the Back-up Buffer instead of the ram noinit section. Both come from the overlay file of each test app, so no extra step is required.
+
+* [watchdog](https://docs.zephyrproject.org/latest/samples/drivers/watchdog/README.html#watchdog)
+
+   * Hardware configuration: refer to [default UART connection](#default-uart-connection).
+   * Build command:
+       * `west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/drivers/watchdog`
+   * Flash command: refer to [2. Flash Command](#2-flash-command).
+
+* [task-wdt](https://docs.zephyrproject.org/latest/samples/subsys/task_wdt/README.html#task-wdt)
+
+   * Hardware configuration: refer to [default UART connection](#default-uart-connection).
+   * Build command:
+       * `west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/subsys/task_wdt`
+   * Flash command: refer to [2. Flash Command](#2-flash-command).
+
+* zTest wdt_basic_api (tests/drivers/watchdog/wdt_basic_api):
+
+   * Hardware configuration: refer to [default UART connection](#default-uart-connection).
+   * Build command:
+       * `west build -p always -b rcar_ironhide_x5h/r8a78000/r52 tests/drivers/watchdog/wdt_basic_api`
+   * Flash command: refer to [2. Flash Command](#2-flash-command).
+
+* zTest wdt_basic_reset_none (tests/drivers/watchdog/wdt_basic_reset_none):
+
+   * Hardware configuration: refer to [default UART connection](#default-uart-connection).
+   * Build command:
+       * `west build -p always -b rcar_ironhide_x5h/r8a78000/r52 tests/drivers/watchdog/wdt_basic_reset_none`
+   * Flash command: refer to [2. Flash Command](#2-flash-command).
+
+* zTest wdt_variables (tests/drivers/watchdog/wdt_variables):
+
+   * Hardware configuration: refer to [default UART connection](#default-uart-connection).
+   * Build command:
+       * `west build -p always -b rcar_ironhide_x5h/r8a78000/r52 tests/drivers/watchdog/wdt_variables`
+   * Flash command: refer to [2. Flash Command](#2-flash-command).

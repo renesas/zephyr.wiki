@@ -73,6 +73,8 @@ Release tag: https://github.com/renesas/zephyr/tree/wip_rcarsoc_20260810
 | DP83869 (Texas Instruments) | [Ethernet PHY][ETH-PHY] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | Q32xx | [Ethernet PHY][ETH-PHY] | Will be available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | Multi Protocol PHY | - | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
+| WWDT | [Watchdog][Watchdog] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
+| Back-up Buffer (BKBUF) | - | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 
 # Samples
 
@@ -102,6 +104,7 @@ Refer to the [R-Car X5H Ironhide Sample and Demo hardware configuration][R-Car X
 | 1 | DMA | Cyclic transfer mode is not supported. Only Normal transfer modes are available.|
 | 2 | Clock Control | The `clock_control_async_on()` API is not supported, as it requires a hardware feature that is not currently available.|
 | 3 | Audio Subsystem | Only half-duplex communication is supported, which is the minimum required to support the AK4619 codec on the X5H board (only one (SD) data line is available). <br> Only the SSI05 channel is supported, to match the current AK4619 support on the X5H board. <br> The 44.1 kHz sample rate cannot be tested, since the board uses a 24.576 MHz crystal. <br> The Ironhide X5H board lacks a DC bias circuit on the CN39 microphone input. Therefore, recording requires a self-powered microphone or a connection to audio line-out port of PC.|
+| 4 | Watchdog | The Window Watchdog Timer (WWDT) cannot be stopped or reconfigured by software after the first trigger write. It only returns to the stopped state after reset release.|
 
 # Next Release
 | Release version         | Release date     | Release Scope                                          |
