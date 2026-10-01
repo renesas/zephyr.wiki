@@ -376,6 +376,8 @@ This sample is used to test the R-Car Gen5 I2S driver by capturing audio from a 
 * Connect Upper part of CN39 (3.5-mm stereo TRS jack) to headphone.
 * Connect Lower part of CN39 (3.5-mm stereo TRS jack) to self-powered microphone (DC biased microphone), or to audio LINE-OUT port of your PC in case this microphone is not available.
 
+![images/gen5/i2s_record_playback_rcar_hw_setup.png](images/gen5/i2s_record_playback_rcar_hw_setup.png)
+
 #### Build command:
 
 ```sh
@@ -385,6 +387,8 @@ west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/drivers/i2s/i2s_r
 **Flash command:** refer to [2. Flash Command](#2-flash-command).
 
 #### Expected Output
+
+![images/gen5/i2s_record_playback_rcar.png](images/gen5/i2s_record_playback_rcar.png)
 
 The sample is console driven:
   * Type r to record CONFIG_RECORD_TIME seconds of audio (I2S RX).
@@ -398,6 +402,8 @@ This sample demonstrates how to use an I2S driver in a simple processing of an a
 #### Hardware connection:
 
 * Connect Upper part of CN39 (3.5-mm stereo TRS jack) to headphone.
+
+![images/gen5/i2s_codec_hw_setup.png](images/gen5/i2s_codec_hw_setup.png)
 
 #### Build command:
 
