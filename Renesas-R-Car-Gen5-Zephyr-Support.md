@@ -7,6 +7,9 @@
   - [Supported Boards List](#supported-boards-list)
   - [HWIP and Driver List](#hwip-and-driver-list)
 - [Samples](#samples)
+- [Migration Guide](#migration-guide)
+  - [DMA](#dma)
+  - [Clock Control](#clock-control)
 - [Limitations](#limitations)
 - [Next Release](#next-release)
 
@@ -83,6 +86,190 @@ Release tag: https://github.com/renesas/zephyr/tree/wip_rcarsoc_20260810
 # Samples
 
 Refer to the [R-Car X5H Ironhide Sample and Demo hardware configuration][R-Car X5H Ironhide HW connection link] section in the sidebar for instructions on executing the samples.
+
+# Migration Guide
+
+## DMA
+
+### Background
+
+On R-Car Gen 5 SoCs, the data cache is now enabled by default. Applications using DMA with buffers located in cacheable memory must perform explicit cache maintenance to ensure data coherency between the CPU and DMA devices.
+
+Without proper cache maintenance:
+
+- For memory-to-device transfers, data modified by the CPU may remain in the data cache and not be visible to the DMA device.
+- For device-to-memory transfers, the CPU may read stale data from the cache instead of the latest data written to memory by the DMA device.
+
+Applications using DMA with cacheable memory must therefore perform the
+appropriate cache maintenance operations when transferring buffer ownership between the CPU and DMA device.
+
+### Application Migration
+
+For memory-to-device transfers, flush the DMA buffer using `sys_cache_data_flush_range()` before starting the transfer. This ensures that data written by the CPU is visible to the DMA device.
+
+For device-to-memory transfers, invalidate the DMA buffer using `sys_cache_data_invd_range()` after the transfer completes and before accessing the buffer from the CPU. This ensures that the CPU reads the latest data written by the DMA device.
+
+For example:
+
+```c
+#include <zephyr/cache.h>
+
+/*
+ * Memory-to-device transfer:
+ *
+ * Flush the cache before starting DMA so that the DMA device sees the latest
+ * data written by the CPU.
+ */
+ret = sys_cache_data_flush_range(tx->buf, tx->size);
+if (ret != 0) {
+        return ret;
+}
+
+ret = dma_config(dma->dev, dma->channel, &dma_cfg);
+if (ret != 0) {
+        return ret;
+}
+
+ret = dma_start(dma->dev, dma->channel);
+if (ret != 0) {
+	return ret;
+}
+
+/*
+ * Device-to-memory transfer:
+ *
+ * Invalidate the cache after DMA completes so that the CPU sees the latest
+ * data written by the DMA device.
+ */
+
+int dma_data_rx_complete() {
+	validate_status();
+
+	ret = sys_cache_data_invd_range(rx->buf, rx->size);
+	if (ret != 0) {
+	*     return ret;
+	}
+
+	process_received_data(rx->buf, rx->size);
+}
+```
+
+### Verification
+
+After migration, verify DMA transfers in *both directions*
+
+1. For a *memory-to-device* transfer, confirm that data modified by the CPU before starting DMA is *correctly received* by the DMA device.
+2. For a device-to-memory transfer confirm that the CPU reads *the latest data* written by the DMA device after the transfer completes.
+3. Confirm that DMA transfers complete without data corruption or stale data when using buffers located in cacheable memory.
+
+## Clock Control
+
+### Background
+
+This guide describes the R-Car Gen5 clock-control migration from the legacy
+CLKC/MDLC provider to the SCMI Clock Protocol.
+
+The legacy provider is not kept as a compatibility fallback. A clock consumer
+must be migrated before it can build and run with the SCMI-based R-Car Gen5
+configuration.
+
+Clock control requests are now sent to the System Control Processor (SCP)
+through the SCMI Clock Protocol. Clock consumers must reference the
+`scmi_clk` provider and use an R8A78000 SCMI clock ID instead of a legacy
+CLKC/MDLC clock specifier.
+
+### Devicetree Migration
+
+Replace the legacy clock provider and specifier in the consumer node. For
+example:
+
+```devicetree
+/* Before: legacy CLKC/MDLC provider */
+clocks = <&clkc CLKC_MOD R8A78000_MOD_I2C5>;
+```
+
+```devicetree
+/* After: SCMI Clock Protocol provider */
+clocks = <&scmi_clk R8A78000_SCMI_CLK_I2C5>;
+```
+
+Update the consumer's `clock-names` and its binding if the consumer needs
+multiple clock supplies.
+
+### Application Migration
+
+Applications that only use a peripheral normally need no source change after
+the board DTS has been migrated. An application that directly controls an
+R-Car clock, however, must migrate its clock descriptor and configuration.
+
+Enable the SCMI transport and clock provider when the board configuration does
+not already select them:
+
+```conf
+CONFIG_ARM_SCMI=y
+CONFIG_CLOCK_CONTROL_ARM_SCMI=y
+```
+
+Include `zephyr/drivers/clock_control/renesas_cpg_mssr.h` and use its neutral
+`rcar_clk_t`, `RCAR_DT_CLOCKS_CELL_BY_IDX()`, and `RCAR_CLOCK_SUBSYS()`
+helpers. They hide the representation difference between the legacy and SCMI
+providers:
+
+| Configuration | `rcar_clk_t` representation | Clock Control subsystem argument |
+| --- | --- | --- |
+| Legacy CLKC/MDLC | `struct rcar_cpg_clk` with `domain`, `module`, and `rate` fields | Pointer to the descriptor |
+| SCMI Clock Control | `struct rcar_scmi_clk` with a `clock_control_subsys_t clk` SCMI ID | Encoded SCMI ID |
+
+For portable application code, obtain the descriptor from DTS instead of
+initializing `domain` or `module` directly, for example:
+
+```c
+static const rcar_clk_t uart_mod_clk =
+	RCAR_DT_CLOCKS_CELL_BY_IDX(UART_NODE, 0);
+
+const struct device *clk_dev = DEVICE_DT_GET(DT_CLOCKS_CTLR_BY_IDX(UART_NODE, 0));
+
+ret = clock_control_on(clk_dev, RCAR_CLOCK_SUBSYS(uart_mod_clk));
+```
+
+Applications and out-of-tree drivers using only generic `clock_control_on()` and
+`clock_control_off()` normally retain those calls after their DTS clock is
+migrated. Code which includes `renesas_clkc_mdlc.h` or directly depends on
+CLKC/MDLC-specific data must instead use the generic Clock Control API and the
+devicetree clock specifier accepted by the SCMI provider.
+
+Check every direct Clock Control API use individually:
+
+* `clock_control_get_rate()` is not supported for the MDIO module.
+* `clock_control_set_rate()`, `clock_control_async_on()`, and
+  `clock_control_configure()` are not supported.
+
+The application or driver must handle `-ENOTSUP` for an operation which the
+selected clock does not implement. A rate required only as a known reference
+can instead be represented by an appropriate fixed-rate clock in DTS when the
+hardware design permits it.
+
+> **Note:** SCMI Clock Protocol enables or disables a clock; it does not
+> automatically release a separate SCMI reset domain. Before adding reset
+> operations, check the HWUM and SCP reset table for the module's boot state,
+> required transition sequence, reset-domain ownership, and whether the clock
+> resource is the module itself or only a source/bus supply. If the module
+> boots in standby or reset and must be brought to RUN, declare the
+> corresponding `resets` property. Enable its required clock first, then call
+> `reset_line_deassert()` before accessing module registers.
+
+### Verification
+
+Run the R-Car SCMI Clock Control test suite:
+
+```sh
+west build -p always -b rcar_ironhide_x5h/r8a78000/r52 \
+  tests/drivers/firmware/scmi/renesas/rcar/clock
+```
+
+Then run a smoke test for the migrated peripheral. The SCMI clock test proves
+protocol access; it does not prove that a peripheral has the complete clock configuration required
+by that peripheral.
 
 # Limitations
 
