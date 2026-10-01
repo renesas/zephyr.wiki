@@ -908,7 +908,7 @@ You should hear the sine wave played back in a continuous loop through the conne
 
 ## WATCHDOG Sample
 
-**Note**: R-Car Gen 5 provides a Back-up Buffer (BKBUF) supported at the SoC layer. It exposes no Zephyr API. Zephyr only calls its initialization during boot at `PRE_KERNEL_1` to enable access to the region. `wdt_basic_api` and `wdt_variables` need a variable that keeps its value after the watchdog reset so the reset cause can be reflected. R-Car Gen 5 SRAM is not retained across a reset so these tests place that variable in the Back-up Buffer instead of the RAM noinit section. The overlay file of each test app enables the `backup_buffer` node so no extra step is required.
+**Note**: R-Car Gen5 provides a Back-up Buffer (BKBUF) supported at the SoC layer. It exposes no Zephyr API. Zephyr only calls its initialization during boot at `PRE_KERNEL_1` to enable access to the region. `wdt_basic_api` and `wdt_variables` need a variable that keeps its value after the watchdog reset so the reset cause can be reflected. R-Car Gen5 SRAM is not retained across a reset so these tests place that variable in the Back-up Buffer instead of the RAM noinit section. The overlay file of each test app enables the `backup_buffer` node so no extra step is required.
 
 * [watchdog](https://docs.zephyrproject.org/latest/samples/drivers/watchdog/README.html#watchdog)
 

@@ -6,10 +6,10 @@
   - [Supported Devices List](#supported-devices-list)
   - [Supported Boards List](#supported-boards-list)
   - [HWIP and Driver List](#hwip-and-driver-list)
-- [Samples](#samples)
 - [Migration Guide](#migration-guide)
   - [DMA](#dma)
   - [Clock Control](#clock-control)
+- [Samples](#samples)
 - [Limitations](#limitations)
 - [Next Release](#next-release)
 
@@ -18,15 +18,11 @@
 # Overview
 
 This page describes the content of R-Car X5H Automotive System-on-Chip (SoC) Zephyr components, restrictions, and points for caution. <br>
-This product is an Alpha version of a product under development. Please read the following notes carefully before using this product.
+This product is a Beta version of a product under development. Please read the following notes carefully before using this product.
 
 ## System Requirements
 
-**Note:** This release version is currently supported on https://docs.zephyrproject.org/4.4.0/. Support for newer versions will be added in future releases.
-
-**Supported Host OS**
-- Ubuntu version 22.04/24.04 LTS and later
-- Windows 10 or 11
+**Note:** This release version is currently supported on https://docs.zephyrproject.org/4.4.0. 
 
 **Zephyr Development Environments**
 
@@ -44,7 +40,7 @@ For getting the Zephyr source code step, please use the following command instea
 | [ZephyrOS:wip_rcarsoc][wip_rcarsoc branch] | Includes Zephyr OS, device drivers, board support, and related components.|
 | [hal_renesas:wip_rcarsoc][wip_rcarsoc HAL branch] | Includes the HAL layer of Renesas R-Car X5H SoC source code |
 
-Release tag: https://github.com/renesas/zephyr/tree/wip_rcarsoc_20260810
+Release tag: https://github.com/renesas/zephyr/tree/wip_rcarsoc_20260930
 
 ## Supported Devices List
 
@@ -64,18 +60,18 @@ Release tag: https://github.com/renesas/zephyr/tree/wip_rcarsoc_20260810
 | ----------- | --------- | ------------| ------ |
 | I/O Ports (PFC/GPIO) | [GPIO][GPIO] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | I/O Ports (PFC/GPIO) | [Pinctrl][Pinctrl] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
-| SCIF1 (UART) | [UART][UART]| Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
+| SCIF (UART) | [UART][UART]| Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | Generic Timer | [System Timer][System Timer] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | Clock Controller | [Clock Control][Clock Control] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | I2C | [I2C][I2C] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | RT-DMAC <br> SYS-DMAC <br> Audio-DMAC <br> SCP-DMAC | [DMA][DMA] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | SSIU <br> SSI <br> ADG | [I2S][I2S] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | AK4619 | [Audio Codec][CODEC] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
-| TSNES <br> RSW3 <br> ETH-PCS | [Ethernet][Ethernet] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
+| TSNES <br> RSW3 (Port Based Forwarding) <br> ETH-PCS | [Ethernet][Ethernet] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | MDIO | [MDIO][MDIO] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | DP83869 (Texas Instruments) | [Ethernet PHY][ETH-PHY] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
-| Q32xx | [Ethernet PHY][ETH-PHY] | Will be available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
-| Multi Protocol PHY | - | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
+| Multi Protocol PHY | MISC Driver | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
+| Q32xx | [Ethernet PHY][ETH-PHY] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | WWDT | [Watchdog][Watchdog] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | - | [Power Management (Power Domain)][Power Domain] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | - | [Power Management (System Power)][System Power] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
@@ -83,17 +79,13 @@ Release tag: https://github.com/renesas/zephyr/tree/wip_rcarsoc_20260810
 | - | [ARM System Control and Management Interface (SCMI)][ARM SCMI] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | MFIS | [MBOX] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 
-# Samples
-
-Refer to the [R-Car X5H Ironhide Sample and Demo hardware configuration][R-Car X5H Ironhide HW connection link] section in the sidebar for instructions on executing the samples.
-
 # Migration Guide
 
 ## DMA
 
 ### Background
 
-On R-Car Gen 5 SoCs, the data cache is now enabled by default. Applications using DMA with buffers located in cacheable memory must perform explicit cache maintenance to ensure data coherency between the CPU and DMA devices.
+On R-Car Gen5 SoCs, the data cache is now enabled by default. Applications using DMA with buffers located in cacheable memory must perform explicit cache maintenance to ensure data coherency between the CPU and DMA devices.
 
 Without proper cache maintenance:
 
@@ -147,7 +139,7 @@ int dma_data_rx_complete() {
 
 	ret = sys_cache_data_invd_range(rx->buf, rx->size);
 	if (ret != 0) {
-	*     return ret;
+	      return ret;
 	}
 
 	process_received_data(rx->buf, rx->size);
@@ -271,25 +263,28 @@ Then run a smoke test for the migrated peripheral. The SCMI clock test proves
 protocol access; it does not prove that a peripheral has the complete clock configuration required
 by that peripheral.
 
+# Samples
+
+Refer to the [R-Car X5H Ironhide Sample and Demo hardware configuration][R-Car X5H Ironhide HW connection link] section in the sidebar for instructions on executing the samples.
+
 # Limitations
 
 ## Software
 
 | No# | Zephyr Driver | Known Limitation |
 | --- | ------------- | ---------------- |
-| 1 | ARCH (Architecture) | The MPU implementation is available but has not yet been verifired on the X5H device (plan to verified in next release), please use it with care |
-| 2 | I2C | DMA-based transfers are not supported. All I2C transactions are performed using CPU-driven transfer mode. |
-| 3 | DMA | Cyclic transfer mode is not supported. Only Normal transfer modes are available.  <br> Peripheral transfer modes on RT-DMAC and SCP-DMAC are not currently supported.|
-| 4 | Interrupt Controller | Dynamic and direct interrupt handling have not yet been tested, only static interrupt handling has been verified. |
-| 5 | UART | Asynchronous APIs (DMA-based transfer) are not supported. |
-| 6 | Clock Control | `clock_control_get_rate()` is not supported for the MDIO module. `clock_control_set_rate()`, `clock_control_async_on()`, and `clock_control_configure()` are not supported. |
-| 7 | Ethernet | AVB/TSN features are not supported, including hardware timestamping for gPTP/PTP, Qav/CBS traffic shaping, VLAN PCP-based priority handling, scheduled traffic, AVTP/AVB support, and frame preemption. <br> Only basic routing (forwarding) is supported on RSwitch3, which is required by the Ethernet (TSNES) driver. |
-| 8 | MDIO/Ethernet | A hardware resource conflict with U-Boot and Linux occurs when using ETH/MDIO driver, this issue will be solved by providing the patchese for U-Boot and Linux source to avoid the share resoures among cores. |
-| 9 | MP-PHY | Only MP-PHY configuration for Ethernet is supported, other functions such as PCIe and USB are not supported. |
-| 10 | Power Management (Power Domain) | Currently, only `pm_device_action_run()` supports `PM_DEVICE_ACTION_RESUME` and `PM_DEVICE_ACTION_SUSPEND` requests. Other APIs are not supported. |
-| 11 | Power Management (System Power) | Currently, only `sys_reboot()` is supported, and it only handles `SYS_REBOOT_COLD`. `SYS_REBOOT_WARM` is not supported. |
-| 12 | Reset Controller | The generic `reset_status()` API is not supported. Use the Renesas-specific `scmi_renesas_reset_status_get()` API instead. |
-| 13 | MBOX | Only RT-RT and RT-SCP communication is supported in this release. RT-AP communication is not yet supported. |
+| 1 | I2C | DMA-based transfers are not supported. All I2C transactions are performed using CPU-driven transfer mode. |
+| 2 | DMA | Peripheral transfer modes on RT-DMAC and SCP-DMAC are not fully supported.|
+| 3 | Interrupt Controller | Dynamic and direct interrupt handling have not yet been tested, only static interrupt handling has been verified. |
+| 4 | UART | Asynchronous APIs (DMA-based transfer) are not supported. |
+| 5 | Clock Control | `clock_control_get_rate()` is not supported for the MDIO module. `clock_control_set_rate()`, `clock_control_async_on()`, and `clock_control_configure()` are not supported. |
+| 6 | Ethernet | AVB/TSN features are not supported, including hardware timestamping for gPTP/PTP, Qav/CBS traffic shaping, VLAN PCP-based priority handling, scheduled traffic, AVTP/AVB support, and frame preemption. <br> Only basic routing (forwarding) is supported on RSwitch3, which is required by the Ethernet (TSNES) driver. |
+| 7 | MDIO/Ethernet | A hardware resource conflict with U-Boot and Linux occurs when using ETH/MDIO driver, this issue will be solved by providing the patchese for U-Boot and Linux source to avoid the share resoures among cores. |
+| 8 | MP-PHY | Only MP-PHY configuration for Ethernet is supported, other functions such as PCIe and USB are not supported. |
+| 9 | Power Management (Power Domain) | Currently, only `pm_device_action_run()` supports `PM_DEVICE_ACTION_RESUME` and `PM_DEVICE_ACTION_SUSPEND` requests. Other APIs are not supported. |
+| 10 | Power Management (System Power) | Currently, only `sys_reboot()` is supported, and it only handles `SYS_REBOOT_COLD`. `SYS_REBOOT_WARM` is not supported. |
+| 11 | Reset Controller | The generic `reset_status()` API is not supported. Use the Renesas-specific `scmi_renesas_reset_status_get()` API instead. |
+| 12 | MBOX | Only RT-RT and RT-SCP communication is supported in this release. RT-AP communication is not yet supported. |
 
 ## Hardware
 
@@ -301,9 +296,10 @@ by that peripheral.
 | 4 | Watchdog | The Window Watchdog Timer (WWDT) cannot be stopped or reconfigured by software after the first trigger write. It only returns to the stopped state after reset release.|
 
 # Next Release
+
 | Release version         | Release date     | Release Scope                                          |
 | ----------------------- | ---------------- | ------------------------------------------------------ |
-| Phase3                  | Oct 30 2026      |**Support module:**  The plan is still under discussion.|
+| Phase3                  | Oct 30 2026      |**Support module:**  Continue to support ETH-RSW3, gPTP, Counter, Audio (SCU/DMACpp) and ECM.|
 
 
 [wip_rcarsoc branch]: <https://github.com/renesas/zephyr/tree/wip_rcarsoc>
