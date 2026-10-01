@@ -515,3 +515,68 @@ You should hear the sine wave played back in a continuous loop through the conne
    * Build command:
        * `west build -p always -b rcar_ironhide_x5h/r8a78000/r52 tests/drivers/watchdog/wdt_variables`
    * Flash command: refer to [2. Flash Command](#2-flash-command).
+
+---
+
+## MBOX Sample
+
+The following sample and test validate mailbox communication between two real-time Cortex-R52 (CR52) cores: Cluster 0 Core 0 and Cluster 0 Core 1.
+
+### MBOX Data Sample — `samples/drivers/mbox_data`
+
+The [MBOX Data](https://docs.zephyrproject.org/latest/samples/drivers/mbox_data/README.html) sample performs a ping-pong data transfer between two CR52 cores.
+
+#### Hardware connection:
+
+* Refer to [default UART connection](#default-uart-connection).
+
+#### Build command:
+
+```sh
+west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/drivers/mbox_data --sysbuild
+```
+
+The build produces the following images:
+
+* `build/mbox_data/zephyr/zephyr.s19`: main image for CR52 Cluster 0 Core 0
+* `build/remote/zephyr/zephyr.s19`: remote image for CR52 Cluster 0 Core 1
+
+**Flash command:** refer to [2. Flash Command](#2-flash-command) to load the main and remote images onto their respective CR52 cores.
+
+#### Expected Output
+
+Only the main core produces UART output through the [default UART connection](#default-uart-connection). A successful run ends with output similar to the following:
+
+```
+   Client received (on channel 63) value: 95
+   Client send (on channel 63) value: 96
+   Client received (on channel 63) value: 97
+   Client send (on channel 63) value: 98
+   Client received (on channel 63) value: 99
+   mbox_data Client demo ended
+```
+
+### MBOX Data Test — `tests/drivers/mbox/mbox_data`
+
+This ztest test suite validates mailbox data transmission between the two CR52 cores across four MBOX channels.
+
+#### Hardware connection:
+
+* Refer to [default UART connection](#default-uart-connection).
+
+#### Build command:
+
+```sh
+west build -p always -b rcar_ironhide_x5h/r8a78000/r52 tests/drivers/mbox/mbox_data --sysbuild
+```
+
+The build produces the following images:
+
+* `build/mbox_data/zephyr/zephyr.s19`: main image for CR52 Cluster 0 Core 0
+* `build/remote/zephyr/zephyr.s19`: remote image for CR52 Cluster 0 Core 1
+
+**Flash command:** refer to [2. Flash Command](#2-flash-command) to load the main and remote images onto their respective CR52 cores.
+
+#### Expected Output
+
+Only the main core produces UART output through the [default UART connection](#default-uart-connection). The test passes when the UART output reports that all tests have succeeded.

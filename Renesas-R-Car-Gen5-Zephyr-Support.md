@@ -79,6 +79,7 @@ Release tag: https://github.com/renesas/zephyr/tree/wip_rcarsoc_20260810
 | - | [Power Management (System Power)][System Power] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | Reset Controller | [Reset Controller][Reset Controller] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | - | [ARM System Control and Management Interface (SCMI)][ARM SCMI] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
+| MFIS | [MBOX] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 
 # Samples
 
@@ -102,7 +103,7 @@ Refer to the [R-Car X5H Ironhide Sample and Demo hardware configuration][R-Car X
 | 10 | Power Management (Power Domain) | Currently, only `pm_device_action_run()` supports `PM_DEVICE_ACTION_RESUME` and `PM_DEVICE_ACTION_SUSPEND` requests. Other APIs are not supported. |
 | 11 | Power Management (System Power) | Currently, only `sys_reboot()` is supported, and it only handles `SYS_REBOOT_COLD`. `SYS_REBOOT_WARM` is not supported. |
 | 12 | Reset Controller | The generic `reset_status()` API is not supported. Use the Renesas-specific `scmi_renesas_reset_status_get()` API instead. |
-
+| 13 | MBOX | Only RT-RT and RT-SCP communication is supported in this release. RT-AP communication is not yet supported. |
 
 ## Hardware
 
