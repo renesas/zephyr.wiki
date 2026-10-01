@@ -29,6 +29,47 @@ west build -p always -b rcar_ironhide_x5h/r8a78000/r52 <application_path>
 
 At this time, no direct flashing method is officially supported by this Zephyr port. However, it is possible to load the Zephyr binary via specific method.
 
+## 3. Other CR52 Cores Build and Flash Guideline
+
+By default, the build configuration targets Cortex-R52 Cluster 0 Core 0.
+The remaining Cortex-R52 cores run independent images.
+
+To build an image for a different core, apply the appropriate devicetree overlay
+to select that core's load address and SCMI shared memory region.
+
+| Core | Load area | SCMI shared memory | MFIS SCP channel |
+| --- | --- | --- | --- |
+| Cluster 0, core 0 | `sram0` | `scmi_shmem0` | 0 |
+| Cluster 0, core 1 | `sram1` | `scmi_shmem1` | 1 |
+| Cluster 1, core 0 | `dram0` | `scmi_shmem2` | 4 |
+
+**Example overlay for Cluster 0 Core 1:**
+
+```devicetree
+/ {
+	chosen {
+		zephyr,sram = &sram1;
+	};
+
+	firmware {
+		scmi {
+			shmem = <&scmi_shmem1>;
+			mboxes = <&mfis_scp 1>;
+		};
+	};
+};
+```
+
+**Build command:**
+
+```sh
+west build -p always -b rcar_ironhide_x5h/r8a78000/r52 <application_path> \
+  -- -DEXTRA_DTC_OVERLAY_FILE=<your_file.overlay>
+```
+
+**Flash command:** refer to [2. Flash Command](#2-flash-command).
+
+
 
 ## UART Sample
 
@@ -71,6 +112,23 @@ At this time, no direct flashing method is officially supported by this Zephyr p
     * HW configuration: refer to [default UART connection](#default-uart-connection).
     * Build command: `$ west build -p always -b rcar_ironhide_x5h/r8a78000/r52 tests/drivers/dma/chan_blen_transfer`
    * Flash command: refer to [2. Flash Command](#2-flash-command).
+
+## SCMI Protocols Sample
+
+* zTest SCMI Clock Control (tests/drivers/firmware/scmi/renesas/rcar/clock):
+    * HW configuration: refer to [default UART connection](#default-uart-connection).
+    * Build command: `$ west build -p always -b rcar_ironhide_x5h/r8a78000/r52 tests/drivers/firmware/scmi/renesas/rcar/clock`
+    * Flash command: refer to [2. Flash Command](#2-flash-command).
+
+* zTest SCMI Reset Domain (tests/drivers/firmware/scmi/renesas/rcar/reset):
+    * HW configuration: refer to [default UART connection](#default-uart-connection).
+    * Build command: `$ west build -p always -b rcar_ironhide_x5h/r8a78000/r52 tests/drivers/firmware/scmi/renesas/rcar/reset`
+    * Flash command: refer to [2. Flash Command](#2-flash-command).
+
+* zTest SCMI System Power and Power Domain (tests/drivers/firmware/scmi/renesas/rcar/power_system):
+    * HW configuration: refer to [default UART connection](#default-uart-connection).
+    * Build command: `$ west build -p always -b rcar_ironhide_x5h/r8a78000/r52 tests/drivers/firmware/scmi/renesas/rcar/power_system`
+    * Flash command: refer to [2. Flash Command](#2-flash-command).
 
 ## Ethernet Sample
 

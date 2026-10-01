@@ -75,6 +75,10 @@ Release tag: https://github.com/renesas/zephyr/tree/wip_rcarsoc_20260810
 | Multi Protocol PHY | - | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | WWDT | [Watchdog][Watchdog] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | Back-up Buffer (BKBUF) | - | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
+| - | [Power Management (Power Domain)][Power Domain] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
+| - | [Power Management (System Power)][System Power] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
+| Reset Controller | [Reset Controller][Reset Controller] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
+| - | [ARM System Control and Management Interface (SCMI)][ARM SCMI] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 
 # Samples
 
@@ -91,10 +95,13 @@ Refer to the [R-Car X5H Ironhide Sample and Demo hardware configuration][R-Car X
 | 3 | DMA | Cyclic transfer mode is not supported. Only Normal transfer modes are available.  <br> Peripheral transfer modes on RT-DMAC and SCP-DMAC are not currently supported.|
 | 4 | Interrupt Controller | Dynamic and direct interrupt handling have not yet been tested, only static interrupt handling has been verified. |
 | 5 | UART | Asynchronous APIs (DMA-based transfer) are not supported. |
-| 6 | Clock Control | The current Clock Control driver does not yet use the Gen5 SCP-managed SCMI interface and continues to access clock resources through the existing direct clock control mechanism. Therefore, runtime clock management via SCP is not available in this release. Migration to SCMI-based clock management is planned for a future release. <br> The `clock_control_configure()` API, which enables run-time clock changes, is not supported, this is considered low priority. |
+| 6 | Clock Control | `clock_control_get_rate()` is not supported for the MDIO module. `clock_control_set_rate()`, `clock_control_async_on()`, and `clock_control_configure()` are not supported. |
 | 7 | Ethernet | AVB/TSN features are not supported, including hardware timestamping for gPTP/PTP, Qav/CBS traffic shaping, VLAN PCP-based priority handling, scheduled traffic, AVTP/AVB support, and frame preemption. <br> Only basic routing (forwarding) is supported on RSwitch3, which is required by the Ethernet (TSNES) driver. |
 | 8 | MDIO/Ethernet | A hardware resource conflict with U-Boot and Linux occurs when using ETH/MDIO driver, this issue will be solved by providing the patchese for U-Boot and Linux source to avoid the share resoures among cores. |
 | 9 | MP-PHY | Only MP-PHY configuration for Ethernet is supported, other functions such as PCIe and USB are not supported. |
+| 10 | Power Management (Power Domain) | Currently, only `pm_device_action_run()` supports `PM_DEVICE_ACTION_RESUME` and `PM_DEVICE_ACTION_SUSPEND` requests. Other APIs are not supported. |
+| 11 | Power Management (System Power) | Currently, only `sys_reboot()` is supported, and it only handles `SYS_REBOOT_COLD`. `SYS_REBOOT_WARM` is not supported. |
+| 12 | Reset Controller | The generic `reset_status()` API is not supported. Use the Renesas-specific `scmi_renesas_reset_status_get()` API instead. |
 
 
 ## Hardware
@@ -126,6 +133,12 @@ Refer to the [R-Car X5H Ironhide Sample and Demo hardware configuration][R-Car X
 [Flash]: <https://docs.zephyrproject.org/latest/hardware/peripherals/flash.html>
 [System Timer]: <https://docs.zephyrproject.org/latest/doxygen/html/group__clock__apis.html>
 [Clock Control]: <https://docs.zephyrproject.org/latest/hardware/peripherals/clock_control.html>
+[SCMI Clock Control]: <https://docs.zephyrproject.org/latest/doxygen/html/group__scmi__clk.html>
+[SCMI Reset Domain]: <https://docs.zephyrproject.org/latest/doxygen/html/group__scmi__reset.html>
+[Reset Controller]: <https://docs.zephyrproject.org/latest/hardware/peripherals/reset.html>
+[Power Domain]: <https://docs.zephyrproject.org/latest/services/pm/power_domain.html>
+[System Power]: <https://docs.zephyrproject.org/latest/services/pm/system.html>
+[ARM SCMI]: <https://docs.zephyrproject.org/latest/hardware/firmware/arm-scmi.html>
 [DMA]: <https://docs.zephyrproject.org/latest/hardware/peripherals/dma.html>
 [CAN]: <https://docs.zephyrproject.org/latest/hardware/peripherals/can/index.html>
 [Pinctrl]: <https://docs.zephyrproject.org/latest/hardware/pinctrl/index.html>
