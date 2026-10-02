@@ -304,7 +304,7 @@ Refer to the [R-Car X5H Ironhide Sample and Demo hardware configuration][R-Car X
 
 [wip_rcarsoc branch]: <https://github.com/renesas/zephyr/tree/wip_rcarsoc>
 [wip_rcarsoc HAL branch]: <https://github.com/renesas/hal_renesas/tree/wip_rcarsoc>
-[R-Car X5H Ironhide HW connection link]: <https://github.com/renesas/zephyr/wiki/R-Car-X5H-Ironhide-Sample-and-Demo-hardware-configuration>
+[R-Car X5H Ironhide HW connection link]: <https://github.com/renesas/zephyr/wiki/R‐Car-X5H-Ironhide-Sample-and-Demo-hardware-configuration>
 
 [GPIO]: <https://docs.zephyrproject.org/latest/hardware/peripherals/gpio.html>
 [UART]: <https://docs.zephyrproject.org/latest/hardware/peripherals/uart.html>
