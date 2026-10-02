@@ -88,6 +88,6 @@
 <details>
 <summary>R-Car Gen5 Sample and Demo Hardware configuration</summary>
 
-* [R-Car X5H Ironhide Sample and Demo hardware configuration](https://github.com/renesas/zephyr/wiki/R-Car-X5H-Ironhide-Sample-and-Demo-hardware-configuration) <br>
+* [R-Car X5H Ironhide Sample and Demo hardware configuration](https://github.com/renesas/zephyr/wiki/R‐Car-X5H-Ironhide-Sample-and-Demo-hardware-configuration) <br>
 
 </details>
