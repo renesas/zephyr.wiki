@@ -9,59 +9,53 @@ The following content in this page describe current Zephyr support status for Re
 
 ## List of supported RX devices on Zephyr
 
-| Device name | Status | Samples and demo Hardware connection|
-| ----------- | ------ | ---------------- |
-| [EK-RX261](https://www.renesas.com/en/products/microcontrollers-microprocessors/rx-32-bit-performance-efficiency-mcus/ek-rx261-evaluation-kit-rx261-mcu-group) | Available on Zephyr main repository <br> [EK-RX261 Zephyr documentation](https://docs.zephyrproject.org/latest/boards/renesas/ek_rx261/doc/index.html) | [EK-RX261 Sample and Demo hardware configuration](https://github.com/renesas/zephyr/wiki/EK%E2%80%90RX261-Sample-Configuration) |
-| [FPB-RX261](https://www.renesas.com/en/products/microcontrollers-microprocessors/rx-32-bit-performance-efficiency-mcus/fpb-rx261-fast-prototyping-board-rx261-mcu-group) | Available on Zephyr main repository <br> [FPB-RX261 Zephyr documentation](https://docs.zephyrproject.org/latest/boards/renesas/fpb_rx261/doc/index.html) | [FPB-RX261 Sample and Demo hardware configuration](https://github.com/renesas/zephyr/wiki/FPB%E2%80%90RX261-Sample-Configuration) |
-| [MCB-RX26T](https://www.renesas.com/en/design-resources/boards-kits/mcb-rx26t-type-b) | Available on Zephyr main repository <br> [MCB-RX26T Zephyr documentation](https://docs.zephyrproject.org/latest/boards/renesas/mcb_rx26t/doc/index.html) | [MCB-RX26T Sample and Demo hardware configuration](https://github.com/renesas/zephyr/wiki/MCB%E2%80%90RX26T-Sample-Configuration) |
-| [RSK-RX130](https://www.renesas.com/en/products/microcontrollers-microprocessors/rx-32-bit-performance-efficiency-mcus/rx130-512kb-starter-kit-renesas-starter-kit-rx130-512kb)   | Available on Zephyr main repository <br> [RSK-RX130 Zephyr documentation](https://docs.zephyrproject.org/latest/boards/renesas/rsk_rx130/doc/index.html) | [RSK-RX130-512KB Sample and Demo hardware configuration](https://github.com/renesas/zephyr/wiki/RSKRX130-Sample-configuration) |
-| QEMU RX     | Available on Zephyr main repository <br> [QEMU Zephyr documentation](https://docs.zephyrproject.org/latest/boards/qemu/rx/doc/index.html) | |
-
+| MCU line | Device name | Status | Samples and demo Hardware connection|
+| -------- | ----------- | ------ | ---------------- |
+| - | QEMU RX     | Available on Zephyr main repository <br> [QEMU Zephyr documentation](https://docs.zephyrproject.org/latest/boards/qemu/rx/doc/index.html) | |
+| RXv1 | [RSK-RX130](https://www.renesas.com/en/products/microcontrollers-microprocessors/rx-32-bit-performance-efficiency-mcus/rx130-512kb-starter-kit-renesas-starter-kit-rx130-512kb)   | Available on Zephyr main repository <br> [RSK-RX130 Zephyr documentation](https://docs.zephyrproject.org/latest/boards/renesas/rsk_rx130/doc/index.html) | [RSK-RX130-512KB Sample and Demo hardware configuration](https://github.com/renesas/zephyr/wiki/RSKRX130-Sample-configuration) |
+| RXv2 | [FPB-RX140](https://www.renesas.com/en/design-resources/boards-kits/fpb-rx140) | Available on Zephyr main repository <br> [FPB-RX140 Zephyr documentation](https://docs.zephyrproject.org/latest/boards/renesas/fpb_rx140/doc/index.html) | |
+| RXv2 | [RSK-RX140](https://www.renesas.com/en/design-resources/boards-kits/rsk-rx140) | Available on Zephyr main repository <br> [RSK-RX140 Zephyr documentation](https://docs.zephyrproject.org/latest/boards/renesas/rsk_rx140/doc/index.html) | |
+| RXv2 | [FPB-RX14T](https://www.renesas.com/en/design-resources/boards-kits/fpb-rx14t#documents) | Available on Zephyr main repository <br> [FPB-RX14T Zephyr documentation](https://docs.zephyrproject.org/latest/boards/renesas/fpb_rx14t/doc/index.html) | |
+| RXv2| [MCB-RX14T](https://www.renesas.com/en/design-resources/boards-kits/mcb-rx14t) | Available on Zephyr main repository <br> [MCB-RX14T Zephyr documentation](https://docs.zephyrproject.org/latest/boards/renesas/mcb_rx14t/doc/index.html) | |
+| RXv3 | [EK-RX261](https://www.renesas.com/en/products/microcontrollers-microprocessors/rx-32-bit-performance-efficiency-mcus/ek-rx261-evaluation-kit-rx261-mcu-group) | Available on Zephyr main repository <br> [EK-RX261 Zephyr documentation](https://docs.zephyrproject.org/latest/boards/renesas/ek_rx261/doc/index.html) | [EK-RX261 Sample and Demo hardware configuration](https://github.com/renesas/zephyr/wiki/EK%E2%80%90RX261-Sample-Configuration) |
+| RXv3 | [FPB-RX261](https://www.renesas.com/en/products/microcontrollers-microprocessors/rx-32-bit-performance-efficiency-mcus/fpb-rx261-fast-prototyping-board-rx261-mcu-group) | Available on Zephyr main repository <br> [FPB-RX261 Zephyr documentation](https://docs.zephyrproject.org/latest/boards/renesas/fpb_rx261/doc/index.html) | [FPB-RX261 Sample and Demo hardware configuration](https://github.com/renesas/zephyr/wiki/FPB%E2%80%90RX261-Sample-Configuration) |
+| RXv3 | [MCB-RX26T](https://www.renesas.com/en/design-resources/boards-kits/mcb-rx26t-type-b) | Available on Zephyr main repository <br> [MCB-RX26T Zephyr documentation](https://docs.zephyrproject.org/latest/boards/renesas/mcb_rx26t/doc/index.html) | [MCB-RX26T Sample and Demo hardware configuration](https://github.com/renesas/zephyr/wiki/MCB%E2%80%90RX26T-Sample-Configuration) |
+| RXv3e | [EK-RX74M](https://www.renesas.com/en/design-resources/boards-kits/ek-rx74m) | Available on Zephyr main repository <br> [EK-RX74M Zephyr documentation](https://docs.zephyrproject.org/latest/boards/renesas/ek_rx74m/doc/index.html) | |
+| RXv3e | [EK-RX74N](https://www.renesas.com/en/design-resources/boards-kits/ek-rx74n) | Available on Zephyr main repository <br> [EK-RX74N Zephyr documentation](https://docs.zephyrproject.org/latest/boards/renesas/ek_rx74n/doc/index.html) | |
 
 ## HWIP support status
 
-Renesas HW IP| Mapping to Zephyr | Status | Board |
-| ----------- | --------- | ------------| ------ |
-| I/O Ports | [GPIO](https://docs.zephyrproject.org/latest/hardware/peripherals/gpio.html)| *Available*| RSK-RX130, EK-RX261, FPB-RX261, MCB-RX26T |
-| SCI (UART) | [UART](https://docs.zephyrproject.org/latest/hardware/peripherals/uart.html)| *Available*| All available devices |
-| CGC | [Clock control](https://docs.zephyrproject.org/latest/hardware/peripherals/clock_control.html)| *Available* | All available devices |
-| CMT | [System Timer](https://docs.zephyrproject.org/latest/doxygen/html/group__timer__apis.html)| *Available* | All available devices |
-| MTU | [PWM](https://docs.zephyrproject.org/latest/hardware/peripherals/pwm.html)| *Available* | RSK-RX130 |
-| RI2C | [I2C](https://docs.zephyrproject.org/latest/hardware/peripherals/i2c.html) | *Available* | RSK-RX130 |
-| RSPI | [SPI](https://docs.zephyrproject.org/latest/hardware/peripherals/spi.html) | *Available* | RSK-RX130 |
-| ADC | [ADC](https://docs.zephyrproject.org/latest/hardware/peripherals/adc.html) | *Available* | RSK-RX130 |
-| Flash controller | [Flash](https://docs.zephyrproject.org/latest/hardware/peripherals/flash.html) | *Available*  | RSK-RX130 |
-| WDT | [Watchdog](https://docs.zephyrproject.org/latest/hardware/peripherals/watchdog.html) | *Available*  | RSK-RX130 |
-| DTC | - | *Available* | RSK-RX130, EK-RX261, FPB-RX261 |
-| LVD | [Comparator](https://docs.zephyrproject.org/latest/hardware/peripherals/comparator.html) | *Available* | RSK-RX130 |
-| LPC | [PM](https://docs.zephyrproject.org/latest/services/pm/index.html) | *Available* | RSK-RX130 |
-| CTSU | [Input](https://docs.zephyrproject.org/latest/services/input/index.html) | *Available* | RSK-RX130 |
-| External interrupt| - | *Available* | RSK-RX130 |
+| Zephyr driver | Status | Board | Renesas HW IP |
+| ------------- | ------ | ----- | ------------- |
+| [Clock control](https://docs.zephyrproject.org/latest/hardware/peripherals/clock_control.html) | *Available* | All available devices | CGC |
+| [System Timer](https://docs.zephyrproject.org/latest/doxygen/html/group__timer__apis.html) | *Available* | All available devices | CMT |
+| Interrupt controller | *Available* | All available devices | ICU *(RSK-RX130, RSK-RX140, FPB-RX140, FPB-RX14T, MCB-RX14T, EK-RX261, FPB-RX261, MCB-RX26T)* <br> ICUm *(EK-RX74M, EK-RX74N)* <br> ICU group interrupt *(MCB-RX26T, EK-RX74M, EK-RX74N)* |
+| External interrupt | *Available* | RSK-RX130, RSK-RX140, FPB-RX140, FPB-RX14T, EK-RX261, FPB-RX261, EK-RX74M, EK-RX74N | IRQ *(RSK-RX130, RSK-RX140, FPB-RX140, FPB-RX14T, EK-RX261, FPB-RX261)* <br> IRQ (ICUm) *(EK-RX74M, EK-RX74N)* |
+| [Pin control](https://docs.zephyrproject.org/latest/hardware/pinctrl/index.html) | *Available* | All available devices | MPC *(RSK-RX130, RSK-RX140, FPB-RX140, FPB-RX14T, MCB-RX14T, EK-RX261, FPB-RX261, MCB-RX26T)* <br> PFS *(EK-RX74M, EK-RX74N)* |
+| [GPIO](https://docs.zephyrproject.org/latest/hardware/peripherals/gpio.html) | *Available* | All available devices | I/O Ports *(RSK-RX130, RSK-RX140, FPB-RX140, FPB-RX14T, MCB-RX14T, EK-RX261, FPB-RX261, MCB-RX26T)* <br> I/O Ports (IOPORT) *(EK-RX74M, EK-RX74N)* |
+| [UART](https://docs.zephyrproject.org/latest/hardware/peripherals/uart.html) | *Available* | All available devices | SCI *(RSK-RX130, RSK-RX140, FPB-RX140, FPB-RX14T, MCB-RX14T, EK-RX261, FPB-RX261, MCB-RX26T)* <br> SCI-B *(EK-RX74M, EK-RX74N)* |
+| [I2C](https://docs.zephyrproject.org/latest/hardware/peripherals/i2c.html) | *Available* | All available devices | RIIC *(RSK-RX130, RSK-RX140, FPB-RX140, FPB-RX14T, MCB-RX14T, EK-RX261, FPB-RX261, MCB-RX26T)* <br> SCI-B (I2C mode) *(EK-RX74M, EK-RX74N)* |
+| [SPI](https://docs.zephyrproject.org/latest/hardware/peripherals/spi.html) | *Available* | RSK-RX130, RSK-RX140, EK-RX261, FPB-RX261, EK-RX74M, EK-RX74N | RSPI *(RSK-RX130, RSK-RX140, EK-RX261, FPB-RX261)* <br> SPI-B *(EK-RX74M, EK-RX74N)* <br> SCI-B (SPI mode) *(EK-RX74M, EK-RX74N)* |
+| [ADC](https://docs.zephyrproject.org/latest/hardware/peripherals/adc.html) | *Available* | RSK-RX130, RSK-RX140, FPB-RX140, FPB-RX14T, MCB-RX14T, EK-RX261, FPB-RX261, EK-RX74M, EK-RX74N | ADC *(RSK-RX130, RSK-RX140, FPB-RX140, FPB-RX14T, MCB-RX14T, EK-RX261, FPB-RX261)* <br> ADC-B *(EK-RX74M, EK-RX74N)* |
+| [PWM](https://docs.zephyrproject.org/latest/hardware/peripherals/pwm.html) | *Available* | RSK-RX130, RSK-RX140, FPB-RX140, EK-RX74M | MTU *(RSK-RX130, RSK-RX140, FPB-RX140)* <br> GPT *(EK-RX74M)* |
+| [Flash](https://docs.zephyrproject.org/latest/hardware/peripherals/flash.html) | *Available* | All available devices | Flash controller *(RSK-RX130, RSK-RX140, FPB-RX140, FPB-RX14T, MCB-RX14T, EK-RX261, FPB-RX261, MCB-RX26T)* <br> MRAM controller *(EK-RX74M, EK-RX74N)* <br> XSPI *(EK-RX74M, EK-RX74N)* |
+| [Watchdog](https://docs.zephyrproject.org/latest/hardware/peripherals/watchdog.html) | *Available* | RSK-RX130, RSK-RX140, FPB-RX140, FPB-RX14T, MCB-RX14T, EK-RX74M, EK-RX74N | IWDT *(RSK-RX130, RSK-RX140, FPB-RX140, FPB-RX14T, MCB-RX14T)* <br> IWDT (FSP-based) *(EK-RX74M, EK-RX74N)* |
+| [Comparator](https://docs.zephyrproject.org/latest/hardware/peripherals/comparator.html) | *Available* | RSK-RX130, FPB-RX14T, MCB-RX14T | LVD |
+| [Input](https://docs.zephyrproject.org/latest/services/input/index.html) | *Available* | RSK-RX130 | CTSU |
+| [PM](https://docs.zephyrproject.org/latest/services/pm/index.html) | *Available* | RSK-RX130 | LPC |
+| DTC | *Available* | All available devices | DTC |
+| [CAN](https://docs.zephyrproject.org/latest/hardware/peripherals/can/index.html) | *Available* | EK-RX74M, EK-RX74N | CAN FD |
+| [Counter](https://docs.zephyrproject.org/latest/hardware/peripherals/counter.html) | *Available* | EK-RX74M, EK-RX74N | TMR |
+| [RTC](https://docs.zephyrproject.org/latest/hardware/peripherals/rtc.html) | *Available* | EK-RX74M, EK-RX74N | RTC |
+| [Entropy](https://docs.zephyrproject.org/latest/hardware/peripherals/entropy.html) | *Available* | EK-RX74M, EK-RX74N | RSIP-E50D TRNG |
+| [Ethernet](https://docs.zephyrproject.org/latest/connectivity/networking/api/ethernet.html) | *Available* | EK-RX74M, EK-RX74N | RMAC <br> MDIO <br> ESWM |
+| [SDHC](https://docs.zephyrproject.org/latest/hardware/peripherals/sdhc.html) | *Available* | EK-RX74M, EK-RX74N | SDHC |
+| [USB device](https://docs.zephyrproject.org/latest/connectivity/usb/device_next/usb_device.html) | *Available* | EK-RX74M, EK-RX74N | USBHS (UDC) |
+| Memory controller | *Available* | EK-RX74M, EK-RX74N | XSPI PSRAM |
 
 ## Build and Flash guideline
 
 For required tool and environment setup to develop Zephyr, please check: [Getting started guide](https://docs.zephyrproject.org/latest/develop/getting_started/index.html)
-
-Currently RX arch hasn't support on Zephyr SDK yet, so we need to setup GCC RX toolchain as "cross-compile" on Zephyr build system
-For reference, please visit https://docs.zephyrproject.org/latest/develop/toolchains/other_x_compilers.html
-
-Following step are required for build and flashing Zephyr binary image to RX board
-
-**Software preparation:**
-- Download and install GCC RX toolchain for https://llvm-gcc-renesas.com/rx-download-toolchains/
-- Download and install SEGGER Jlink: https://www.segger.com/downloads/jlink/
-
-**NOTE:** Please make sure that the installed software are added into environment PATH
-
-**Build environment setup:**
-
-- Set Zephyr toolchain variant to cross compile: `$ export ZEPHYR_TOOLCHAIN_VARIANT=cross-compile`
-
-- Export toolchain PATH for Zephyr build system:   `$ export CROSS_COMPILE=<path/to/your/bin/rx-elf-`
-
-  e.g
-
-  `$ export CROSS_COMPILE=/opt/toolchains/gcc_8.3.0.202411_rx_elf/bin/rx-elf-`
 
 **Build command:**
   `$ west build -b rsk_rx130@512kb -p always samples/basic/blinky`
