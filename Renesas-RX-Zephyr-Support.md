@@ -67,4 +67,4 @@ For required tool and environment setup to develop Zephyr, please check: [Gettin
 
 | Branch name | Information |
 | ------ | ------ |
-| [wip_rx](https://github.com/renesas/zephyr/tree/wip_rx) | Summarize of feature added in this milestone for RX Zephyr: <br> + Update base to Zephyr v4.2.0-rc1 <br> + EK-RX261, FPB-RX261 and MCB-RX26T boards support (included SCI, Pinctrl, GPIO, CGC) <br> Added the below drivers support (for EK-RX261, FPB-RX261 only) <br> + I2C <br> + SPI <br> + Flash <br> + ADC <br> + LVD <br> + WDT |
+| [wip_rx74x](https://github.com/renesas/zephyr/tree/wip_rx74x) | Summarize of feature added in this milestone for RX Zephyr: <br> + Base on Zephyr 4.4 <br> + Board support and driver support as listed above |
