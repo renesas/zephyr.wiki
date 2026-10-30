@@ -80,6 +80,7 @@ Release tag: https://github.com/renesas/zephyr/tree/wip_rcarsoc_20260930
 | MFIS | [MBOX] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | - | [RPMsg (OpenAMP)] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | gPTP | [PTP Clock] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
+| OSTM | [Counter][Counter] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 
 # Migration Guide
 
@@ -287,6 +288,7 @@ Refer to the [R-Car X5H Ironhide Sample and Demo hardware configuration][R-Car X
 | 10 | Power Management (System Power) | Currently, only `sys_reboot()` is supported, and it only handles `SYS_REBOOT_COLD`. `SYS_REBOOT_WARM` is not supported. |
 | 11 | Reset Controller | The generic `reset_status()` API is not supported. Use the Renesas-specific `scmi_renesas_reset_status_get()` API instead. |
 | 12 | MBOX | Only RT-RT and RT-SCP communication is supported in this release. RT-AP communication is not yet supported. |
+| 13 | Counter | `counter_reset()` and `counter_set_value()` are not supported. <br> 64-bit tick APIs (`CONFIG_COUNTER_64BITS_TICKS`) are not supported: `counter_get_value_64()`, `counter_set_value_64()`, `counter_set_top_value_64()`, `counter_get_top_value_64()`, `counter_set_channel_alarm_64()`, `counter_set_guard_period_64()` and `counter_get_guard_period_64()`. |
 
 ## Hardware
 
@@ -296,6 +298,7 @@ Refer to the [R-Car X5H Ironhide Sample and Demo hardware configuration][R-Car X
 | 2 | Clock Control | The `clock_control_async_on()` API is not supported, as it requires a hardware feature that is not currently available.|
 | 3 | Audio Subsystem | Only half-duplex communication is supported, which is the minimum required to support the AK4619 codec on the X5H board (only one (SD) data line is available). <br> Only the SSI05 channel is supported, to match the current AK4619 support on the X5H board. <br> The 44.1 kHz sample rate cannot be tested, since the board uses a 24.576 MHz crystal. <br> The Ironhide X5H board lacks a DC bias circuit on the CN39 microphone input. Therefore, recording requires a self-powered microphone or a connection to audio line-out port of PC.|
 | 4 | Watchdog | The Window Watchdog Timer (WWDT) cannot be stopped or reconfigured by software after the first trigger write. It only returns to the stopped state after reset release.|
+| 5 | Counter | Each OSTM channel has only one compare register (OSTMnCMP), so each Counter device has only one alarm channel.|
 
 # Next Release
 

@@ -1352,3 +1352,145 @@ The Zephyr image on CR52 Cluster 0 Core 1 echoes 100 `hello world!` messages fro
 ```
 
 This is a one-shot sample. After one echo test, Zephyr destroys the RPMsg endpoint. Reset the corresponding CR52 core before running the Linux client to communicate with that core again.
+
+---
+
+## COUNTER Sample
+
+The Counter driver uses the OS Timer (OSTM). R-Car X5H provides six OSTM channels (`ostm0` to `ostm5`). Each channel is a 32-bit up-counter with one compare register, which the driver uses either as the alarm (one alarm channel per device) or as the top value.
+
+### Hardware Configuration
+
+No external connection is required. The console uses the [default UART connection](#default-uart-connection).
+
+#### DTS Node Reference
+
+SoC-level nodes in `rcar_gen5_cr52.dtsi` / `r8a78000.dtsi`. All channels are **disabled by default**. Example for `ostm0`:
+
+```dts
+ostm0: timer@1c060000 {
+    compatible = "renesas,rcar-ostm-counter";
+    reg = <0x1c060000 0x24>;
+    channel = <0>;
+    interrupts = <GIC_SPI 648 IRQ_TYPE_EDGE IRQ_DEFAULT_PRIORITY>;
+    interrupt-names = "overflow";
+    clocks = <&scmi_clk R8A78000_SCMI_CLK_OSTM0>;
+    status = "disabled";
+};
+```
+
+Board-level setting in `rcar_ironhide_x5h_r8a78000_r52.dts` enables `ostm0`:
+
+```dts
+&ostm0 {
+    status = "okay";
+};
+```
+
+To use another channel, enable it in a board devicetree overlay, for example:
+
+```dts
+&ostm1 {
+    status = "okay";
+};
+```
+
+#### Driver Kconfig Parameters
+
+| Config Symbol | Default | Description |
+|---------------|---------|-------------|
+| `CONFIG_COUNTER` | n | Enable the Counter driver subsystem. Set it in the application `prj.conf`. |
+| `CONFIG_COUNTER_RENESAS_RCAR_OSTM` | y (auto) | Enable the R-Car OSTM Counter driver when a `renesas,rcar-ostm-counter` node is `okay`. Selects `CONFIG_USE_RCARSOC_DRV_OSTM` (OSTM driver in `hal_renesas`). |
+| `CONFIG_COUNTER_INIT_PRIORITY` | 60 | Counter driver init priority (`PRE_KERNEL_1`) |
+
+### Counter Alarm Sample — `samples/drivers/counter/alarm`
+
+The [Counter Alarm](https://docs.zephyrproject.org/latest/samples/drivers/counter/alarm/README.html) sample sets an alarm on `ostm0` and doubles the alarm delay each time the alarm expires.
+
+#### Hardware connection:
+
+* Refer to [default UART connection](#default-uart-connection).
+
+#### Build command:
+
+```sh
+west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/drivers/counter/alarm
+```
+
+**Flash command:** refer to [2. Flash Command](#2-flash-command).
+
+#### Expected Output
+
+```
+*** Booting Zephyr OS build wip_rcarsoc_20260930-60-g9d6b98fab820 ***
+Counter alarm sample
+
+Set alarm in 2 sec (133333332 ticks)
+!!! Alarm !!!
+Now: 2
+Set alarm in 4 sec (266666664 ticks)
+!!! Alarm !!!
+Now: 6
+Set alarm in 8 sec (533333328 ticks)
+!!! Alarm !!!
+Now: 14
+Set alarm in 16 sec (1066666656 ticks)
+!!! Alarm !!!
+Now: 30
+Set alarm in 32 sec (2133333312 ticks)
+!!! Alarm !!!
+Now: 62
+Set alarm in 64 sec (4266666624 ticks)
+!!! Alarm !!!
+Now: 61
+Set alarm in 63 sec (4238365952 ticks)
+!!! Alarm !!!
+Now: 60
+Set alarm in 62 sec (4181764608 ticks)
+```
+
+> **Note:** The OSTM counter runs at about 66.67 MHz, so the 32-bit counter wraps after about 64.4 seconds. From the 64-second alarm onward, the doubled tick value overflows 32 bits, so the next delay becomes shorter (63 s, 62 s, ...), and `Now` shows the counter value after the counter wraps. This is the expected behavior of the sample.
+
+### Counter Basic API Test — `tests/drivers/counter/counter_basic_api`
+
+This ztest test suite validates the Counter API on all OSTM channels. The board overlay `tests/drivers/counter/counter_basic_api/boards/rcar_ironhide_x5h_r8a78000_r52.overlay` enables `ostm0` to `ostm5`.
+
+#### Hardware connection:
+
+* Refer to [default UART connection](#default-uart-connection).
+
+#### Build command:
+
+```sh
+west build -p always -b rcar_ironhide_x5h/r8a78000/r52 tests/drivers/counter/counter_basic_api
+```
+
+**Flash command:** refer to [2. Flash Command](#2-flash-command).
+
+#### Expected Output
+
+```
+------ TESTSUITE SUMMARY START ------
+
+SUITE PASS - 100.00% [counter_basic]: pass = 9, fail = 0, skip = 1, total = 10 duration = 9.035 seconds
+ - PASS - [counter_basic.test_all_channels] duration = 0.793 seconds
+ - PASS - [counter_basic.test_cancelled_alarm_does_not_expire] duration = 1.830 seconds
+ - PASS - [counter_basic.test_late_alarm] duration = 0.613 seconds
+ - PASS - [counter_basic.test_late_alarm_error] duration = 0.613 seconds
+ - SKIP - [counter_basic.test_multiple_alarms] duration = 0.614 seconds
+ - PASS - [counter_basic.test_set_top_value_with_alarm] duration = 1.267 seconds
+ - PASS - [counter_basic.test_short_relative_alarm] duration = 0.619 seconds
+ - PASS - [counter_basic.test_single_shot_alarm_notop] duration = 1.033 seconds
+ - PASS - [counter_basic.test_single_shot_alarm_top] duration = 1.034 seconds
+ - PASS - [counter_basic.test_valid_function_without_alarm] duration = 0.619 seconds
+
+SUITE PASS - 100.00% [counter_no_callback]: pass = 1, fail = 0, skip = 0, total = 1 duration = 0.643 seconds
+ - PASS - [counter_no_callback.test_set_top_value_without_alarm] duration = 0.643 seconds
+
+------ TESTSUITE SUMMARY END ------
+
+===================================================================
+PROJECT EXECUTION SUCCESSFUL
+```
+
+> **Note:** `test_multiple_alarms` is skipped because each OSTM channel has only one alarm channel.
