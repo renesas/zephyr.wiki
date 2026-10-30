@@ -22,7 +22,7 @@ This product is a Beta version of a product under development. Please read the f
 
 ## System Requirements
 
-**Note:** This release version is currently supported on https://docs.zephyrproject.org/4.4.0. 
+**Note:** This release version is currently supported on https://docs.zephyrproject.org/4.4.0.
 
 **Zephyr Development Environments**
 
@@ -78,6 +78,7 @@ Release tag: https://github.com/renesas/zephyr/tree/wip_rcarsoc_20260930
 | Reset Controller | [Reset Controller][Reset Controller] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | - | [ARM System Control and Management Interface (SCMI)][ARM SCMI] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | MFIS | [MBOX] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
+| - | [RPMsg (OpenAMP)] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 
 # Migration Guide
 
@@ -334,3 +335,4 @@ Refer to the [R-Car X5H Ironhide Sample and Demo hardware configuration][R-Car X
 [MDIO]: <https://docs.zephyrproject.org/latest/hardware/peripherals/mdio.html>
 [RTC]: <https://docs.zephyrproject.org/latest/hardware/peripherals/rtc.html>
 [Watchdog]: <https://docs.zephyrproject.org/latest/hardware/peripherals/watchdog.html>
+[RPMsg (OpenAMP)]: <https://openamp.readthedocs.io/en/latest/index.html>

@@ -967,8 +967,8 @@ west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/drivers/mbox_data
 
 The build produces the following images:
 
-* `build/mbox_data/zephyr/zephyr.s19`: main image for CR52 Cluster 0 Core 0
-* `build/remote/zephyr/zephyr.s19`: remote image for CR52 Cluster 0 Core 1
+* `build/mbox_data/zephyr/zephyr.srec`: main image for CR52 Cluster 0 Core 0
+* `build/remote/zephyr/zephyr.srec`: remote image for CR52 Cluster 0 Core 1
 
 **Flash command:** refer to [2. Flash Command](#2-flash-command) to load the main and remote images onto their respective CR52 cores.
 
@@ -1001,11 +1001,82 @@ west build -p always -b rcar_ironhide_x5h/r8a78000/r52 tests/drivers/mbox/mbox_d
 
 The build produces the following images:
 
-* `build/mbox_data/zephyr/zephyr.s19`: main image for CR52 Cluster 0 Core 0
-* `build/remote/zephyr/zephyr.s19`: remote image for CR52 Cluster 0 Core 1
+* `build/mbox_data/zephyr/zephyr.srec`: main image for CR52 Cluster 0 Core 0
+* `build/remote/zephyr/zephyr.srec`: remote image for CR52 Cluster 0 Core 1
 
 **Flash command:** refer to [2. Flash Command](#2-flash-command) to load the main and remote images onto their respective CR52 cores.
 
 #### Expected Output
 
 Only the main core produces UART output through the [default UART connection](#default-uart-connection). The test passes when the UART output reports that all tests have succeeded.
+
+---
+
+## RPMsg Sample
+
+### R-Car RPMsg Echo — `samples/boards/renesas/rpmsg_echo`
+
+The Renesas R-Car RPMsg Echo sample uses OpenAMP to exchange echo messages between Linux and two real-time Cortex-R52 (CR52) cores. The sysbuild configuration creates two variants from the same application source:
+
+* The userspace variant runs on CR52 Cluster 0 Core 0 and communicates with the Linux userspace OpenAMP RPMsg sample.
+* The kernel-space variant runs on CR52 Cluster 0 Core 1 and communicates with the Linux kernel RPMsg sample.
+
+#### Hardware connection:
+
+* Refer to [default UART connection](#default-uart-connection).
+
+#### Build command:
+
+Build both variants with one sysbuild invocation:
+
+```sh
+west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/boards/renesas/rpmsg_echo --sysbuild
+```
+
+The build produces the following images:
+
+* `build/rpmsg_echo/zephyr/rpmsg_echo.srec`: userspace image for CR52 Cluster 0 Core 0
+* `build/rpmsg_echo_kernelspace/zephyr/rpmsg_echo_kernelspace_flash.srec`: kernel-space image for CR52 Cluster 0 Core 1, with the resource table omitted
+* `build/rpmsg_echo_kernelspace/zephyr/rpmsg_echo_kernelspace.elf`: kernel-space ELF supplied to Linux remoteproc to describe the RPMsg resources
+
+**Flash command:** refer to [2. Flash Command](#2-flash-command) to load the two S-record images onto their respective CR52 cores. Make the kernel-space ELF available to Linux remoteproc when running the kernel-space variant.
+
+#### Expected Output
+
+Each Zephyr variant waits for its corresponding Linux RPMsg client.
+
+##### Userspace variant
+
+The Zephyr image on CR52 Cluster 0 Core 0 echoes 99 `hello world!` messages followed by one `goodbye!` message from the Linux userspace OpenAMP sample:
+
+```
+*** Booting Zephyr OS build ... ***
+<inf> rpmsg_echo: OpenAMP library version: ...
+<inf> rpmsg_echo: Starting application threads!
+<inf> rpmsg_echo: OpenAMP[remote] Linux responder demo started
+<inf> rpmsg_echo: OpenAMP[remote] Linux sample client responder started
+<inf> rpmsg_echo: [Linux sample client] incoming msg 1: hello world!
+...
+<inf> rpmsg_echo: [Linux sample client] incoming msg 99: hello world!
+<inf> rpmsg_echo: [Linux sample client] incoming msg 100: goodbye!
+<inf> rpmsg_echo: OpenAMP Linux sample client responder ended
+```
+
+##### Kernel-space variant
+
+The Zephyr image on CR52 Cluster 0 Core 1 echoes 100 `hello world!` messages from the Linux `rpmsg_client_sample` driver:
+
+```
+*** Booting Zephyr OS build ... ***
+<inf> rpmsg_echo: OpenAMP library version: ...
+<inf> rpmsg_echo: Starting application threads!
+<inf> rpmsg_echo: OpenAMP[remote] Linux responder demo started
+<inf> rpmsg_echo: OpenAMP[remote] Linux sample client responder started
+<inf> rpmsg_echo: [Linux sample client] incoming msg 1: hello world!
+...
+<inf> rpmsg_echo: [Linux sample client] incoming msg 99: hello world!
+<inf> rpmsg_echo: [Linux sample client] incoming msg 100: hello world!
+<inf> rpmsg_echo: OpenAMP Linux sample client responder ended
+```
+
+This is a one-shot sample. After one echo test, Zephyr destroys the RPMsg endpoint. Reset the corresponding CR52 core before running the Linux client to communicate with that core again.
