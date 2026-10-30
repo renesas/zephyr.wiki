@@ -850,6 +850,278 @@ A Wireshark capture on the host, filtered on `eth.addr == 74:90:50:48:DF:57` (th
 
 ![alt text](images/gen5/dhcpv4_client_wireshark.png)
 
+
+---
+
+## PTP Clock Sample
+
+### Hardware configuration
+
+Refer to the Ethernet sample's [Hardware Configuration](#hardware-configuration) and [Software Setup (Host PC)](#software-setup-host-pc) sections for the required board connections and host-side tools.
+
+### Software setup
+
+Before running the gPTP sample, complete the Ethernet sample host setup in [Software Setup (Host PC)](#software-setup-host-pc), including the serial console and any Ethernet peer requirements.
+
+The [ethernet gptp sample](https://docs.zephyrproject.org/latest/samples/net/ethernet/gptp/README.html#gptp) demonstrates the Zephyr Generic Precision Time Protocol (gPTP) implementation over the Ethernet interface available on the R-Car X5H Ironhide platform.
+
+The application participates in gPTP synchronization and can act as either a Grand Master (GM) or a Slave depending on the network topology and the Best Master Clock Algorithm (BMCA) result.
+
+#### **Requirements**
+
+A gPTP-capable peer device is required on the network for clock synchronization.
+
+The Linux host must run one of the following applications:
+
+- [AVnu gPTP Daemon (Recommended)](https://github.com/Avnu/gptp)
+  - Designed specifically for IEEE 802.1AS (gPTP) operation.
+  - Recommended when the host network adapter supports hardware PTP timestamping.
+  - Provides better interoperability with TSN and AVB environments.
+  - Generally results in fewer AS-capability and synchronization issues.
+  - See the sample `README.rst` for installation and execution instructions.
+
+- LinuxPTP (`ptp4l`)
+  - Can be used as an alternative gPTP peer on a Linux host.
+  - Additional configuration is required for IEEE 802.1AS compatibility.
+  - Hardware timestamping is strongly recommended; software timestamping may reduce synchronization accuracy.
+  - Incorrect configuration may result in the peer being reported as *not AS-capable*, preventing successful synchronization.
+  - Clone the repository:
+
+    ```bash
+    git clone git://git.code.sf.net/p/linuxptp/code
+    ```
+
+  - Build the application by following the instructions in `README.org`.
+  - Copy `default.cfg` to a new file such as `zephyr-ptp.cfg`.
+  - Read the provided `gPTP.cfg` file and apply the required field/value changes from it to `zephyr-ptp.cfg`.
+
+- Check whether the network interface supports hardware PTP timestamping:
+
+  ```bash
+  ethtool -T <iface>
+  ```
+
+  where `<iface>` is the Ethernet interface connected to the target board.
+
+  Hardware PTP timestamping support can be confirmed if the output contains capabilities such as:
+
+  ```text
+  hardware-transmit
+  hardware-receive
+  hardware-raw-clock
+  ```
+
+  The presence of a non-negative `PTP Hardware Clock` index also indicates that the network adapter provides a hardware PTP clock, for example:
+
+  ```text
+  PTP Hardware Clock: 0
+  ```
+
+#### **Board-specific files**
+These files are expected to be same as zperf sample's files
+- `samples/net/ethernet/gptp/boards/rcar_ironhide_x5h_r8a78000_r52.conf`
+- `samples/net/ethernet/gptp/boards/rcar_ironhide_x5h_r8a78000_r52.overlay`
+
+#### **Build command**
+Build the sample using the R-Switch 3 gPTP timestamp capture functionality:
+```bash
+west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/net/ethernet/gptp
+```
+Build the sample using the TSN-ES4 gPTP timestamp capture functionality:
+```bash
+west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/net/ethernet/gptp -- -DEXTRA_DTC_OVERLAY_FILE=boards/rcar_ironhide_x5h_r8a78000_r52_tsnes4.overlay
+```
+
+
+#### **Flash command:**
+Refer to [2. Flash Command](#2-flash-command).
+
+#### **Running the sample**
+1. Connect the target board to the Linux host through desired Ethernet port
+2. Start the host gPTP application.
+3. Flash the Zephyr image to the target board.
+4. Open a serial console connected to the target board.
+
+Once the Ethernet link is established, the sample automatically participates in gPTP synchronization and may assume either the Grand Master or Slave role depending on the Best Master Clock Algorithm (BMCA) result.
+
+#### **Expected output**
+
+Zephyr side: After booting
+```
+uart:~$ net gptp
+Port Interface          Role
+ 1   0x10260f58 [1]     SLAVE
+
+SiteSyncSync state machine variables:
+        Current state                  : RECEIVING_SYNC
+        A PortSyncSync struct is ready : no
+ClockSlaveSync state machine variables:
+        Current state                  : SEND_SYNC_IND
+        A PortSyncSync struct is ready : no
+        The local clock has expired    : no
+PortRoleSelection state machine variables:
+        Current state                  : ROLE_SELECTION
+ClockMasterSyncReceive state machine variables:
+        Current state                  : WAITING
+        A ClockSourceTime              : yes
+        The local clock has expired    : no
+uart:~$ net gptp 1
+Port id    : 1 (SLAVE)
+Interface  : 0x10260f58 [1]
+Clock id   : 74:90:50:ff:fe:48:df:57
+Version    : 2
+AS capable : yes
+
+Configuration:
+Time synchronization and Best Master Selection enabled        : yes
+The port is measuring the path delay                          : yes
+One way propagation time on the link attached to this port    : 1069 ns
+Propagation time threshold for the link attached to this port : 100000 ns
+Estimate of the ratio of the frequency with the peer          : 0
+Asymmetry on the link relative to the grand master time base  : 0
+Maximum interval between sync messages                        : 375000000
+Maximum number of Path Delay Requests without a response      : 3
+Current Sync sequence id for this port                        : 61793
+Current Path Delay Request sequence id for this port          : 34562
+Current Announce sequence id for this port                    : 8880
+Current Signaling sequence id for this port                   : 37898
+Whether neighborRateRatio needs to be computed for this port  : yes
+Whether neighborPropDelay needs to be computed for this port  : yes
+Initial Announce Interval as a Logarithm to base 2            : 0
+Current Announce Interval as a Logarithm to base 2            : 0
+Initial Sync Interval as a Logarithm to base 2                : -4
+Current Sync Interval as a Logarithm to base 2                : -4
+Initial Path Delay Request Interval as a Logarithm to base 2  : 0
+Current Path Delay Request Interval as a Logarithm to base 2  : 0
+Time without receiving announce messages before running BMCA  : 3000 ms (3)
+Time without receiving sync messages before running BMCA      : 0 ms (3)
+Sync event transmission interval for the port                 : 62 ms
+Path Delay Request transmission interval for the port         : 1000 ms
+BMCA default priority1                                        : 248
+BMCA default priority2                                        : 248
+
+Runtime status:
+Current global port state                                : SLAVE
+Path Delay Request state machine variables:
+        Current state                                    : WAIT_ITV_TIMER
+        Initial Path Delay Response Peer Timestamp       : 1791551550976174365
+        Initial Path Delay Response Ingress Timestamp    : 95538196012
+        Path Delay Response messages received            : 1
+        Path Delay Follow Up messages received           : 1
+        Number of lost Path Delay Responses              : 0
+        Timer expired send a new Path Delay Request      : 0
+        NeighborRateRatio has been computed successfully : 1
+        Path Delay has already been computed after init  : 0
+        Count consecutive reqs with multiple responses   : 0
+Path Delay Response state machine variables:
+        Current state                                    : INITIAL_WAIT_REQ
+SyncReceive state machine variables:
+        Current state                                    : WAIT_SYNC
+        A Sync Message has been received                 : no
+        A Follow Up Message has been received            : no
+        A Follow Up Message timeout                      : no
+        Time at which a Sync Message without Follow Up
+                                     will be discarded   : 0
+SyncSend state machine variables:
+        Current state                                    : SEND_SYNC
+        A MDSyncSend structure has been received         : no
+        The timestamp for the sync msg has been received : no
+PortSyncSyncReceive state machine variables:
+        Current state                                    : RECEIVED_SYNC
+        Grand Master / Local Clock frequency ratio       : 0.997368
+        A MDSyncReceive struct is ready to be processed  : no
+        Expiry of SyncReceiptTimeoutTimer                : no
+PortSyncSyncSend state machine variables:
+        Current state                                    : SYNC_RECEIPT_TIMEOUT
+        Follow Up Correction Field of last recv PSS      : 0
+        Upstream Tx Time of the last recv PortSyncSync   : 14624972615
+        Rate Ratio of the last received PortSyncSync     : 1.000000
+        GM Freq Change of the last received PortSyncSync : 0.000000
+        GM Time Base Indicator of last recv PortSyncSync : 0
+        Received Port Number of last recv PortSyncSync   : 0
+        PortSyncSync structure is ready to be processed  : yes
+        Flag when the half_sync_itv_timer has expired    : yes
+        Has half_sync_itv_timer expired twice            : no
+        Has syncReceiptTimeoutTime expired               : yes
+PortAnnounceReceive state machine variables:
+        Current state                                    : RECEIVE
+        An announce message is ready to be processed     : no
+PortAnnounceInformation state machine variables:
+        Current state                                    : CURRENT
+        Expired announce information                     : no
+PortAnnounceTransmit state machine variables:
+        Current state                                    : POST_IDLE
+        Trigger announce information                     : no
+
+Statistics:
+Sync messages received                 : 712
+Follow Up messages received            : 785
+Path Delay Request messages received   : 92
+Path Delay Response messages received  : 92
+Path Delay messages threshold exceeded : 1
+Path Delay Follow Up messages received : 92
+Announce messages received             : 92
+ptp messages discarded                 : 0
+Sync reception timeout                 : 3
+Announce reception timeout             : 0
+Path Delay Requests without a response : 4
+Sync messages sent                     : 14
+Follow Up messages sent                : 14
+Path Delay Request messages sent       : 96
+Path Delay Response messages sent      : 92
+Path Delay Response FUP messages sent  : 92
+Announce messages sent                 : 2
+```
+
+Host side (AVnu PTP)
+```
+INFO     : GPTP [20:14:58:188] gPTP starting
+INFO     : GPTP [20:14:58:188] priority1 = 248
+INFO     : GPTP [20:14:58:188] announceReceiptTimeout: 3
+INFO     : GPTP [20:14:58:188] syncReceiptTimeout: 3
+INFO     : GPTP [20:14:58:188] LINKSPEED_100MB - PHY delay
+                    TX: 1044 | RX: 2133
+INFO     : GPTP [20:14:58:188] LINKSPEED_1G - PHY delay
+                    TX: 184 | RX: 382
+INFO     : GPTP [20:14:58:188] neighborPropDelayThresh: 10000
+INFO     : GPTP [20:14:58:188] syncReceiptThreshold: 8
+ERROR    : GPTP [20:14:58:188] Using clock device: /dev/ptp0
+STATUS   : GPTP [20:14:58:188] Starting PDelay
+STATUS   : GPTP [20:14:58:188] Link Speed: 1000000 kb/sec
+STATUS   : GPTP [20:14:58:221] AsCapable: Enabled
+STATUS   : GPTP [20:14:59:409] New Grandmaster "2C:CF:67:FF:FE:63:28:3E" (previous "00:00:00:00:00:00:00:00")
+STATUS   : GPTP [20:14:59:409] Switching to Master
+```
+
+Host side (Linux ptp4l)
+
+When using ptp4l as the gPTP peer instead of AVnu gPTP, the port is not
+expected to become AS Capable. Since ptp4l relies on software timestamp
+processing, the peer delay measurement may exceed the configured
+neighborPropDelayThresh.
+
+As a result, gPTP reports the calculated round-trip propagation delay and
+keeps the link in a non-AS Capable state. This behavior is expected and
+indicates that the peer delay requirements for gPTP operation are not met.
+
+Expected behavior when using ptp4l on the host:
+
+- The Zephyr gPTP port does not transition to the AS Capable state.
+- The measured peer delay may exceed the configured propagation delay threshold.
+- The Zephyr device reports warning messages indicating that the calculated round-trip propagation delay exceeds the configured threshold. For example:
+	```
+	[00:08:20.703,000] <wrn> net_gptp: Not AS capable: 637167 ns > 100000 ns
+	[00:08:21.706,000] <wrn> net_gptp: Not AS capable: 665614 ns > 100000 ns
+	[00:08:22.709,000] <wrn> net_gptp: Not AS capable: 678573 ns > 100000 ns
+	[00:08:23.712,000] <wrn> net_gptp: Not AS capable: 672890 ns > 100000 ns
+	[00:08:24.715,000] <wrn> net_gptp: Not AS capable: 665123 ns > 100000 ns
+	[00:08:25.718,000] <wrn> net_gptp: Not AS capable: 663982 ns > 100000 ns
+	[00:08:26.721,000] <wrn> net_gptp: Not AS capable: 664345 ns > 100000 ns
+	[00:08:27.724,000] <wrn> net_gptp: Not AS capable: 668521 ns > 100000 ns
+	[00:08:28.727,000] <wrn> net_gptp: Not AS capable: 663676 ns > 100000 ns
+	```
+- Time synchronization is not established through the gPTP AS Capable state machine.
+
 ---
 
 ## Audio Sample

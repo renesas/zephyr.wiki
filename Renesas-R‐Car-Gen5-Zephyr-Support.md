@@ -79,6 +79,7 @@ Release tag: https://github.com/renesas/zephyr/tree/wip_rcarsoc_20260930
 | - | [ARM System Control and Management Interface (SCMI)][ARM SCMI] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | MFIS | [MBOX] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | - | [RPMsg (OpenAMP)] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
+| gPTP | [PTP Clock] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 
 # Migration Guide
 
@@ -336,3 +337,4 @@ Refer to the [R-Car X5H Ironhide Sample and Demo hardware configuration][R-Car X
 [RTC]: <https://docs.zephyrproject.org/latest/hardware/peripherals/rtc.html>
 [Watchdog]: <https://docs.zephyrproject.org/latest/hardware/peripherals/watchdog.html>
 [RPMsg (OpenAMP)]: <https://openamp.readthedocs.io/en/latest/index.html>
+[PTP Clock]: <https://docs.zephyrproject.org/latest/doxygen/html/group__ptp__clock__interface.html>
