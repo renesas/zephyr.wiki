@@ -40,7 +40,7 @@ For getting the Zephyr source code step, please use the following command instea
 | [ZephyrOS:wip_rcarsoc][wip_rcarsoc branch] | Includes Zephyr OS, device drivers, board support, and related components.|
 | [hal_renesas:wip_rcarsoc][wip_rcarsoc HAL branch] | Includes the HAL layer of Renesas R-Car X5H SoC source code |
 
-Release tag: https://github.com/renesas/zephyr/tree/wip_rcarsoc_20260930
+Release tag: https://github.com/renesas/zephyr/tree/wip_rcarsoc_20261030
 
 ## Supported Devices List
 
@@ -67,7 +67,7 @@ Release tag: https://github.com/renesas/zephyr/tree/wip_rcarsoc_20260930
 | RT-DMAC <br> SYS-DMAC <br> Audio-DMAC <br> SCP-DMAC | [DMA][DMA] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | SSIU <br> SSI <br> ADG | [I2S][I2S] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | AK4619 | [Audio Codec][CODEC] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
-| TSNES <br> RSW3 (Port Based Forwarding) <br> ETH-PCS | [Ethernet][Ethernet] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
+| TSNES <br> RSW3 <br> ETH-PCS | [Ethernet][Ethernet] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | MDIO | [MDIO][MDIO] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | DP83869 (Texas Instruments) | [Ethernet PHY][ETH-PHY] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | Multi Protocol PHY | MISC Driver | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
@@ -81,10 +81,13 @@ Release tag: https://github.com/renesas/zephyr/tree/wip_rcarsoc_20260930
 | - | [RPMsg (OpenAMP)] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | gPTP | [PTP Clock] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | OSTM | [Counter][Counter] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
+| - | Renesas Zephyr OSAL | The OS Abstraction Layer for Zephyr enables migration of upper software layers to Zephyr without code changes. Please contact us for this software component. | All available devices |
 
 # Migration Guide
 
-## DMA
+This section provides guidance for migrating from the [Beta1 Release][Beta1 Release] to the [Beta2 Release][Beta2 Release], including key breaking changes and the required updates to maintain compatibility.
+
+## DMA Driver
 
 ### Background
 
@@ -157,7 +160,7 @@ After migration, verify DMA transfers in *both directions*
 2. For a device-to-memory transfer confirm that the CPU reads *the latest data* written by the DMA device after the transfer completes.
 3. Confirm that DMA transfers complete without data corruption or stale data when using buffers located in cacheable memory.
 
-## Clock Control
+## Clock Control Driver
 
 ### Background
 
@@ -281,8 +284,8 @@ Refer to the [R-Car X5H Ironhide Sample and Demo hardware configuration][R-Car X
 | 3 | Interrupt Controller | Dynamic and direct interrupt handling have not yet been tested, only static interrupt handling has been verified. |
 | 4 | UART | Asynchronous APIs (DMA-based transfer) are not supported. |
 | 5 | Clock Control | `clock_control_get_rate()` is not supported for the MDIO module. `clock_control_set_rate()`, `clock_control_async_on()`, and `clock_control_configure()` are not supported. |
-| 6 | Ethernet | AVB/TSN features are not supported, including hardware timestamping for gPTP/PTP, Qav/CBS traffic shaping, VLAN PCP-based priority handling, scheduled traffic, AVTP/AVB support, and frame preemption. <br> Only basic routing (forwarding) is supported on RSwitch3, which is required by the Ethernet (TSNES) driver. |
-| 7 | MDIO/Ethernet | A hardware resource conflict with U-Boot and Linux occurs when using ETH/MDIO driver, this issue will be solved by providing the patchese for U-Boot and Linux source to avoid the share resoures among cores. |
+| 6 | Ethernet | AVB/TSN features are not supported, Qav/CBS traffic shaping, VLAN PCP-based priority handling, scheduled traffic, AVTP/AVB support, and frame preemption. |
+| 7 | Ethernet | A hardware resource conflict may occur when Zephyr and U-Boot/Linux access the Ethernet hardware resources. To address this issue, the required patches for U-Boot and Linux are provided with this Zephyr release. Please contact us for this required patches.|
 | 8 | MP-PHY | Only MP-PHY configuration for Ethernet is supported, other functions such as PCIe and USB are not supported. |
 | 9 | Power Management (Power Domain) | Currently, only `pm_device_action_run()` supports `PM_DEVICE_ACTION_RESUME` and `PM_DEVICE_ACTION_SUSPEND` requests. Other APIs are not supported. |
 | 10 | Power Management (System Power) | Currently, only `sys_reboot()` is supported, and it only handles `SYS_REBOOT_COLD`. `SYS_REBOOT_WARM` is not supported. |
@@ -304,7 +307,7 @@ Refer to the [R-Car X5H Ironhide Sample and Demo hardware configuration][R-Car X
 
 | Release version         | Release date     | Release Scope                                          |
 | ----------------------- | ---------------- | ------------------------------------------------------ |
-| Phase3                  | Oct 30 2026      |**Support module:**  Continue to support ETH-RSW3, gPTP, Counter, Audio (SCU/DMACpp) and ECM.|
+| Phase4                  | Dec 31 2026      |**Tentatively** <br> Add an update patch (plan by Nov/Mid) to support Audio (SCU/DMACpp) for Volume Control and Sampling Rate changes <br> Support new Device Drivers: Error Control (ECM), SMMU, Watchdog (SWDT), CRC (WCRC), UCIe, PWM (TAUD), Virtio, TCM, TMU <br> Enhance the Ethernet (RSW3) driver to support the Audio use case.|
 
 
 [wip_rcarsoc branch]: <https://github.com/renesas/zephyr/tree/wip_rcarsoc>
@@ -341,3 +344,5 @@ Refer to the [R-Car X5H Ironhide Sample and Demo hardware configuration][R-Car X
 [Watchdog]: <https://docs.zephyrproject.org/latest/hardware/peripherals/watchdog.html>
 [RPMsg (OpenAMP)]: <https://openamp.readthedocs.io/en/latest/index.html>
 [PTP Clock]: <https://docs.zephyrproject.org/latest/doxygen/html/group__ptp__clock__interface.html>
+[Beta1 Release]: <https://github.com/renesas/zephyr/tree/wip_rcarsoc_20260810>
+[Beta2 Release]: <https://github.com/renesas/zephyr/tree/wip_rcarsoc_20261030>

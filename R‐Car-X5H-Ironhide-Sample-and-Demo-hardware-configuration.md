@@ -27,7 +27,7 @@ west build -p always -b rcar_ironhide_x5h/r8a78000/r52 <application_path>
 
 ## 2. Flash Command
 
-At this time, no direct flashing method is officially supported by this Zephyr port. However, it is possible to load the Zephyr binary via specific method.
+Currently, no direct flashing method is officially supported. However, the Zephyr binary can be loaded using an alternative method. Please contact us for further guidance.
 
 ## 3. Other CR52 Cores Build and Flash Guideline
 
