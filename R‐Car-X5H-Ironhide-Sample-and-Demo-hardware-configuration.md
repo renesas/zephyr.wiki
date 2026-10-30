@@ -132,41 +132,85 @@ west build -p always -b rcar_ironhide_x5h/r8a78000/r52 <application_path> \
 
 ## Ethernet Sample
 
+### Overview
+
+Ethernet on the Cortex-R52 goes through the **R-Switch3** (`rswitch3`) to one of two external PHYs. The application network interface (net_if) is one of the following:
+
+| Data path | net_if device | DMA engine | How frames reach the PHY |
+|-----------|---------------|------------|--------------------------|
+| **R-Switch3 port** (default) | `port@4` or `port@5` | R-Switch3 GWCA0 (`gwca0`, Gateway CPU Agent) | GWCA0 ↔ R-Switch3 external port |
+| **TSN-ES4** | `ethernet@c9c70000` (`tsnes4`) | TSN Endpoint Station channel 4 | TSN-ES4 ↔ R-Switch3 internal port 9 (`port9`) ↔ R-Switch3 external port |
+
+Each data path can use either PHY, so there are four configurations per sample. The samples select them with the files on the `wip_rcarsoc` branch:
+
+| Sample | R-Switch3 port, DP83869 | R-Switch3 port, Q32xx | TSN-ES4, DP83869 | TSN-ES4, Q32xx |
+|--------|-------------------------|-----------------------|------------------|----------------|
+| `samples/net/zperf` | snippet `rcar-x5h-eth-port5` | default | snippet `rcar-x5h-eth-port5` + `_tsnes4` overlay/conf | `_tsnes4` overlay/conf |
+| `samples/net/dhcpv4_client` | default | snippet `rcar-x5h-eth-port4` | `_tsnes4` overlay/conf | `_tsnes4` overlay/conf + [extra overlay](#tsn-es4-on-the-q32xx-port-dhcpv4_client) |
+
+The two data paths can also run at the same time, one per PHY. See [Using R-Switch3 and TSN-ES4 at the same time](#using-r-switch3-and-tsn-es4-at-the-same-time).
+
 ### Hardware Configuration
 
 #### Board
 
 - Renesas **R-Car Ironhide X5H** (rcar_ironhide_x5h_r8a78000_r52)
-- Ethernet interface used: **TSN Endpoint Station channel 4** (`tsnes4`), forwarded through **R-Switch3** (`rswitch3`) to one of two external PHYs:
+- External PHYs on the R-Switch3:
 
-| PHY | R-Switch3 port | XPCS channel | MAC ↔ PHY interface | Line side | MDIO bus / address | Default in sample overlay |
-|-----|----------------|--------------|---------------------|-----------|--------------------|---------------------------|
-| **TI DP83869** (`phy2`) | Port 5 (`port5`) | `pcs_ch5` | SGMII | 1000BASE-T (copper, RJ45) | `mdio4` / 2 | Yes |
-| **Renesas Q32xx** (`phy1`) | Port 4 (`port4`) | `pcs_ch4` | USXGMII (10G) | 2500BASE-T1 (automotive single pair) | `mdio4` / 1 | No — needs the [Q32xx overlay](#selecting-the-q32xx-phy) |
-
-Only one PHY path is enabled at a time.
+| PHY | R-Switch3 port | XPCS channel | MAC ↔ PHY interface | Line side | MDIO bus / address |
+|-----|----------------|--------------|---------------------|-----------|--------------------|
+| **TI DP83869** (`phy2`) | Port 5 (`port5`) | `pcs_ch5` | SGMII | 1000BASE-T (copper, RJ45) | `mdio4` / 2 |
+| **Renesas Q32xx** (`phy1`) | Port 4 (`port4`) | `pcs_ch4` | USXGMII (10G) | 2500BASE-T1 (automotive single pair) | `mdio4` / 1 |
 
 #### Ethernet Data Path
 
-DP83869 (default):
+R-Switch3 port net_if, DP83869:
 
 ```
-TSNES4 (R-Switch3 port 9)
+Zephyr net_if (port@5)
+  -> GWCA0 (gwca0, R-Switch3 agent 13)
   -> R-Switch3 (rswitch3) Port 5 (port5, port@5)
   -> XPCS channel 5 (pcs_ch5, SGMII)
   -> Multi-Protocol PHY (mp_phy)
   -> TI DP83869 PHY (phy2, on mdio4, address 2)  -> 1000BASE-T
 ```
 
-Q32xx:
+R-Switch3 port net_if, Q32xx:
 
 ```
-TSNES4 (R-Switch3 port 9)
+Zephyr net_if (port@4)
+  -> GWCA0 (gwca0, R-Switch3 agent 13)
   -> R-Switch3 (rswitch3) Port 4 (port4, port@4)
   -> XPCS channel 4 (pcs_ch4, USXGMII)
   -> Multi-Protocol PHY (mp_phy)
   -> Renesas Q32xx PHY (phy1, on mdio4, address 1)  -> 2500BASE-T1
 ```
+
+TSN-ES4 net_if, DP83869:
+
+```
+Zephyr net_if (ethernet@c9c70000)
+  -> TSN-ES4 (tsnes4)
+  -> R-Switch3 internal Port 9 (port9, port@9)
+  -> R-Switch3 (rswitch3) Port 5 (port5, port@5)
+  -> XPCS channel 5 (pcs_ch5, SGMII)
+  -> Multi-Protocol PHY (mp_phy)
+  -> TI DP83869 PHY (phy2, on mdio4, address 2)  -> 1000BASE-T
+```
+
+TSN-ES4 net_if, Q32xx:
+
+```
+Zephyr net_if (ethernet@c9c70000)
+  -> TSN-ES4 (tsnes4)
+  -> R-Switch3 internal Port 9 (port9, port@9)
+  -> R-Switch3 (rswitch3) Port 4 (port4, port@4)
+  -> XPCS channel 4 (pcs_ch4, USXGMII)
+  -> Multi-Protocol PHY (mp_phy)
+  -> Renesas Q32xx PHY (phy1, on mdio4, address 1)  -> 2500BASE-T1
+```
+
+In the R-Switch3 port data path, the port itself is the net_if: the port node names its DMA engine with `renesas,gwca = <&gwca0>`. In the TSN-ES4 data path, the external port has no `renesas,gwca` and no net_if of its own. The R-Switch3 forwards the frames between the external port and port 9, which is wired to TSN-ES4 inside the SoC.
 
 #### Required Connections
 
@@ -180,6 +224,7 @@ TSNES4 (R-Switch3 port 9)
 - **Setup A (DP83869):** connect the host PC NIC directly to the board RJ45 port.
 - **Setup B (Q32xx):** connect the host PC NIC to the BASE-T (RJ45) side of the media converter, and the 2500BASE-T1 side of the converter to the board T1 port. The host–converter link runs at 2.5 Gbps only if both the host NIC and the converter support 2.5GBASE-T. Otherwise it runs at 1 Gbps and limits the throughput to 1 Gbps.
 - In both setups, connect a USB 2.0 Micro-B cable from the host PC to **CN44** for the Zephyr console/shell (see [Default UART connection](#default-uart-connection)).
+- The connections are the same for both data paths. To use both PHYs at the same time, connect Setup A and Setup B to two different host NICs.
 
 Both PHYs are managed over the same MDIO bus (`mdio4`):
 
@@ -227,36 +272,81 @@ tsnes4_capture_default: tsnes4_capture_default {
 | Role | Auto-negotiation | Master (`renesas,master-slave = "master"`) |
 | Driver | `CONFIG_PHY_TI_DP83869` | `CONFIG_PHY_RENESAS_Q32XX` |
 
-MAC address of `tsnes4`: `74:90:50:48:DF:57`. It is fixed by `local-mac-address` in the board DTS and is the same for both PHY paths.
+MAC address of the net_if: `74:90:50:48:DF:57` in all four configurations.
+
+- R-Switch3 port net_if: set by `local-mac-address` on the port node, in the sample overlay or snippet.
+- TSN-ES4 net_if: set by `local-mac-address` on `tsnes4` in the board DTS.
 
 #### Driver Kconfig Parameters
 
+TSN-ES driver:
+
 | Config Symbol | Default | Range | Description |
 |---------------|---------|-------|--------------|
-| `CONFIG_ETH_RENESAS_RCARSOC_TSNES` | y (auto) | — | Enable the Renesas TSN Endpoint Station (TSN-ES) Ethernet controller |
-| `CONFIG_ETH_RENESAS_RCARSOC_TSNES_BUFFER_POOL_SIZE` | 3145728 | 65536–4194304 | Total DMA buffer pool size (bytes) |
+| `CONFIG_ETH_RENESAS_RCARSOC_TSNES` | y (auto) | — | Enable the Renesas TSN Endpoint Station (TSN-ES) Ethernet controller. Enabled when `tsnes4` is `okay`. |
+| `CONFIG_ETH_RENESAS_RCARSOC_TSNES_BUFFER_POOL_SIZE` | 3145728 | 65536–4194304 | Total DMA buffer pool size (bytes). The zperf `_tsnes4.conf` sets 786432 (256 RX + 256 TX buffers of 1536 bytes). |
 | `CONFIG_ETH_RENESAS_RCARSOC_TSNES_MAX_FRAME_SIZE` | 1522 | 64–9000 | Maximum Ethernet frame size (bytes) |
 | `CONFIG_ETH_RENESAS_RCARSOC_TSNES_RX_THREAD_PRIORITY` | 2 | — | RX descriptor processing thread priority |
-| `CONFIG_ETH_RENESAS_RCARSOC_TSNES_RX_THREAD_STACK` | 2048 | 1024–8192 | RX descriptor processing thread stack size (bytes) |
+| `CONFIG_ETH_RENESAS_RCARSOC_TSNES_RX_THREAD_STACK` | 2048 | 1024–8192 | RX thread stack size (bytes). With `CONFIG_NET_TC_RX_COUNT=0`, it defaults to `CONFIG_NET_RX_STACK_SIZE` when that is larger. |
 | `CONFIG_ETH_RENESAS_RCARSOC_TSNES_DESCRIPTOR_CACHE_ALIGN` | 64 | — | Descriptor cache line alignment (bytes) |
-| `CONFIG_ETH_RENESAS_RCARSOC_TSNES_ENABLE_DMA_CACHE_OPS` | n | — | Explicit cache flush/invalidate for DMA buffers. **Must be `y` on the Cortex-R52 with D-cache enabled**; the zperf and dhcpv4_client board configs set it. |
+| `CONFIG_ETH_RENESAS_RCARSOC_TSNES_ENABLE_DMA_CACHE_OPS` | y | — | Clean and invalidate the frame buffers around DMA. Required because the buffer area (`ethuram`) is cacheable. The descriptors are in the uncached `ethdesc` area. |
 | `CONFIG_ETH_RENESAS_RCARSOC_TSNES_CONFIG_LOOPBACK` | n | — | Configuration loopback mode for testing |
-| `CONFIG_ETH_RENESAS_RCARSOC_RSWITCH3` | y (auto) | — | Enable the Renesas R-Switch 3 driver (switch fabric that TSN-ES attaches to). Selects `CONFIG_PHY_RENESAS_PCS`. |
+
+R-Switch3 driver:
+
+| Config Symbol | Default | Range | Description |
+|---------------|---------|-------|--------------|
+| `CONFIG_ETH_RENESAS_RCARSOC_RSWITCH3` | y (auto) | — | Enable the R-Switch3 driver: switch fabric, external ports, TSN-ES internal ports and forwarding. Enabled when `rswitch3` is `okay`. Selects `CONFIG_PHY_RENESAS_PCS`. |
 | `CONFIG_ETH_RENESAS_RSWITCH3_TIMEOUT` | 100000 | — | Register access timeout (us) |
 | `CONFIG_ETH_RENESAS_RSWITCH3_INIT_PRIORITY` | 55 | — | R-Switch3 init priority (after MDIO/PHY, before `CONFIG_ETH_INIT_PRIORITY`) |
+| `CONFIG_ETH_RENESAS_RSWITCH3_PORT` | y (auto) | — | One net_if per external port that has `renesas,gwca`. Enabled when a port and a GWCA are `okay`. Selects `CONFIG_ETH_RENESAS_RSWITCH3_GWCA`. With `CONFIG_NET_CHECKSUM_OFFLOAD`, the IPv4, TCP, UDP and ICMP (IPv4) checksums are computed and checked in hardware. |
+| `CONFIG_ETH_RENESAS_RSWITCH3_GWCA` | y (selected) | — | GWCA DMA engine |
+| `CONFIG_ETH_RENESAS_RSWITCH3_GWCA_INIT_PRIORITY` | 56 | — | GWCA init priority. Must be higher than `CONFIG_ETH_RENESAS_RSWITCH3_INIT_PRIORITY`. |
+| `CONFIG_ETH_RENESAS_RSWITCH3_GWCA_RX_THREAD_STACK_SIZE` | 2048 | — | GWCA RX thread stack size (bytes). Defaults to `CONFIG_NET_RX_STACK_SIZE` with `CONFIG_NET_TC_RX_COUNT=0`. |
+| `CONFIG_ETH_RENESAS_RSWITCH3_GWCA_RX_THREAD_PRIORITY` | 2 | — | GWCA RX thread cooperative priority |
+| `CONFIG_ETH_RENESAS_RSWITCH3_GWCA_RX_ZERO_COPY` | y | — | Pass the GWCA RX DMA buffer to the network stack without a copy |
+| `CONFIG_ETH_RENESAS_RSWITCH3_GWCA_IRQ_DELAY_PRESCALER` | 0 | 0–1023 | GWCA interrupt delay base period: (value + 1) / GWCA clock. Used only when `CONFIG_ETH_RENESAS_RSWITCH3_GWCA_RX_IRQ_DELAY` is not 0. |
+| `CONFIG_ETH_RENESAS_RSWITCH3_GWCA_RX_IRQ_DELAY` | 0 | 0–4095 | RX interrupt coalescing delay, in prescaler periods. 0 disables it (lowest latency). |
+| `CONFIG_ETH_RENESAS_RSWITCH3_GWCA_ENABLE_DMA_CACHE_OPS` | y | — | Cache clean/invalidate around GWCA descriptor and buffer accesses |
+
+PCS, PHY and SoC options:
+
+| Config Symbol | Default | Range | Description |
+|---------------|---------|-------|--------------|
 | `CONFIG_PHY_RENESAS_PCS` | y (selected) | — | Renesas Ethernet PCS (XPCS) channel driver |
 | `CONFIG_PHY_RENESAS_PCS_TIMEOUT_US` | 100000 | — | PCS register access timeout during SerDes bring-up (us) |
 | `CONFIG_PHY_TI_DP83869` | y (auto) | — | TI DP83869 PHY driver (enabled when `phy2` is `okay`) |
 | `CONFIG_PHY_RENESAS_Q32XX` | y (auto) | — | Renesas Q32xx PHY driver (enabled when `phy1` is `okay`) |
+| `CONFIG_RCAR_GEN5_R52_ITCM_NET_HOT_PATH` | n | — | Run the network per-packet path (sockets, UDP, TCP, IPv4, Ethernet L2, GWCA and TSN-ES drivers, net_pkt/net_buf, memcpy) from the R52 ITCM. Set by the zperf board config. |
+| `CONFIG_RCAR_GEN5_R52_FAST_MEMCPY` | n | — | Optimized `memcpy()` for the Cortex-R52. Set by the zperf board config. |
 
 #### DTS Node Reference
 
-SoC-level nodes in `rcar_gen5_cr52.dtsi` / `r8a78000.dtsi`. The parent nodes `eth_pcs` and `rswitch3` are `okay`. The PCS channels, R-Switch3 ports and `tsnes4` are **disabled by default**:
+SoC-level nodes in `rcar_gen5_cr52.dtsi` (clocks, resets and interrupts are left out). All the Ethernet nodes are **disabled by default**:
 
 ```dts
+/* Ethernet DMA memory: descriptors (uncached) and frame buffers */
+ethdesc: memory@42a00000 {
+    compatible = "zephyr,memory-region";
+    reg = <0x42a00000 DT_SIZE_K(128)>;
+    zephyr,memory-region = "ETHDESC";
+    zephyr,memory-attr = <DT_MEM_ARM(ATTR_MPU_RAM_NOCACHE)>;
+};
+
+ethuram: memory@42a20000 {
+    compatible = "zephyr,memory-region";
+    reg = <0x42a20000 0x720000>;
+    zephyr,memory-region = "ETHURAM";
+};
+
+mp_phy: mp_phy@c9a00000 {
+    compatible = "renesas,rcar-mp-phy";
+    status = "disabled";
+};
+
 eth_pcs: pcs@c9c50000 {
     compatible = "renesas,r8a78000-ether-pcs";
-    status = "okay";
+    status = "disabled";
 
     pcs_ch4: phy@4 {
         compatible = "renesas,rcar-ether-pcs-channel";
@@ -277,7 +367,23 @@ eth_pcs: pcs@c9c50000 {
 
 rswitch3: ethernet@c9bc0000 {
     compatible = "renesas,rcarsoc-rswitch3";
-    status = "okay";
+    status = "disabled";
+
+    gwca0: gwca@d {
+        compatible = "renesas,rcarsoc-rswitch3-gwca";
+        reg = <13>;
+        renesas,tx-ring-size = <1024>;
+        renesas,rx-ring-size = <256>;
+        status = "disabled";
+    };
+
+    gwca1: gwca@e {
+        compatible = "renesas,rcarsoc-rswitch3-gwca";
+        reg = <14>;
+        renesas,tx-ring-size = <1024>;
+        renesas,rx-ring-size = <256>;
+        status = "disabled";
+    };
 
     port4: port@4 {
         compatible = "renesas,rcarsoc-rswitch3-port";
@@ -292,20 +398,26 @@ rswitch3: ethernet@c9bc0000 {
         xpcs = <&pcs_ch5>;
         status = "disabled";
     };
+
+    /* Internal port wired to TSN-ES4 */
+    port9: port@9 {
+        compatible = "renesas,rcarsoc-rswitch3-port";
+        reg = <9>;
+        renesas,tsnes = <&tsnes4>;
+        renesas,forward-ports = <BIT(5)>;   /* default: port5 / DP83869 */
+        status = "disabled";
+    };
 };
 
 /* TSN Endpoint Station channel 4 */
 tsnes4: ethernet@c9c70000 {
     compatible = "renesas,rcarsoc-eth-tsnes";
     channel = <4>;
-    renesas,rswitch = <&rswitch3>;
-    renesas,rswitch-if = <9>;
-    renesas,rswitch-forward-ports = <BIT(5)>;   /* default: port5 / DP83869 */
     status = "disabled";
 };
 ```
 
-Board-level settings in `rcar_ironhide_x5h_r8a78000_r52.dts` (MDIO bus, PHYs, port-to-PHY binding and MAC address):
+Board-level settings in `rcar_ironhide_x5h_r8a78000_r52.dts` (MDIO bus, PHYs, port-to-PHY binding, TSN-ES4 MAC address):
 
 ```dts
 &mdio4 {
@@ -340,6 +452,13 @@ Board-level settings in `rcar_ironhide_x5h_r8a78000_r52.dts` (MDIO bus, PHYs, po
     phy-handle = <&phy2>;
 };
 
+&mp_phy {
+    status = "disabled";
+    interface-names = "pci0", "pci1", "ethernet", "usb";
+    ref-use-pad = <0x0f>;
+    ref-repeat-clk-en = <0x00>;
+};
+
 &tsnes4 {
     pinctrl-0 = <&tsnes4_match_default
         &tsnes4_pps_default
@@ -350,26 +469,48 @@ Board-level settings in `rcar_ironhide_x5h_r8a78000_r52.dts` (MDIO bus, PHYs, po
 };
 ```
 
-> The Ethernet nodes stay `disabled` at board level because not every application needs Ethernet. Each sample enables them in a board devicetree overlay. The overlay enables one PHY path: `tsnes4` + `pcs_chX` + `portX` + `mdio4` + the PHY.
->
-> `renesas,rswitch-forward-ports` on `tsnes4` must match the enabled R-Switch3 port: `BIT(5)` for DP83869 (port5), `BIT(4)` for Q32xx (port4). You can check the value in the boot log line `Configured forwarding between TSN-ES4 (port 9) and external ports mask 0x20` (DP83869) or `mask 0x10` (Q32xx).
+R-Switch3 port properties used by the samples:
 
-#### Selecting the PHY
+| Property | Node | Description |
+|----------|------|-------------|
+| `renesas,gwca = <&gwca0>` | `port4` / `port5` | The port gets a net_if that sends and receives through GWCA0. Without it, the port is only brought up and forwarded (for example to TSN-ES4). |
+| `local-mac-address` | `port4` / `port5` | MAC address of the port net_if |
+| `renesas,tx-ring-size` / `renesas,rx-ring-size` | `gwca0` | Descriptors per TX/RX queue of the GWCA. Each descriptor reserves a frame buffer in `ethuram`. |
+| `renesas,tsnes = <&tsnes4>` | `port9` | Port 9 is the internal port of TSN-ES4 |
+| `renesas,forward-ports` | `port9` | Bitmask of the external ports that TSN-ES4 traffic is forwarded to and from (bit N = port N). Forwarding opens only to a port whose link is up. |
 
-##### DP83869 (default)
+> The Ethernet nodes stay `disabled` at board level because not every application needs Ethernet. Each sample enables one configuration with its board overlay, a snippet, or the `_tsnes4` overlay, as described below.
 
-The overlay in `samples/net/zperf/boards/` and `samples/net/dhcpv4_client/boards/` (`rcar_ironhide_x5h_r8a78000_r52.overlay`) already enables the DP83869 path:
+#### Selecting the Data Path and PHY
+
+##### R-Switch3 port net_if (default)
+
+The default board overlay of each sample (`boards/rcar_ironhide_x5h_r8a78000_r52.overlay`) enables one R-Switch3 port with GWCA0. For example, `samples/net/dhcpv4_client` enables port5 (DP83869):
 
 ```dts
-&tsnes4 {
+&rswitch3 {
     status = "okay";
 };
 
-&pcs_ch5 {
+&gwca0 {
     status = "okay";
 };
 
 &port5 {
+    status = "okay";
+    renesas,gwca = <&gwca0>;
+    local-mac-address = [74 90 50 48 df 57];
+};
+
+&mp_phy {
+    status = "okay";
+};
+
+&eth_pcs {
+    status = "okay";
+};
+
+&pcs_ch5 {
     status = "okay";
 };
 
@@ -382,40 +523,56 @@ The overlay in `samples/net/zperf/boards/` and `samples/net/dhcpv4_client/boards
 };
 ```
 
-##### Selecting the Q32xx PHY
+| Sample | Default port in the board overlay |
+|--------|-----------------------------------|
+| `samples/net/zperf` | port4 (Q32xx) |
+| `samples/net/dhcpv4_client` | port5 (DP83869) |
 
-Create an overlay file, for example `q32xx.overlay`, with the following content:
+To use the other PHY, add one of these snippets with `-S`. The snippet enables its own port with GWCA0, and disables the other port, PCS channel and PHY:
 
-```dts
-&tsnes4 {
-    renesas,rswitch-forward-ports = <BIT(4)>;
-    status = "okay";
-};
-
-&pcs_ch4 {
-    status = "okay";
-};
-
-&port4 {
-    status = "okay";
-};
-
-&mdio4 {
-    status = "okay";
-};
-
-&phy1 {
-    status = "okay";
-};
-```
-
-Pass it with `-DDTC_OVERLAY_FILE`. When `DTC_OVERLAY_FILE` is given, Zephyr does **not** apply the sample's `boards/*.overlay`, so the DP83869 path stays disabled:
+| Snippet | Enables | Disables |
+|---------|---------|----------|
+| `rcar-x5h-eth-port4` | `port4` (`renesas,gwca = <&gwca0>`, MAC `74:90:50:48:df:57`), `pcs_ch4`, `phy1` (Q32xx) | `port5`, `pcs_ch5`, `phy2` |
+| `rcar-x5h-eth-port5` | `port5` (`renesas,gwca = <&gwca0>`, MAC `74:90:50:48:df:57`), `pcs_ch5`, `phy2` (DP83869) | `port4`, `pcs_ch4`, `phy1` |
 
 ```sh
-west build -p always -b rcar_ironhide_x5h/r8a78000/r52 <sample_path> -- -DDTC_OVERLAY_FILE=<path>/q32xx.overlay
+west build -p always -b rcar_ironhide_x5h/r8a78000/r52 <sample_path> -S rcar-x5h-eth-port4
 ```
 
-The board `.conf` file in `boards/` is still applied.
+##### TSN-ES4 net_if
+
+Each sample has a `boards/rcar_ironhide_x5h_r8a78000_r52_tsnes4.overlay` and `boards/rcar_ironhide_x5h_r8a78000_r52_tsnes4.conf`. Zephyr does not apply them automatically. Pass them with `EXTRA_DTC_OVERLAY_FILE` and `EXTRA_CONF_FILE`, on top of the default board files:
+
+```sh
+west build -p always -b rcar_ironhide_x5h/r8a78000/r52 <sample_path> -- \
+    -DEXTRA_DTC_OVERLAY_FILE=boards/rcar_ironhide_x5h_r8a78000_r52_tsnes4.overlay \
+    -DEXTRA_CONF_FILE=boards/rcar_ironhide_x5h_r8a78000_r52_tsnes4.conf
+```
+
+The relative paths are resolved against the sample directory. The `_tsnes4` overlay:
+
+- enables `tsnes4` and its internal port `port9`.
+- deletes `renesas,gwca` from the external port, so the port has no net_if of its own and only forwards to port 9.
+- disables `gwca0` again.
+
+The external port, its PCS channel and its PHY stay as the default overlay or the snippet enabled them.
+
+| Sample | Egress port of TSN-ES4 (`port9` `renesas,forward-ports`) |
+|--------|----------------------------------------------------------|
+| `samples/net/zperf` | `BIT(4) \| BIT(5)`: port4 (Q32xx) by default, port5 (DP83869) with `-S rcar-x5h-eth-port5` |
+| `samples/net/dhcpv4_client` | `BIT(5)` (SoC default): port5 (DP83869). For Q32xx, see [TSN-ES4 on the Q32xx port (dhcpv4_client)](#tsn-es4-on-the-q32xx-port-dhcpv4_client). |
+
+The zperf `_tsnes4` overlay also places the TSN-ES4 buffers and descriptors in RT-VRAM and sets 256 RX/TX descriptors. See [Board overlay](#board-overlay).
+
+##### Checking the configuration in the boot log
+
+| Configuration | Boot log lines |
+|---------------|----------------|
+| R-Switch3 port net_if | `Port 5 attached to GWCA0 (tx queue 0, rx queue 1)`<br>`Port 5: forwarding to agent mask 0x2000 opened` (0x2000 = agent 13 = GWCA0) |
+| TSN-ES4 net_if | `Agent 9: internal port for ethernet@c9c70000, MAC 74:90:50:48:df:57, forward-ports mask 0x20` (the `renesas,forward-ports` value)<br>`Configured forwarding between agent 9 and external ports mask 0x20` (the port whose link is up: 0x20 = port5, 0x10 = port4) |
+| Link | `rswitch_port: 5, link up: 1, speed: 32` (`speed: 32` = `LINK_FULL_1000BASE`, `speed: 64` = `LINK_FULL_2500BASE`) |
+
+In the Zephyr shell, `net iface` shows the net_if device: `port@4` / `port@5` for an R-Switch3 port, `ethernet@c9c70000` for TSN-ES4.
 
 ---
 
@@ -427,7 +584,7 @@ The host PC that is connected to the board needs the following software to run t
 |----------|---------|-----------|---------|
 | Serial terminal (`minicom`, `picocom` or Tera Term) | Zephyr console and shell on CN44 (115200 8N1) | All | `sudo apt install minicom` |
 | **iperf2** (`iperf` v2.0.10 or newer) | Throughput peer for zperf. **Do not use iperf3.** | zperf | `sudo apt install iperf` |
-| DHCPv4 server (`dnsmasq`, or ISC `dhcpd`/`kea`) | Gives the board its IPv4 address | dhcpv4_client, zperf with DHCP | `sudo apt install dnsmasq` |
+| DHCPv4 server (`dnsmasq`, or ISC `dhcpd`/`kea`) | Gives the board its IPv4 address | dhcpv4_client, zperf | `sudo apt install dnsmasq` |
 | `iproute2` (`ip`) | Set the host NIC IP address, read interface counters | All | Installed by default |
 | Wireshark / `tshark` | Capture frames on the host NIC | Optional | `sudo apt install wireshark` |
 
@@ -440,7 +597,7 @@ dnsmasq --version
 
 #### Host network setup
 
-1. Give the host NIC connected to the board (or to the media converter) a static IP address. The router address in the test logs is the host itself: `192.168.28.1` in the DP83869 test and `192.168.12.1` in the Q32xx test.
+1. Give the host NIC connected to the board (or to the media converter) a static IP address. The router address in the test logs is the host itself: `192.168.28.1` in the DP83869 tests and `192.168.12.1` in the Q32xx tests.
 
    ```sh
    sudo ip addr add 192.168.28.1/24 dev <iface>
@@ -472,7 +629,7 @@ dnsmasq --version
    sudo ufw allow 5001
    ```
 
-For a static IP setup (no DHCP), only step 1 is needed. Use an address in the same subnet as `CONFIG_NET_CONFIG_MY_IPV4_ADDR` (for example `10.239.136.1/24` for the default `10.239.136.215`).
+For a static IP setup (no DHCP, see [IP address configuration](#ip-address-configuration)), only step 1 is needed. Use an address in the same subnet as the board address.
 
 ---
 
@@ -483,43 +640,70 @@ The [zperf](https://docs.zephyrproject.org/latest/samples/net/zperf/README.html)
 **Requirements**:
 
 - Host PC with **iperf2** (not iperf3) and a serial terminal. See [Software Setup (Host PC)](#software-setup-host-pc).
-- A DHCPv4 server on the host PC if the board gets its IP address through DHCP. See [Host network setup](#host-network-setup) and [IP address configuration](#ip-address-configuration).
+- A DHCPv4 server on the host PC: the board config enables DHCPv4. See [Host network setup](#host-network-setup) and [IP address configuration](#ip-address-configuration).
 - Wireshark on the host PC (optional)
 
 **Board-specific files:**
 
 - `samples/net/zperf/boards/rcar_ironhide_x5h_r8a78000_r52.conf`
-- `samples/net/zperf/boards/rcar_ironhide_x5h_r8a78000_r52.overlay`
+- `samples/net/zperf/boards/rcar_ironhide_x5h_r8a78000_r52.overlay` (R-Switch3 port4 / Q32xx)
+- `samples/net/zperf/boards/rcar_ironhide_x5h_r8a78000_r52_tsnes4.conf`
+- `samples/net/zperf/boards/rcar_ironhide_x5h_r8a78000_r52_tsnes4.overlay`
 
-**Build command (DP83869):**
+#### Build commands
+
+R-Switch3 port, Q32xx (default):
 
 ```sh
 west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/net/zperf
 ```
 
-**Build command (Q32xx):**
+R-Switch3 port, DP83869:
 
 ```sh
-west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/net/zperf -- -DDTC_OVERLAY_FILE=<path>/q32xx.overlay
+west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/net/zperf -S rcar-x5h-eth-port5
 ```
+
+TSN-ES4, Q32xx:
+
+```sh
+west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/net/zperf -- \
+    -DEXTRA_DTC_OVERLAY_FILE=boards/rcar_ironhide_x5h_r8a78000_r52_tsnes4.overlay \
+    -DEXTRA_CONF_FILE=boards/rcar_ironhide_x5h_r8a78000_r52_tsnes4.conf
+```
+
+TSN-ES4, DP83869:
+
+```sh
+west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/net/zperf -S rcar-x5h-eth-port5 -- \
+    -DEXTRA_DTC_OVERLAY_FILE=boards/rcar_ironhide_x5h_r8a78000_r52_tsnes4.overlay \
+    -DEXTRA_CONF_FILE=boards/rcar_ironhide_x5h_r8a78000_r52_tsnes4.conf
+```
+
+The same builds are listed in `samples/net/zperf/sample.yaml` as `sample.net.zperf.rcar_ironhide_x5h`, `.port5` and `.tsnes4`.
 
 **Flash command:** refer to [2. Flash Command](#2-flash-command).
 
-**Board overlay:** see [Selecting the PHY](#selecting-the-phy).
+#### Board config
 
-**Board config (`rcar_ironhide_x5h_r8a78000_r52.conf`):**
+`rcar_ironhide_x5h_r8a78000_r52.conf` (used by all four configurations):
 
 ```kconfig
 CONFIG_NET_L2_ETHERNET=y
 CONFIG_NET_STATISTICS=y
-CONFIG_NET_CONFIG_MY_IPV4_ADDR="10.239.136.215"
-CONFIG_NET_CONFIG_PEER_IPV4_ADDR="10.239.136.1"
+CONFIG_NET_CONFIG_MY_IPV4_ADDR=""
+CONFIG_NET_CONFIG_PEER_IPV4_ADDR=""
+CONFIG_NET_DHCPV4=y
+
+# The IPv4 and IPv6 UDP/TCP servers of zperf take 4 contexts: leave room for
+# the TCP connections under test.
+CONFIG_NET_MAX_CONTEXTS=8
 
 CONFIG_NET_PKT_RX_COUNT=512
 CONFIG_NET_PKT_TX_COUNT=512
 CONFIG_NET_BUF_RX_COUNT=512
 CONFIG_NET_BUF_TX_COUNT=512
-CONFIG_NET_BUF_DATA_SIZE=1024
+CONFIG_NET_BUF_DATA_SIZE=1536
 
 CONFIG_NET_TX_STACK_SIZE=8192
 CONFIG_NET_RX_STACK_SIZE=8192
@@ -527,102 +711,285 @@ CONFIG_NET_TCP_WORKQ_STACK_SIZE=8192
 CONFIG_NET_MGMT_EVENT_STACK_SIZE=8192
 CONFIG_NET_SOCKETS_SERVICE=y
 CONFIG_NET_SOCKETS_SERVICE_STACK_SIZE=8192
+
+# No traffic class threads: RX is processed on the GWCA RX thread and TX is
+# pushed to the driver from the sending thread.
+CONFIG_NET_TC_RX_COUNT=0
+CONFIG_NET_TC_TX_COUNT=0
+
+# Without TX traffic class threads, the whole send path runs on the zperf
+# work queue.
+CONFIG_ZPERF_WORK_Q_STACK_SIZE=8192
+CONFIG_STACK_SENTINEL=y
+
+# TCP window scaling (RFC 7323) for windows above 64 KB. Send window:
+# rate x ACK delay of the test host (~1.5 Gbit/s x ~2 ms). Receive window:
+# 2.4 Gbit/s x ~0.3 ms round trip.
+CONFIG_NET_TCP_WINDOW_SCALE=y
+CONFIG_NET_TCP_MAX_RECV_WINDOW_SIZE=131072
+CONFIG_NET_TCP_MAX_SEND_WINDOW_SIZE=393216
+
+# Largest UDP payload without IP fragmentation.
+CONFIG_NET_ZPERF_MAX_PACKET_SIZE=1472
+
+# GWCA RX interrupt coalescing: with the default 712.5 MHz GWCA clock this
+# gives a 1 us base period and a 20 us delay.
+CONFIG_ETH_RENESAS_RSWITCH3_GWCA_IRQ_DELAY_PRESCALER=712
+CONFIG_ETH_RENESAS_RSWITCH3_GWCA_RX_IRQ_DELAY=20
+
+# Network per-packet path and memcpy in the R52 ITCM
+CONFIG_RCAR_GEN5_R52_ITCM_NET_HOT_PATH=y
+CONFIG_RCAR_GEN5_R52_FAST_MEMCPY=y
+
+# Tickless kernel with a 1 MHz tick: zperf paces UDP uploads per datagram
+# instead of sending bursts once per tick.
+CONFIG_SYS_CLOCK_TICKS_PER_SEC=1000000
+```
+
+`rcar_ironhide_x5h_r8a78000_r52_tsnes4.conf` (TSN-ES4 only, added on top):
+
+```kconfig
 CONFIG_ETH_RENESAS_RCARSOC_TSNES_ENABLE_DMA_CACHE_OPS=y
+
+# 512 frame buffers of 1536 bytes (256 RX + 256 TX slots) in RT-VRAM
+CONFIG_ETH_RENESAS_RCARSOC_TSNES_BUFFER_POOL_SIZE=786432
+```
+
+#### Board overlay
+
+`rcar_ironhide_x5h_r8a78000_r52.overlay` enables R-Switch3 port4 (Q32xx) with GWCA0, as in [R-Switch3 port net_if (default)](#r-switch3-port-net_if-default). It also moves the Ethernet DMA area to on-chip RT-VRAM:
+
+```dts
+/*
+ * GWCA descriptors and frame buffers (.eth_ram) in on-chip RT-VRAM ch1
+ * instead of DRAM: a cold cache line costs ~60 ns there instead of ~220 ns,
+ * which the per-frame copies and descriptor accesses hit on every frame.
+ */
+/delete-node/ &ethuram;
+
+/ {
+    soc {
+        ethuram: memory@12000000 {
+            compatible = "zephyr,memory-region";
+            reg = <0x12000000 DT_SIZE_M(1)>;
+            zephyr,memory-region = "ETHURAM";
+            status = "okay";
+        };
+    };
+};
+
+/* The GWCA DMA area is 1 MB of RT-VRAM: 256 RX + 256 TX slots of 1536 bytes. */
+&gwca0 {
+    renesas,tx-ring-size = <256>;
+    renesas,rx-ring-size = <256>;
+};
+```
+
+`rcar_ironhide_x5h_r8a78000_r52_tsnes4.overlay` switches the net_if to TSN-ES4. It forwards port 9 to both external ports, and splits the same 1 MB of RT-VRAM between the TSN-ES4 buffers and the uncached descriptor area:
+
+```dts
+&tsnes4 {
+    status = "okay";
+};
+
+/* Forwarding opens only to the port whose link is up */
+&port9 {
+    status = "okay";
+    renesas,forward-ports = <(BIT(4) | BIT(5))>;
+};
+
+&port4 {
+    /delete-property/ renesas,gwca;
+};
+
+&port5 {
+    /delete-property/ renesas,gwca;
+};
+
+&gwca0 {
+    status = "disabled";
+};
+
+&ethuram {
+    reg = <0x12000000 0xe0000>;
+};
+
+/delete-node/ &ethdesc;
+
+/ {
+    soc {
+        ethdesc: memory@120e0000 {
+            compatible = "zephyr,memory-region";
+            reg = <0x120e0000 DT_SIZE_K(128)>;
+            zephyr,memory-region = "ETHDESC";
+            zephyr,memory-attr = <DT_MEM_ARM(ATTR_MPU_RAM_NOCACHE)>;
+            status = "okay";
+        };
+    };
+};
+
+&tsnes4 {
+    rx-queue-size = <256>;
+    tx-queue-size = <256>;
+};
 ```
 
 #### IP address configuration
 
-By default, the board uses the **static** address `CONFIG_NET_CONFIG_MY_IPV4_ADDR` (`10.239.136.215`). To use static addressing, change `CONFIG_NET_CONFIG_MY_IPV4_ADDR` / `CONFIG_NET_CONFIG_PEER_IPV4_ADDR` to match your bench, and give the host PC an address in the same subnet.
+By default, the board gets its IPv4 address from a **DHCPv4** server (`CONFIG_NET_DHCPV4=y` in the board config). The test logs below use this setup.
 
-To get the address from a DHCPv4 server instead (as in the example logs below), create an extra config file, for example `dhcp.conf`:
+To use a **static** address instead, create an extra config file, for example `static_ip.conf`, with addresses that match your bench:
 
 ```kconfig
-CONFIG_NET_DHCPV4=y
-CONFIG_NET_CONFIG_MY_IPV4_ADDR=""
-CONFIG_NET_CONFIG_PEER_IPV4_ADDR=""
+CONFIG_NET_DHCPV4=n
+CONFIG_NET_CONFIG_MY_IPV4_ADDR="10.239.136.215"
+CONFIG_NET_CONFIG_PEER_IPV4_ADDR="10.239.136.1"
 ```
 
-and add it to the build:
+and add it to the build. With the TSN-ES4 configuration, list it after the `_tsnes4.conf` file:
 
 ```sh
-west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/net/zperf -- -DEXTRA_CONF_FILE=<path>/dhcp.conf
-# Q32xx + DHCP
-west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/net/zperf -- -DDTC_OVERLAY_FILE=<path>/q32xx.overlay -DEXTRA_CONF_FILE=<path>/dhcp.conf
+west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/net/zperf -- -DEXTRA_CONF_FILE=<path>/static_ip.conf
+# TSN-ES4
+west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/net/zperf -- \
+    -DEXTRA_DTC_OVERLAY_FILE=boards/rcar_ironhide_x5h_r8a78000_r52_tsnes4.overlay \
+    -DEXTRA_CONF_FILE="boards/rcar_ironhide_x5h_r8a78000_r52_tsnes4.conf;<path>/static_ip.conf"
 ```
+
+Then give the host PC NIC an address in the same subnet, for example `10.239.136.1/24`.
 
 #### Expected Boot Output
 
-DP83869 (link up at 1 Gbps, `speed: 32` = `LINK_FULL_1000BASE`, forwarding mask `0x20` = port 5):
+R-Switch3 port, DP83869 (port5 attached to GWCA0, link up at 1 Gbps):
 
 ```
 [00:00:00.000,000] <inf> phy_renesas_pcs: Renesas PCS block: released module standby for 1 channel(s)
 [00:00:00.118,000] <inf> phy_renesas_pcs: Renesas PCS Channel 5 initialized
-[00:00:00.152,000] <inf> phy_ti_dp83869: PHY TI DP83869 initialized
-[00:00:00.156,000] <inf> eth_rswitch3: Initializing physical ETHA port 5 with mode 'sgmii'
-[00:00:00.158,000] <inf> eth_rswitch3: rswitch_port: 5, link up: 0, speed: 0
-[00:00:00.158,000] <inf> eth_rswitch3: Renesas R-Switch 3 initialized
-[00:00:00.162,000] <inf> eth_tsnes: RAM init successful
-[00:00:00.162,000] <inf> eth_tsnes: MAC Loopback disabled
-[00:00:00.162,000] <inf> eth_tsnes: TSNES hardware modules initialized
-[00:00:00.162,000] <inf> eth_rswitch3: attach tsnes device mac address: 74:90:50:48:df:57
-*** Booting Zephyr OS build wip_rcarsoc_20260810-81-g970104fe7229 ***
-[00:00:00.162,000] <inf> net_config: Initializing network
-[00:00:00.162,000] <inf> net_config: Waiting interface 1 (0x10270368) to be up...
-[00:00:03.673,000] <inf> eth_rswitch3: rswitch_port: 5, link up: 1, speed: 32
-[00:00:03.677,000] <inf> eth_rswitch3: rswitch3_etha_wait_link_verification successful
-[00:00:03.683,000] <inf> eth_rswitch3: Configured forwarding between TSN-ES4 (port 9) and external ports mask 0x20
-[00:00:03.683,000] <inf> net_config: Interface 1 (0x10270368) coming up
-[00:00:03.683,000] <inf> net_config: Running dhcpv4 client...
-[00:00:03.784,000] <inf> net_config: IPv6 address: 2001:db8::1
-[00:00:04.690,000] <inf> net_dhcpv4: Received: 192.168.28.29
-[00:00:04.690,000] <inf> net_config: IPv4 address: 192.168.28.29
-[00:00:04.690,000] <inf> net_config: Lease time: 43200 seconds
-[00:00:04.690,000] <inf> net_config: Subnet: 255.255.255.0
-[00:00:04.690,000] <inf> net_config: Router: 192.168.28.1
+[00:00:00.135,000] <inf> phy_ti_dp83869: PHY TI DP83869 initialized
+[00:00:00.137,000] <inf> eth_rswitch3: Initializing physical ETHA port 5 with mode 'sgmii'
+[00:00:00.138,000] <inf> eth_rswitch3: rswitch_port: 5, link up: 0, speed: 0
+[00:00:00.138,000] <inf> eth_rswitch3: Renesas R-Switch 3 initialized
+[00:00:00.139,000] <inf> eth_rswitch3: Renesas R-Switch 3 GWCA0 initialized
+[00:00:00.139,000] <inf> eth_rswitch3: Port 5 attached to GWCA0 (tx queue 0, rx queue 1)
+*** Booting Zephyr OS build wip_rcarsoc_20260930-58-g81e228552bcd ***
+[00:00:00.139,000] <inf> net_config: Initializing network
+[00:00:00.139,000] <inf> net_config: Waiting interface 1 (0x102700a8) to be up...
+[00:00:04.143,000] <inf> eth_rswitch3: rswitch_port: 5, link up: 1, speed: 32
+[00:00:04.146,000] <inf> eth_rswitch3: rswitch3_etha_wait_link_verification successful
+[00:00:04.152,000] <inf> eth_rswitch3: Port 5: forwarding to agent mask 0x2000 opened
+[00:00:04.152,000] <inf> net_config: Interface 1 (0x102700a8) coming up
+[00:00:04.152,000] <inf> net_config: Running dhcpv4 client...
+[00:00:04.252,000] <inf> net_config: IPv6 address: 2001:db8::1
+[00:00:04.252,000] <inf> net_config: IPv6 address: 2001:db8::1
+[00:00:09.171,000] <inf> net_dhcpv4: Received: 192.168.28.29
+[00:00:09.171,000] <inf> net_config: IPv4 address: 192.168.28.29
+[00:00:09.171,000] <inf> net_config: Lease time: 43200 seconds
+[00:00:09.171,000] <inf> net_config: Subnet: 255.255.255.0
+[00:00:09.171,000] <inf> net_config: Router: 192.168.28.1
 uart:~$
 ```
 
-Q32xx (link up at 2.5 Gbps, `speed: 64` = `LINK_FULL_2500BASE`, forwarding mask `0x10` = port 4):
+R-Switch3 port, Q32xx (port4 attached to GWCA0, link up at 2.5 Gbps):
 
 ```
 [00:00:00.000,000] <inf> phy_renesas_pcs: Renesas PCS block: released module standby for 1 channel(s)
 [00:00:00.124,000] <inf> phy_renesas_pcs: Renesas PCS Channel 4 initialized
-[00:00:00.364,000] <inf> phy_renesas_q32xx: PHY Q32XX initialized
-[00:00:00.368,000] <inf> eth_rswitch3: Initializing physical ETHA port 4 with mode 'usxgmii'
-[00:00:00.376,000] <inf> eth_rswitch3: rswitch_port: 4, link up: 0, speed: 0
-[00:00:00.376,000] <inf> eth_rswitch3: Renesas R-Switch 3 initialized
-[00:00:00.380,000] <inf> eth_tsnes: RAM init successful
-[00:00:00.380,000] <inf> eth_tsnes: MAC Loopback disabled
-[00:00:00.380,000] <inf> eth_tsnes: TSNES hardware modules initialized
-[00:00:00.380,000] <inf> eth_rswitch3: attach tsnes device mac address: 74:90:50:48:df:57
-*** Booting Zephyr OS build wip_rcarsoc_20260810-81-g970104fe7229 ***
-[00:00:00.380,000] <inf> net_config: Initializing network
-[00:00:00.380,000] <inf> net_config: Waiting interface 1 (0x1026fd08) to be up...
-[00:00:01.402,000] <inf> eth_rswitch3: rswitch_port: 4, link up: 1, speed: 64
-[00:00:01.404,000] <inf> eth_rswitch3: rswitch3_etha_wait_link_verification successful
-[00:00:01.407,000] <inf> eth_rswitch3: Configured forwarding between TSN-ES4 (port 9) and external ports mask 0x10
-[00:00:01.407,000] <inf> net_config: Interface 1 (0x1026fd08) coming up
-[00:00:01.407,000] <inf> net_config: Running dhcpv4 client...
-[00:00:01.508,000] <inf> net_config: IPv6 address: 2001:db8::1
-[00:00:05.414,000] <inf> net_dhcpv4: Received: 192.168.12.29
-[00:00:05.414,000] <inf> net_config: IPv4 address: 192.168.12.29
-[00:00:05.414,000] <inf> net_config: Lease time: 43200 seconds
-[00:00:05.414,000] <inf> net_config: Subnet: 255.255.255.0
-[00:00:05.414,000] <inf> net_config: Router: 192.168.12.1
+[00:00:00.244,000] <inf> phy_renesas_q32xx: PHY Q32XX initialized
+[00:00:00.246,000] <inf> eth_rswitch3: Initializing physical ETHA port 4 with mode 'usxgmii'
+[00:00:00.251,000] <inf> eth_rswitch3: rswitch_port: 4, link up: 0, speed: 0
+[00:00:00.251,000] <inf> eth_rswitch3: Renesas R-Switch 3 initialized
+[00:00:00.252,000] <inf> eth_rswitch3: Renesas R-Switch 3 GWCA0 initialized
+[00:00:00.253,000] <inf> eth_rswitch3: Port 4 attached to GWCA0 (tx queue 0, rx queue 1)
+*** Booting Zephyr OS build wip_rcarsoc_20260930-56-gb25ab5207c74 ***
+[00:00:00.253,000] <inf> net_config: Initializing network
+[00:00:00.253,000] <inf> net_config: Waiting interface 1 (0x1026fa88) to be up...
+[00:00:01.262,000] <inf> eth_rswitch3: rswitch_port: 4, link up: 1, speed: 64
+[00:00:01.263,000] <inf> eth_rswitch3: rswitch3_etha_wait_link_verification successful
+[00:00:01.266,000] <inf> eth_rswitch3: Port 4: forwarding to agent mask 0x2000 opened
+[00:00:01.266,000] <inf> net_config: Interface 1 (0x1026fa88) coming up
+[00:00:01.266,000] <inf> net_config: Running dhcpv4 client...
+[00:00:01.366,000] <inf> net_config: IPv6 address: 2001:db8::1
+[00:00:01.366,000] <inf> net_config: IPv6 address: 2001:db8::1
+[00:00:07.273,000] <inf> net_dhcpv4: Received: 192.168.12.29
+[00:00:07.273,000] <inf> net_config: IPv4 address: 192.168.12.29
+[00:00:07.273,000] <inf> net_config: Lease time: 43200 seconds
+[00:00:07.273,000] <inf> net_config: Subnet: 255.255.255.0
+[00:00:07.273,000] <inf> net_config: Router: 192.168.12.1
 uart:~$
 ```
 
-With the static IP configuration, the `Running dhcpv4 client...` / `net_dhcpv4` lines are replaced by `net_config: IPv4 address: 10.239.136.215`.
+TSN-ES4, DP83869 (port 9 forwarded to port5, link up at 1 Gbps):
+
+```
+[00:00:00.000,000] <inf> phy_renesas_pcs: Renesas PCS block: released module standby for 1 channel(s)
+[00:00:00.118,000] <inf> phy_renesas_pcs: Renesas PCS Channel 5 initialized
+[00:00:00.135,000] <inf> phy_ti_dp83869: PHY TI DP83869 initialized
+[00:00:00.137,000] <inf> eth_rswitch3: Initializing physical ETHA port 5 with mode 'sgmii'
+[00:00:00.138,000] <inf> eth_rswitch3: rswitch_port: 5, link up: 0, speed: 0
+[00:00:00.138,000] <inf> eth_rswitch3: Agent 9: internal port for ethernet@c9c70000, MAC 74:90:50:48:df:57, forward-ports mask 0x30
+[00:00:00.138,000] <inf> eth_rswitch3: Renesas R-Switch 3 initialized
+[00:00:00.139,000] <inf> eth_tsnes: RAM init successful
+[00:00:00.139,000] <inf> eth_tsnes: MAC Loopback disabled
+[00:00:00.139,000] <inf> eth_tsnes: TSNES hardware modules initialized
+*** Booting Zephyr OS build wip_rcarsoc_20260930-58-g81e228552bcd ***
+[00:00:00.139,000] <inf> net_config: Initializing network
+[00:00:00.139,000] <inf> net_config: Waiting interface 1 (0x10270570) to be up...
+[00:00:04.143,000] <inf> eth_rswitch3: rswitch_port: 5, link up: 1, speed: 32
+[00:00:04.146,000] <inf> eth_rswitch3: rswitch3_etha_wait_link_verification successful
+[00:00:04.152,000] <inf> eth_rswitch3: Configured forwarding between agent 9 and external ports mask 0x20
+[00:00:04.152,000] <inf> net_config: Interface 1 (0x10270570) coming up
+[00:00:04.152,000] <inf> net_config: Running dhcpv4 client...
+[00:00:04.252,000] <inf> net_config: IPv6 address: 2001:db8::1
+[00:00:04.252,000] <inf> net_config: IPv6 address: 2001:db8::1
+[00:00:05.159,000] <inf> net_dhcpv4: Received: 192.168.28.29
+[00:00:05.159,000] <inf> net_config: IPv4 address: 192.168.28.29
+[00:00:05.159,000] <inf> net_config: Lease time: 43200 seconds
+[00:00:05.159,000] <inf> net_config: Subnet: 255.255.255.0
+[00:00:05.159,000] <inf> net_config: Router: 192.168.28.1
+uart:~$
+```
+
+TSN-ES4, Q32xx (port 9 forwarded to port4, link up at 2.5 Gbps):
+
+```
+[00:00:00.000,000] <inf> phy_renesas_pcs: Renesas PCS block: released module standby for 1 channel(s)
+[00:00:00.124,000] <inf> phy_renesas_pcs: Renesas PCS Channel 4 initialized
+[00:00:00.244,000] <inf> phy_renesas_q32xx: PHY Q32XX initialized
+[00:00:00.246,000] <inf> eth_rswitch3: Initializing physical ETHA port 4 with mode 'usxgmii'
+[00:00:00.251,000] <inf> eth_rswitch3: rswitch_port: 4, link up: 0, speed: 0
+[00:00:00.251,000] <inf> eth_rswitch3: Agent 9: internal port for ethernet@c9c70000, MAC 74:90:50:48:df:57, forward-ports mask 0x30
+[00:00:00.251,000] <inf> eth_rswitch3: Renesas R-Switch 3 initialized
+[00:00:00.252,000] <inf> eth_tsnes: RAM init successful
+[00:00:00.252,000] <inf> eth_tsnes: MAC Loopback disabled
+[00:00:00.252,000] <inf> eth_tsnes: TSNES hardware modules initialized
+*** Booting Zephyr OS build wip_rcarsoc_20260930-57-ga62818720f08 ***
+[00:00:00.252,000] <inf> net_config: Initializing network
+[00:00:00.252,000] <inf> net_config: Waiting interface 1 (0x10260358) to be up...
+[00:00:01.262,000] <inf> eth_rswitch3: rswitch_port: 4, link up: 1, speed: 64
+[00:00:01.263,000] <inf> eth_rswitch3: rswitch3_etha_wait_link_verification successful
+[00:00:01.266,000] <inf> eth_rswitch3: Configured forwarding between agent 9 and external ports mask 0x10
+[00:00:01.266,000] <inf> net_config: Interface 1 (0x10260358) coming up
+[00:00:01.266,000] <inf> net_config: Running dhcpv4 client...
+[00:00:10.272,000] <inf> net_dhcpv4: Received: 192.168.12.29
+[00:00:10.272,000] <inf> net_config: IPv4 address: 192.168.12.29
+[00:00:10.272,000] <inf> net_config: Lease time: 43200 seconds
+[00:00:10.272,000] <inf> net_config: Subnet: 255.255.255.0
+[00:00:10.272,000] <inf> net_config: Router: 192.168.12.1
+uart:~$
+```
+
+With the static IP configuration, the `Running dhcpv4 client...` / `net_dhcpv4` lines are replaced by `net_config: IPv4 address: <CONFIG_NET_CONFIG_MY_IPV4_ADDR>`.
 
 #### Test Procedure
 
 The examples below use these addresses. Replace them with the addresses on your own bench (run `net iface` in the Zephyr shell to check the board address):
 
-| Item | DP83869 test | Q32xx test |
-|------|--------------|------------|
+| Item | DP83869 tests | Q32xx tests |
+|------|---------------|-------------|
 | Host PC (`<host_ip>`) | `192.168.28.1` | `192.168.12.1` |
 | Board (`<board_ip>`) | `192.168.28.29` | `192.168.12.29` |
 | Port | `5001` | `5001` |
+| UDP rate (`<rate>`) | `1000M` | `2500M` |
 
 **1. Check the connection first:**
 
@@ -640,130 +1007,162 @@ net ping <host_ip>
 **2. Parameter notes:**
 
 - **Always start the server side first**, then the client.
-- `zperf ... 1K` means a packet size of **1000 bytes**; `iperf -l 1K` means **1024 bytes**. The difference is small, but keep it in mind when you compare results.
-- `iperf -B <ip>` binds the iperf server to the given host IP.
-- For UDP, the rate given to the client (`1000M` = 1 Gbps) is the **offered** rate, not the achieved rate.
+- TCP uses 1460-byte packets (the TCP MSS on a 1500-byte MTU). UDP uses 1472-byte datagrams (the largest UDP payload without IP fragmentation, `CONFIG_NET_ZPERF_MAX_PACKET_SIZE=1472`). Pass `-l 1472` to `iperf` for UDP.
+- `iperf -B <ip>` binds the iperf server to the given host IP. `-i 1 -e` prints a report every second with extra statistics.
+- For UDP, the rate given to the client is the **offered** rate, not the achieved rate.
+- Stop a zperf server with `zperf tcp download stop` or `zperf udp download stop` before you start a test of the other protocol.
+
+The outputs below are from the **R-Switch3 port, DP83869** test.
 
 **3. TCP Upload (board → host):**
 
 Host PC (server, start first):
 
 ```sh
-iperf -s -l 1K -B <host_ip> -p 5001
+iperf -s -B <host_ip> -p 5001 -i 1 -e
 ```
 
 Zephyr (client). Syntax: `zperf tcp upload <host_ip> <port> <duration_s> <packet_size>`
 
 ```
-uart:~$ zperf tcp upload 192.168.28.1 5001 10 1K
+uart:~$ zperf tcp upload 192.168.28.1 5001 10 1460
 Remote port is 5001
 Connecting to 192.168.28.1
 Duration:       10.00 s
-Packet size:    1000 bytes
+Packet size:    1460 bytes
 Rate:           10 Kbps
 Starting...
 -
 Upload completed!
 Duration:               10.00 s
-Num packets:            271935
+Num packets:            625569
 Num errors:             0 (retry or fail)
-Rate:                   217.54 Mbps
+Rate:                   730.66 Mbps
 ```
 
 Host side:
 
 ```
-[  1] local 192.168.28.1 port 5001 connected with 192.168.28.29 port 45774
-[ ID] Interval       Transfer     Bandwidth
-[  1] 0.0000-10.0023 sec   259 MBytes   217 Mbits/sec
+[  1] local 192.168.28.1%enx00e000609655 port 5001 connected with 192.168.28.29 port 47734 (sock=4) on 2026-10-30 13:42:37 (+07)
+[ ID] Interval            Transfer    Bandwidth       Reads=Dist
+...
+[  1] 0.0000-9.9946 sec   871 MBytes   731 Mbits/sec  128986=127365:952:110:44:57:105:71:282
 ```
 
 **4. TCP Download (host → board):**
 
-Zephyr (server, start first). Syntax: `zperf tcp download <port> <board_ip>`
+Zephyr (server, start first). Syntax: `zperf tcp download <port>`
 
 ```
-uart:~$ zperf tcp download 5001 192.168.28.29
+uart:~$ zperf tcp download 5001
 TCP server started on port 5001
-<inf> net_zperf: Binding to 192.168.28.29
-<inf> net_zperf: Listening on port 5001
+[00:00:42.817,000] <inf> net_zperf: Binding to 0.0.0.0
+[00:00:42.817,000] <inf> net_zperf: Binding to 2001:db8::1
+[00:00:42.817,000] <inf> net_zperf: Listening on port 5001
 New TCP session started.
 TCP session ended
  Duration:              10.01 s
- rate:                  386.98 Mbps
+ rate:                  946.79 Mbps
+uart:~$ zperf tcp download stop
+TCP server stopped
 ```
 
 Host PC (client):
 
 ```
-$ iperf -l 1K -c 192.168.28.29 -p 5001
-[  1] local 192.168.28.1 port 57720 connected with 192.168.28.29 port 5001
-[ ID] Interval       Transfer     Bandwidth
-[  1] 0.0000-10.0116 sec   462 MBytes   387 Mbits/sec
+$ iperf -c 192.168.28.29 -p 5001 -t 10 -i 1 -e
+[  1] local 192.168.28.1%enx00e000609655 port 40988 connected with 192.168.28.29 port 5001 (MSS=1460) (sock=3) (irtt/icwnd=1330/14) (ct=1.38 ms) on 2026-10-30 13:43:04 (+07)
+[ ID] Interval            Transfer    Bandwidth       Write/Err  Rtry     Cwnd/RTT(var)        NetPwr
+...
+[  1] 0.0000-10.0100 sec  1.10 GBytes   947 Mbits/sec  9044/0          0      212K/1098(41) us  107853
 ```
-
-The zperf TCP server keeps running after a session ends. A second `zperf tcp download` prints `TCP server already started!`, and the host can run the client again.
 
 **5. UDP Upload (board → host):**
 
 Host PC (server, start first):
 
 ```sh
-iperf -u -s -l 1K -B <host_ip> -p 5001
+iperf -s -u -l 1472 -B <host_ip> -p 5001 -i 1 -e
 ```
 
 Zephyr (client). Syntax: `zperf udp upload <host_ip> <port> <duration_s> <packet_size> <rate>`
 
 ```
-uart:~$ zperf udp upload 192.168.28.1 5001 10 1K 1000M
-...
+uart:~$ zperf udp upload 192.168.28.1 5001 10 1472 1000M
+Remote port is 5001
+Connecting to 192.168.28.1
+Duration:       10.00 s
+Packet size:    1472 bytes
+Rate:           1000.00 Mbps
+Starting...
+Rate:           1000.00 Mbps
+Packet duration 11 us
+-
 Upload completed!
 Statistics:             server  (client)
 Duration:               9.99 s  (10.00 s)
-Num packets:            450175  (450175)
+Num packets:            909084  (909084)
 Num packets out order:  0
-Num packets lost:       711
-Jitter:                 84 us
-Rate:                   359.57 Mbps     (360.14 Mbps)
+Num packets lost:       106955
+Jitter:                 16 us
+Rate:                   944.87 Mbps     (1070.53 Mbps)
 ```
 
 Host side:
 
 ```
-[ ID] Interval       Transfer     Bandwidth        Jitter   Lost/Total Datagrams
-[  1] 0.0000-9.9998 sec   429 MBytes   360 Mbits/sec   0.084 ms 711/450175 (0.16%)
+[ ID] Interval            Transfer     Bandwidth        Jitter   Lost/Total  Latency avg/min/max/stdev PPS NetPwr
+...
+[  1] 0.0000-9.9970 sec  1.10 GBytes   945 Mbits/sec   0.017 ms 106955/909084 (12%) -/-/-/- ms 80237 pps
 ```
+
+> **Note:** With a rate above 2147M, for example `zperf udp upload 192.168.12.1 5001 10 1472 2500M` in the Q32xx test, zperf prints a wrong value in the `Rate:` lines before the test starts (`Rate:           4293172.33 Mbps`). The zperf shell parses the rate into a 32-bit signed number, which overflows above 2147M. The `Statistics` printed at the end of the upload are the measured values.
 
 **6. UDP Download (host → board):**
 
 Zephyr (server, start first):
 
 ```
-uart:~$ zperf udp download 5001 192.168.28.29
+uart:~$ zperf udp download 5001
 UDP server started on port 5001
+[00:01:11.587,000] <inf> net_zperf: Binding to 0.0.0.0
+[00:01:11.587,000] <inf> net_zperf: Binding to 2001:db8::1
+[00:01:11.587,000] <inf> net_zperf: Listening on port 5001
 New session started.
 End of session!
- duration:              10.02 s
- received packets:      668049
- nb packets lost:       478352
+ duration:              10.01 s
+ received packets:      811610
+ nb packets lost:       1389
  nb packets outorder:   0
- jitter:                        16 us
- rate:                  545.95 Mbps
+ jitter:                        48 us
+ rate:                  954.74 Mbps
+uart:~$ zperf udp download stop
+UDP server stopped
 ```
 
 Host PC (client):
 
 ```
-$ iperf -u -l 1K -c 192.168.28.29 -p 5001 -b 1000M
-[  1] 0.0000-10.0001 sec  1.09 GBytes   939 Mbits/sec
-[  1] Sent 1146450 datagrams
+$ iperf -c 192.168.28.29 -u -b 1000M -l 1472 -p 5001 -t 10 -i 1 -e
+...
+[  1] 0.0000-10.0004 sec  1.11 GBytes   957 Mbits/sec  0/0    81297 pps
 [  1] Server Report:
 [ ID] Interval       Transfer     Bandwidth        Jitter   Lost/Total Datagrams
-[  1] 0.0000-10.0240 sec   652 MBytes   546 Mbits/sec   0.016 ms 478352/668049 (72%)
+[  1] 0.0000-10.0106 sec  1.11 GBytes   955 Mbits/sec   0.048 ms 1389/811610 (0.17%)
 ```
 
 The Zephyr shell prints loss, jitter and rate at `End of session!`. The host prints them in the `Server Report` line.
 
+#### Test Results
+
+Rates measured by zperf on the board with the commands above (10 s per test). The UDP rate offered by the client is 1000M for DP83869 and 2500M for Q32xx.
+
+| Configuration | TCP Upload | TCP Download | UDP Upload | UDP Download |
+|---------------|------------|--------------|------------|--------------|
+| R-Switch3 port, DP83869 (1 Gbps) | 730.66 Mbps | 946.79 Mbps | 944.87 Mbps | 954.74 Mbps |
+| R-Switch3 port, Q32xx (2.5 Gbps) | 714.84 Mbps | 1239.48 Mbps | 2115.20 Mbps | 2381.65 Mbps |
+| TSN-ES4, DP83869 (1 Gbps) | 700.32 Mbps | 946.54 Mbps | 938.60 Mbps | 954.72 Mbps |
+| TSN-ES4, Q32xx (2.5 Gbps) | 597.56 Mbps | 1037.65 Mbps | 1782.99 Mbps | 1918.05 Mbps |
 
 ---
 
@@ -779,74 +1178,265 @@ The [dhcpv4_client](https://docs.zephyrproject.org/latest/samples/net/dhcpv4_cli
 **Board-specific files:**
 
 - `samples/net/dhcpv4_client/boards/rcar_ironhide_x5h_r8a78000_r52.conf`
-- `samples/net/dhcpv4_client/boards/rcar_ironhide_x5h_r8a78000_r52.overlay`
-
-**Build command (DP83869):**
-
-```sh
-west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/net/dhcpv4_client
-```
-
-**Build command (Q32xx):**
-
-```sh
-west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/net/dhcpv4_client -- -DDTC_OVERLAY_FILE=<path>/q32xx.overlay
-```
-
-**Flash command:** refer to [2. Flash Command](#2-flash-command).
-
-**Board overlay (`rcar_ironhide_x5h_r8a78000_r52.overlay`):** same as the zperf overlay. It enables `tsnes4`, `pcs_ch5`, `port5`, `mdio4` and `phy2` (DP83869). For Q32xx, see [Selecting the Q32xx PHY](#selecting-the-q32xx-phy).
+- `samples/net/dhcpv4_client/boards/rcar_ironhide_x5h_r8a78000_r52.overlay` (R-Switch3 port5 / DP83869, see [R-Switch3 port net_if (default)](#r-switch3-port-net_if-default))
+- `samples/net/dhcpv4_client/boards/rcar_ironhide_x5h_r8a78000_r52_tsnes4.conf`
+- `samples/net/dhcpv4_client/boards/rcar_ironhide_x5h_r8a78000_r52_tsnes4.overlay`
 
 **Board config (`rcar_ironhide_x5h_r8a78000_r52.conf`):**
 
 ```kconfig
 CONFIG_NET_L2_ETHERNET=y
+```
+
+**Board config (`rcar_ironhide_x5h_r8a78000_r52_tsnes4.conf`):**
+
+```kconfig
 CONFIG_ETH_RENESAS_RCARSOC_TSNES_ENABLE_DMA_CACHE_OPS=y
 ```
 
+**TSN-ES4 overlay (`rcar_ironhide_x5h_r8a78000_r52_tsnes4.overlay`):**
+
+```dts
+&tsnes4 {
+    status = "okay";
+};
+
+&port9 {
+    status = "okay";
+};
+
+&port5 {
+    /delete-property/ renesas,gwca;
+};
+
+&gwca0 {
+    status = "disabled";
+};
+```
+
+#### Build commands
+
+R-Switch3 port, DP83869 (default):
+
+```sh
+west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/net/dhcpv4_client
+```
+
+R-Switch3 port, Q32xx:
+
+```sh
+west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/net/dhcpv4_client -S rcar-x5h-eth-port4
+```
+
+TSN-ES4, DP83869:
+
+```sh
+west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/net/dhcpv4_client -- \
+    -DEXTRA_DTC_OVERLAY_FILE=boards/rcar_ironhide_x5h_r8a78000_r52_tsnes4.overlay \
+    -DEXTRA_CONF_FILE=boards/rcar_ironhide_x5h_r8a78000_r52_tsnes4.conf
+```
+
+The default, `.port4` and `.tsnes4` builds are also listed in `samples/net/dhcpv4_client/sample.yaml`.
+
+##### TSN-ES4 on the Q32xx port (dhcpv4_client)
+
+The dhcpv4_client `_tsnes4` overlay keeps the SoC default `renesas,forward-ports = <BIT(5)>` on `port9`, so TSN-ES4 uses port5 (DP83869). To use port4 (Q32xx), add your own overlay after it. Create, for example, `tsnes4_port4.overlay`:
+
+```dts
+/* TSN-ES4 (port9) egress on port4 (Q32xx) instead of port5 (DP83869) */
+
+&port9 {
+    renesas,forward-ports = <BIT(4)>;
+};
+
+&port4 {
+    status = "okay";
+    /delete-property/ renesas,gwca;
+};
+
+&pcs_ch4 {
+    status = "okay";
+};
+
+&phy1 {
+    status = "okay";
+};
+
+&port5 {
+    status = "disabled";
+    /delete-property/ renesas,gwca;
+};
+
+&pcs_ch5 {
+    status = "disabled";
+};
+
+&phy2 {
+    status = "disabled";
+};
+```
+
+and build with both overlays:
+
+```sh
+west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/net/dhcpv4_client -- \
+    -DEXTRA_DTC_OVERLAY_FILE="boards/rcar_ironhide_x5h_r8a78000_r52_tsnes4.overlay;<path>/tsnes4_port4.overlay" \
+    -DEXTRA_CONF_FILE=boards/rcar_ironhide_x5h_r8a78000_r52_tsnes4.conf
+```
+
+Do not combine `-S rcar-x5h-eth-port4` with the dhcpv4_client `_tsnes4` overlay. The snippet attaches port4 to GWCA0, which the `_tsnes4` overlay disables.
+
+**Flash command:** refer to [2. Flash Command](#2-flash-command).
+
 #### Expected Output
 
-DP83869:
+R-Switch3 port, DP83869:
 
 ```
-*** Booting Zephyr OS build wip_rcarsoc_20260810-81-g970104fe7229 ***
+[00:00:00.001,000] <inf> phy_renesas_pcs: Renesas PCS block: released module standby for 1 channel(s)
+[00:00:00.118,000] <inf> phy_renesas_pcs: Renesas PCS Channel 5 initialized
+[00:00:00.153,000] <inf> phy_ti_dp83869: PHY TI DP83869 initialized
+[00:00:00.157,000] <inf> eth_rswitch3: Initializing physical ETHA port 5 with mode 'sgmii'
+[00:00:00.159,000] <inf> eth_rswitch3: rswitch_port: 5, link up: 0, speed: 0
+[00:00:00.159,000] <inf> eth_rswitch3: Renesas R-Switch 3 initialized
+[00:00:00.161,000] <inf> eth_rswitch3: Renesas R-Switch 3 GWCA0 initialized
+[00:00:00.162,000] <inf> eth_rswitch3: Port 5 attached to GWCA0 (tx queue 0, rx queue 1)
+*** Booting Zephyr OS build wip_rcarsoc_20260930-58-g81e228552bcd ***
+[00:00:00.162,000] <inf> net_dhcpv4_client_sample: Run dhcpv4 client
+[00:00:00.162,000] <inf> net_dhcpv4_client_sample: Start on port@5: index=1
+[00:00:03.674,000] <inf> eth_rswitch3: rswitch_port: 5, link up: 1, speed: 32
+[00:00:03.678,000] <inf> eth_rswitch3: rswitch3_etha_wait_link_verification successful
+[00:00:03.684,000] <inf> eth_rswitch3: Port 5: forwarding to agent mask 0x2000 opened
+[00:00:08.686,000] <wrn> net_dhcpv4: DHCP server provided more DNS servers than can be saved
+[00:00:08.691,000] <wrn> net_dhcpv4: DHCP server provided more DNS servers than can be saved
+[00:00:08.691,000] <inf> net_dhcpv4: Received: 192.168.28.29
+[00:00:08.691,000] <inf> net_dhcpv4_client_sample:    Address[1]: 192.168.28.29
+[00:00:08.691,000] <inf> net_dhcpv4_client_sample:     Subnet[1]: 255.255.255.0
+[00:00:08.691,000] <inf> net_dhcpv4_client_sample:     Router[1]: 192.168.28.1
+[00:00:08.691,000] <inf> net_dhcpv4_client_sample: Lease time[1]: 43200 seconds
+```
+
+`net iface` then shows the port net_if, with the hardware checksum offload and the PHY of the port:
+
+```
+uart:~$ net iface
+Default interface: 1
+
+
+Interface eth0 (0x1024aba0) (Ethernet) [1]
+===================================
+Link addr : 74:90:50:48:DF:57
+MTU       : 1500
+Flags     : AUTO_START,IPv4
+Device    : port@5 (0x10233ce8)
+Status    : oper=UP, admin=UP, carrier=ON
+Ethernet capabilities supported:
+	TX checksum offload
+	RX checksum offload
+	100 Mbits
+	1 Gbits
+	2.5 Gbits
+Ethernet PHY device: ethernet-phy@2 (0x10233c70)
+Ethernet link speed: 1 Gbits full-duplex
+IPv4 unicast addresses (max 1):
+	192.168.28.29/255.255.255.0 DHCP preferred
+IPv4 multicast addresses (max 2):
+	224.0.0.1
+IPv4 gateway : 192.168.28.1
+DHCPv4 lease time : 43200
+DHCPv4 renew time : 21600
+DHCPv4 server     : 192.168.28.1
+DHCPv4 requested  : 192.168.28.29
+DHCPv4 state      : bound
+DHCPv4 attempts   : 1
+DHCPv4 state      : bound
+```
+
+R-Switch3 port, Q32xx:
+
+```
+[00:00:00.000,000] <inf> phy_renesas_pcs: Renesas PCS block: released module standby for 1 channel(s)
+[00:00:00.124,000] <inf> phy_renesas_pcs: Renesas PCS Channel 4 initialized
+[00:00:00.364,000] <inf> phy_renesas_q32xx: PHY Q32XX initialized
+[00:00:00.368,000] <inf> eth_rswitch3: Initializing physical ETHA port 4 with mode 'usxgmii'
+[00:00:00.376,000] <inf> eth_rswitch3: rswitch_port: 4, link up: 0, speed: 0
+[00:00:00.376,000] <inf> eth_rswitch3: Renesas R-Switch 3 initialized
+[00:00:00.378,000] <inf> eth_rswitch3: Renesas R-Switch 3 GWCA0 initialized
+[00:00:00.379,000] <inf> eth_rswitch3: Port 4 attached to GWCA0 (tx queue 0, rx queue 1)
+*** Booting Zephyr OS build wip_rcarsoc_20260930-54-g264b135b9fda ***
+[00:00:00.379,000] <inf> net_dhcpv4_client_sample: Run dhcpv4 client
+[00:00:00.379,000] <inf> net_dhcpv4_client_sample: Start on port@4: index=1
+[00:00:01.402,000] <inf> eth_rswitch3: rswitch_port: 4, link up: 1, speed: 64
+[00:00:01.404,000] <inf> eth_rswitch3: rswitch3_etha_wait_link_verification successful
+[00:00:01.407,000] <inf> eth_rswitch3: Port 4: forwarding to agent mask 0x2000 opened
+[00:00:18.413,000] <wrn> net_dhcpv4: DHCP server provided more DNS servers than can be saved
+[00:00:18.418,000] <wrn> net_dhcpv4: DHCP server provided more DNS servers than can be saved
+[00:00:18.418,000] <inf> net_dhcpv4: Received: 192.168.12.29
+[00:00:18.418,000] <inf> net_dhcpv4_client_sample:    Address[1]: 192.168.12.29
+[00:00:18.418,000] <inf> net_dhcpv4_client_sample:     Subnet[1]: 255.255.255.0
+[00:00:18.418,000] <inf> net_dhcpv4_client_sample:     Router[1]: 192.168.12.1
+[00:00:18.418,000] <inf> net_dhcpv4_client_sample: Lease time[1]: 43200 seconds
+```
+
+TSN-ES4, DP83869:
+
+```
+[00:00:00.000,000] <inf> phy_renesas_pcs: Renesas PCS block: released module standby for 1 channel(s)
+[00:00:00.118,000] <inf> phy_renesas_pcs: Renesas PCS Channel 5 initialized
+[00:00:00.152,000] <inf> phy_ti_dp83869: PHY TI DP83869 initialized
+[00:00:00.156,000] <inf> eth_rswitch3: Initializing physical ETHA port 5 with mode 'sgmii'
+[00:00:00.158,000] <inf> eth_rswitch3: rswitch_port: 5, link up: 0, speed: 0
+[00:00:00.158,000] <inf> eth_rswitch3: Agent 9: internal port for ethernet@c9c70000, MAC 74:90:50:48:df:57, forward-ports mask 0x20
+[00:00:00.158,000] <inf> eth_rswitch3: Renesas R-Switch 3 initialized
+[00:00:00.189,000] <inf> eth_tsnes: RAM init successful
+[00:00:00.189,000] <inf> eth_tsnes: MAC Loopback disabled
+[00:00:00.189,000] <inf> eth_tsnes: TSNES hardware modules initialized
+*** Booting Zephyr OS build wip_rcarsoc_20260930-55-gc59c1b6ffc7d ***
 [00:00:00.189,000] <inf> net_dhcpv4_client_sample: Run dhcpv4 client
 [00:00:00.189,000] <inf> net_dhcpv4_client_sample: Start on ethernet@c9c70000: index=1
 [00:00:03.673,000] <inf> eth_rswitch3: rswitch_port: 5, link up: 1, speed: 32
 [00:00:03.677,000] <inf> eth_rswitch3: rswitch3_etha_wait_link_verification successful
-[00:00:03.683,000] <inf> eth_rswitch3: Configured forwarding between TSN-ES4 (port 9) and external ports mask 0x20
-[00:00:09.689,000] <wrn> net_dhcpv4: DHCP server provided more DNS servers than can be saved
-[00:00:09.693,000] <wrn> net_dhcpv4: DHCP server provided more DNS servers than can be saved
-[00:00:09.693,000] <inf> net_dhcpv4: Received: 192.168.28.29
-[00:00:09.693,000] <inf> net_dhcpv4_client_sample:    Address[1]: 192.168.28.29
-[00:00:09.693,000] <inf> net_dhcpv4_client_sample:     Subnet[1]: 255.255.255.0
-[00:00:09.693,000] <inf> net_dhcpv4_client_sample:     Router[1]: 192.168.28.1
-[00:00:09.693,000] <inf> net_dhcpv4_client_sample: Lease time[1]: 43200 seconds
+[00:00:03.683,000] <inf> eth_rswitch3: Configured forwarding between agent 9 and external ports mask 0x20
+[00:00:03.684,000] <wrn> net_dhcpv4: DHCP server provided more DNS servers than can be saved
+[00:00:03.688,000] <wrn> net_dhcpv4: DHCP server provided more DNS servers than can be saved
+[00:00:03.688,000] <inf> net_dhcpv4: Received: 192.168.28.29
+[00:00:03.688,000] <inf> net_dhcpv4_client_sample:    Address[1]: 192.168.28.29
+[00:00:03.688,000] <inf> net_dhcpv4_client_sample:     Subnet[1]: 255.255.255.0
+[00:00:03.688,000] <inf> net_dhcpv4_client_sample:     Router[1]: 192.168.28.1
+[00:00:03.688,000] <inf> net_dhcpv4_client_sample: Lease time[1]: 43200 seconds
 ```
 
-Q32xx:
+TSN-ES4, Q32xx (with `tsnes4_port4.overlay`):
 
 ```
-*** Booting Zephyr OS build wip_rcarsoc_20260810-81-g970104fe7229 ***
+[00:00:00.000,000] <inf> phy_renesas_pcs: Renesas PCS block: released module standby for 1 channel(s)
+[00:00:00.124,000] <inf> phy_renesas_pcs: Renesas PCS Channel 4 initialized
+[00:00:00.364,000] <inf> phy_renesas_q32xx: PHY Q32XX initialized
+[00:00:00.368,000] <inf> eth_rswitch3: Initializing physical ETHA port 4 with mode 'usxgmii'
+[00:00:00.376,000] <inf> eth_rswitch3: rswitch_port: 4, link up: 0, speed: 0
+[00:00:00.376,000] <inf> eth_rswitch3: Agent 9: internal port for ethernet@c9c70000, MAC 74:90:50:48:df:57, forward-ports mask 0x10
+[00:00:00.376,000] <inf> eth_rswitch3: Renesas R-Switch 3 initialized
+[00:00:00.407,000] <inf> eth_tsnes: RAM init successful
+[00:00:00.407,000] <inf> eth_tsnes: MAC Loopback disabled
+[00:00:00.407,000] <inf> eth_tsnes: TSNES hardware modules initialized
+*** Booting Zephyr OS build wip_rcarsoc_20260930-55-gf9f16d182133 ***
 [00:00:00.407,000] <inf> net_dhcpv4_client_sample: Run dhcpv4 client
 [00:00:00.407,000] <inf> net_dhcpv4_client_sample: Start on ethernet@c9c70000: index=1
 [00:00:01.402,000] <inf> eth_rswitch3: rswitch_port: 4, link up: 1, speed: 64
 [00:00:01.404,000] <inf> eth_rswitch3: rswitch3_etha_wait_link_verification successful
-[00:00:01.407,000] <inf> eth_rswitch3: Configured forwarding between TSN-ES4 (port 9) and external ports mask 0x10
-[00:00:05.409,000] <wrn> net_dhcpv4: DHCP server provided more DNS servers than can be saved
-[00:00:05.414,000] <wrn> net_dhcpv4: DHCP server provided more DNS servers than can be saved
-[00:00:05.414,000] <inf> net_dhcpv4: Received: 192.168.12.29
-[00:00:05.414,000] <inf> net_dhcpv4_client_sample:    Address[1]: 192.168.12.29
-[00:00:05.414,000] <inf> net_dhcpv4_client_sample:     Subnet[1]: 255.255.255.0
-[00:00:05.414,000] <inf> net_dhcpv4_client_sample:     Router[1]: 192.168.12.1
-[00:00:05.414,000] <inf> net_dhcpv4_client_sample: Lease time[1]: 43200 seconds
+[00:00:01.407,000] <inf> eth_rswitch3: Configured forwarding between agent 9 and external ports mask 0x10
+[00:00:17.413,000] <wrn> net_dhcpv4: DHCP server provided more DNS servers than can be saved
+[00:00:17.418,000] <wrn> net_dhcpv4: DHCP server provided more DNS servers than can be saved
+[00:00:17.418,000] <inf> net_dhcpv4: Received: 192.168.12.29
+[00:00:17.418,000] <inf> net_dhcpv4_client_sample:    Address[1]: 192.168.12.29
+[00:00:17.418,000] <inf> net_dhcpv4_client_sample:     Subnet[1]: 255.255.255.0
+[00:00:17.418,000] <inf> net_dhcpv4_client_sample:     Router[1]: 192.168.12.1
+[00:00:17.418,000] <inf> net_dhcpv4_client_sample: Lease time[1]: 43200 seconds
 ```
-
-The driver init lines before `*** Booting Zephyr OS ***` are the same as in the [zperf boot output](#expected-boot-output).
 
 > **Note:** The warning `DHCP server provided more DNS servers than can be saved` is harmless. It does not affect DHCPv4.
 
-A Wireshark capture on the host, filtered on `eth.addr == 74:90:50:48:DF:57` (the `tsnes4` MAC address), shows the DHCP Discover/Request frames on the wire, sent from `RenesasE_48:df:57 (74:90:50:48:df:57)`.
+A Wireshark capture on the host, filtered on `eth.addr == 74:90:50:48:DF:57` (the MAC address of the net_if), shows the DHCP Discover/Request frames on the wire, sent from `RenesasE_48:df:57 (74:90:50:48:df:57)`.
 
 ![alt text](images/gen5/dhcpv4_client_wireshark.png)
 
@@ -1121,6 +1711,260 @@ Expected behavior when using ptp4l on the host:
 	[00:08:28.727,000] <wrn> net_gptp: Not AS capable: 663676 ns > 100000 ns
 	```
 - Time synchronization is not established through the gPTP AS Capable state machine.
+
+---
+
+### Using R-Switch3 and TSN-ES4 at the same time
+
+An R-Switch3 port net_if and the TSN-ES4 net_if can run at the same time, one on each PHY. Zephyr then has two network interfaces. The `wip_rcarsoc` branch has no ready-made overlay for this setup. Add your own overlay and config file on top of the default board files of the sample. The example below uses `samples/net/dhcpv4_client`, which starts a DHCPv4 client on every interface.
+
+**Requirements:**
+
+- Both PHYs connected to the host PC at the same time, on two different host NICs: Setup A and Setup B in [Required Connections](#required-connections).
+- A DHCPv4 server on each host NIC, in two different subnets (`192.168.28.0/24` and `192.168.12.0/24` in the logs below). With `dnsmasq`, add an `interface=` and a `dhcp-range=` line per NIC (see [Host network setup](#host-network-setup)).
+
+**Rules for the overlay:**
+
+- The R-Switch3 port net_if keeps `renesas,gwca = <&gwca0>` and `gwca0` stays `okay`.
+- The TSN-ES4 port has no `renesas,gwca`, and `port9` `renesas,forward-ports` selects only that port.
+- `tsnes4` needs its own MAC address, different from the port net_if address. The board DTS gives `tsnes4` the same address as the sample overlays give the port (`74:90:50:48:df:57`).
+- Enable the PCS channel and the PHY of both ports.
+
+**Config file (`common.conf`):** both net_ifs need an IPv4 address.
+
+```kconfig
+# One GWCA net_if and one TSN-ES net_if, both running a DHCPv4 client
+CONFIG_NET_IF_MAX_IPV4_COUNT=2
+```
+
+#### R-Switch3 port on DP83869, TSN-ES4 on Q32xx
+
+The default dhcpv4_client overlay already enables port5 (DP83869) with GWCA0. `common.overlay` adds TSN-ES4 on port4 (Q32xx):
+
+```dts
+/* GWCA0 on port5 (DP83869) and TSN-ES4 on port4 (Q32xx) at the same time */
+
+&tsnes4 {
+    status = "okay";
+    local-mac-address = [74 90 50 48 df 58];
+};
+
+&port9 {
+    status = "okay";
+    renesas,forward-ports = <BIT(4)>;
+};
+
+&port4 {
+    status = "okay";
+};
+
+&pcs_ch4 {
+    status = "okay";
+};
+
+&phy1 {
+    status = "okay";
+};
+```
+
+#### R-Switch3 port on Q32xx, TSN-ES4 on DP83869
+
+`common.overlay` moves GWCA0 to port4 (Q32xx) and leaves port5 (DP83869) to TSN-ES4:
+
+```dts
+/* GWCA0 on port4 (Q32xx) and TSN-ES4 on port5 (DP83869) at the same time */
+
+&port4 {
+    status = "okay";
+    renesas,gwca = <&gwca0>;
+    local-mac-address = [74 90 50 48 df 57];
+};
+
+&pcs_ch4 {
+    status = "okay";
+};
+
+&phy1 {
+    status = "okay";
+};
+
+&tsnes4 {
+    status = "okay";
+    local-mac-address = [74 90 50 48 df 58];
+};
+
+&port9 {
+    status = "okay";
+    renesas,forward-ports = <BIT(5)>;
+};
+
+&port5 {
+    status = "okay";
+    /delete-property/ renesas,gwca;
+    /delete-property/ local-mac-address;
+};
+```
+
+#### Build command
+
+```sh
+west build -p always -b rcar_ironhide_x5h/r8a78000/r52 samples/net/dhcpv4_client -- \
+    -DEXTRA_DTC_OVERLAY_FILE=<path>/common.overlay \
+    -DEXTRA_CONF_FILE=<path>/common.conf
+```
+
+Do not add a snippet or the `_tsnes4` overlay to this build.
+
+**Flash command:** refer to [2. Flash Command](#2-flash-command).
+
+#### Expected Output
+
+R-Switch3 port on DP83869 (`eth0`, `port@5`), TSN-ES4 on Q32xx (`eth1`, `ethernet@c9c70000`):
+
+```
+[00:00:00.000,000] <inf> phy_renesas_pcs: Renesas PCS block: released module standby for 2 channel(s)
+[00:00:00.124,000] <inf> phy_renesas_pcs: Renesas PCS Channel 4 initialized
+[00:00:00.225,000] <inf> phy_renesas_pcs: Renesas PCS Channel 5 initialized
+[00:00:00.465,000] <inf> phy_renesas_q32xx: PHY Q32XX initialized
+[00:00:00.499,000] <inf> phy_ti_dp83869: PHY TI DP83869 initialized
+[00:00:00.503,000] <inf> eth_rswitch3: Initializing physical ETHA port 4 with mode 'usxgmii'
+[00:00:00.511,000] <inf> eth_rswitch3: rswitch_port: 4, link up: 0, speed: 0
+[00:00:00.511,000] <inf> eth_rswitch3: Initializing physical ETHA port 5 with mode 'sgmii'
+[00:00:00.513,000] <inf> eth_rswitch3: rswitch_port: 5, link up: 0, speed: 0
+[00:00:00.513,000] <inf> eth_rswitch3: Agent 9: internal port for ethernet@c9c70000, MAC 74:90:50:48:df:58, forward-ports mask 0x10
+[00:00:00.513,000] <inf> eth_rswitch3: Renesas R-Switch 3 initialized
+[00:00:00.515,000] <inf> eth_rswitch3: Renesas R-Switch 3 GWCA0 initialized
+[00:00:00.516,000] <inf> eth_rswitch3: Port 5 attached to GWCA0 (tx queue 0, rx queue 1)
+[00:00:00.547,000] <inf> eth_tsnes: RAM init successful
+[00:00:00.547,000] <inf> eth_tsnes: MAC Loopback disabled
+[00:00:00.547,000] <inf> eth_tsnes: TSNES hardware modules initialized
+*** Booting Zephyr OS build wip_rcarsoc_20260930-58-g7106d4e340b4 ***
+[00:00:00.548,000] <inf> net_dhcpv4_client_sample: Run dhcpv4 client
+[00:00:00.548,000] <inf> net_dhcpv4_client_sample: Start on port@5: index=1
+[00:00:00.548,000] <inf> net_dhcpv4_client_sample: Start on ethernet@c9c70000: index=2
+[00:00:01.503,000] <inf> eth_rswitch3: rswitch_port: 4, link up: 1, speed: 64
+[00:00:01.505,000] <inf> eth_rswitch3: rswitch3_etha_wait_link_verification successful
+[00:00:01.508,000] <inf> eth_rswitch3: Configured forwarding between agent 9 and external ports mask 0x10
+[00:00:04.684,000] <inf> eth_rswitch3: rswitch_port: 5, link up: 1, speed: 32
+[00:00:04.688,000] <inf> eth_rswitch3: rswitch3_etha_wait_link_verification successful
+[00:00:04.694,000] <inf> eth_rswitch3: Port 5: forwarding to agent mask 0x2000 opened
+[00:00:07.698,000] <wrn> net_dhcpv4: DHCP server provided more DNS servers than can be saved
+[00:00:07.703,000] <wrn> net_dhcpv4: DHCP server provided more DNS servers than can be saved
+[00:00:07.703,000] <inf> net_dhcpv4: Received: 192.168.28.29
+[00:00:07.703,000] <inf> net_dhcpv4_client_sample:    Address[1]: 192.168.28.29
+[00:00:07.703,000] <inf> net_dhcpv4_client_sample:     Subnet[1]: 255.255.255.0
+[00:00:07.703,000] <inf> net_dhcpv4_client_sample:     Router[1]: 192.168.28.1
+[00:00:07.703,000] <inf> net_dhcpv4_client_sample: Lease time[1]: 43200 seconds
+[00:00:15.708,000] <wrn> net_dhcpv4: DHCP server provided more DNS servers than can be saved
+[00:00:15.711,000] <wrn> net_dhcpv4: DHCP server provided more DNS servers than can be saved
+[00:00:15.711,000] <inf> net_dhcpv4: Received: 192.168.12.30
+[00:00:15.711,000] <inf> net_dhcpv4_client_sample:    Address[2]: 192.168.12.30
+[00:00:15.711,000] <inf> net_dhcpv4_client_sample:     Subnet[2]: 255.255.255.0
+[00:00:15.711,000] <inf> net_dhcpv4_client_sample:     Router[2]: 192.168.12.1
+[00:00:15.711,000] <inf> net_dhcpv4_client_sample: Lease time[2]: 43200 seconds
+uart:~$ net iface
+Default interface: 1
+
+
+Interface eth0 (0x1024d720) (Ethernet) [1]
+===================================
+Link addr : 74:90:50:48:DF:57
+MTU       : 1500
+Flags     : AUTO_START,IPv4
+Device    : port@5 (0x10236110)
+Status    : oper=UP, admin=UP, carrier=ON
+Ethernet capabilities supported:
+        TX checksum offload
+        RX checksum offload
+        100 Mbits
+        1 Gbits
+        2.5 Gbits
+Ethernet PHY device: ethernet-phy@2 (0x10236098)
+Ethernet link speed: 1 Gbits full-duplex
+IPv4 unicast addresses (max 1):
+        192.168.28.29/255.255.255.0 DHCP preferred
+IPv4 multicast addresses (max 2):
+        224.0.0.1
+IPv4 gateway : 192.168.28.1
+DHCPv4 lease time : 43200
+DHCPv4 renew time : 21600
+DHCPv4 server     : 192.168.28.1
+DHCPv4 requested  : 192.168.28.29
+DHCPv4 state      : bound
+DHCPv4 attempts   : 1
+DHCPv4 state      : bound
+
+Interface eth1 (0x1024d7b0) (Ethernet) [2]
+===================================
+Link addr : 74:90:50:48:DF:58
+MTU       : 1500
+Flags     : AUTO_START,IPv4
+Device    : ethernet@c9c70000 (0x10236138)
+Status    : oper=UP, admin=UP, carrier=ON
+Ethernet capabilities supported:
+        10 Mbits
+        100 Mbits
+        1 Gbits
+        2.5 Gbits
+Ethernet PHY device: <none> (0)
+IPv4 unicast addresses (max 1):
+        192.168.12.30/255.255.255.0 DHCP preferred
+IPv4 multicast addresses (max 2):
+        224.0.0.1
+IPv4 gateway : 192.168.12.1
+DHCPv4 lease time : 43200
+DHCPv4 renew time : 21600
+DHCPv4 server     : 192.168.12.1
+DHCPv4 requested  : 192.168.12.30
+DHCPv4 state      : bound
+DHCPv4 attempts   : 1
+DHCPv4 state      : bound
+```
+
+R-Switch3 port on Q32xx (`eth0`, `port@4`), TSN-ES4 on DP83869 (`eth1`, `ethernet@c9c70000`):
+
+```
+[00:00:00.000,000] <inf> phy_renesas_pcs: Renesas PCS block: released module standby for 2 channel(s)
+[00:00:00.124,000] <inf> phy_renesas_pcs: Renesas PCS Channel 4 initialized
+[00:00:00.225,000] <inf> phy_renesas_pcs: Renesas PCS Channel 5 initialized
+[00:00:00.465,000] <inf> phy_renesas_q32xx: PHY Q32XX initialized
+[00:00:00.499,000] <inf> phy_ti_dp83869: PHY TI DP83869 initialized
+[00:00:00.503,000] <inf> eth_rswitch3: Initializing physical ETHA port 4 with mode 'usxgmii'
+[00:00:00.511,000] <inf> eth_rswitch3: rswitch_port: 4, link up: 0, speed: 0
+[00:00:00.511,000] <inf> eth_rswitch3: Initializing physical ETHA port 5 with mode 'sgmii'
+[00:00:00.513,000] <inf> eth_rswitch3: rswitch_port: 5, link up: 0, speed: 0
+[00:00:00.513,000] <inf> eth_rswitch3: Agent 9: internal port for ethernet@c9c70000, MAC 74:90:50:48:df:58, forward-ports mask 0x20
+[00:00:00.513,000] <inf> eth_rswitch3: Renesas R-Switch 3 initialized
+[00:00:00.515,000] <inf> eth_rswitch3: Renesas R-Switch 3 GWCA0 initialized
+[00:00:00.516,000] <inf> eth_rswitch3: Port 4 attached to GWCA0 (tx queue 0, rx queue 1)
+[00:00:00.547,000] <inf> eth_tsnes: RAM init successful
+[00:00:00.547,000] <inf> eth_tsnes: MAC Loopback disabled
+[00:00:00.547,000] <inf> eth_tsnes: TSNES hardware modules initialized
+*** Booting Zephyr OS build wip_rcarsoc_20260930-58-g7106d4e340b4 ***
+[00:00:00.548,000] <inf> net_dhcpv4_client_sample: Run dhcpv4 client
+[00:00:00.548,000] <inf> net_dhcpv4_client_sample: Start on port@4: index=1
+[00:00:00.548,000] <inf> net_dhcpv4_client_sample: Start on ethernet@c9c70000: index=2
+[00:00:01.503,000] <inf> eth_rswitch3: rswitch_port: 4, link up: 1, speed: 64
+[00:00:01.505,000] <inf> eth_rswitch3: rswitch3_etha_wait_link_verification successful
+[00:00:01.508,000] <inf> eth_rswitch3: Port 4: forwarding to agent mask 0x2000 opened
+[00:00:04.155,000] <inf> eth_rswitch3: rswitch_port: 5, link up: 1, speed: 32
+[00:00:04.159,000] <inf> eth_rswitch3: rswitch3_etha_wait_link_verification successful
+[00:00:04.165,000] <inf> eth_rswitch3: Configured forwarding between agent 9 and external ports mask 0x20
+[00:00:10.171,000] <wrn> net_dhcpv4: DHCP server provided more DNS servers than can be saved
+[00:00:10.174,000] <wrn> net_dhcpv4: DHCP server provided more DNS servers than can be saved
+[00:00:10.174,000] <inf> net_dhcpv4: Received: 192.168.28.30
+[00:00:10.174,000] <inf> net_dhcpv4_client_sample:    Address[2]: 192.168.28.30
+[00:00:10.174,000] <inf> net_dhcpv4_client_sample:     Subnet[2]: 255.255.255.0
+[00:00:10.174,000] <inf> net_dhcpv4_client_sample:     Router[2]: 192.168.28.1
+[00:00:10.174,000] <inf> net_dhcpv4_client_sample: Lease time[2]: 43200 seconds
+[00:00:16.180,000] <wrn> net_dhcpv4: DHCP server provided more DNS servers than can be saved
+[00:00:16.184,000] <wrn> net_dhcpv4: DHCP server provided more DNS servers than can be saved
+[00:00:16.184,000] <inf> net_dhcpv4: Received: 192.168.12.29
+[00:00:16.184,000] <inf> net_dhcpv4_client_sample:    Address[1]: 192.168.12.29
+[00:00:16.184,000] <inf> net_dhcpv4_client_sample:     Subnet[1]: 255.255.255.0
+[00:00:16.184,000] <inf> net_dhcpv4_client_sample:     Router[1]: 192.168.12.1
+[00:00:16.184,000] <inf> net_dhcpv4_client_sample: Lease time[1]: 43200 seconds
+```
 
 ---
 
