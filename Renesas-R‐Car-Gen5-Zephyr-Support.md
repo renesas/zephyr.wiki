@@ -58,12 +58,12 @@ Release tag: https://github.com/renesas/zephyr/tree/wip_rcarsoc_20261030
 
 |Renesas HW IP| Mapping to Zephyr | Status | Board |
 | ----------- | --------- | ------------| ------ |
-| I/O Ports (PFC/GPIO) | [GPIO][GPIO] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
-| I/O Ports (PFC/GPIO) | [Pinctrl][Pinctrl] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
-| SCIF (UART) | [UART][UART]| Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
-| Generic Timer | [System Timer][System Timer] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
-| Clock Controller | [Clock Control][Clock Control] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
-| I2C | [I2C][I2C] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
+| I/O Ports (PFC/GPIO) | [GPIO][GPIO] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch and [Upstream Zephyr][Upstream]| All available devices |
+| I/O Ports (PFC/GPIO) | [Pinctrl][Pinctrl] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch and [Upstream Zephyr][Upstream]| All available devices |
+| SCIF (UART) | [UART][UART]| Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch and [Upstream Zephyr][Upstream]| All available devices |
+| Generic Timer | [System Timer][System Timer] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch and [Upstream Zephyr][Upstream]| All available devices |
+| Clock Controller | [Clock Control][Clock Control] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch and [Upstream Zephyr][Upstream]| All available devices |
+| I2C | [I2C][I2C] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch and [Upstream Zephyr][Upstream]| All available devices |
 | RT-DMAC <br> SYS-DMAC <br> Audio-DMAC <br> SCP-DMAC | [DMA][DMA] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | SSIU <br> SSI <br> ADG | [I2S][I2S] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | AK4619 | [Audio Codec][CODEC] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
@@ -73,11 +73,11 @@ Release tag: https://github.com/renesas/zephyr/tree/wip_rcarsoc_20261030
 | Multi Protocol PHY | MISC Driver | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | Q32xx | [Ethernet PHY][ETH-PHY] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | WWDT | [Watchdog][Watchdog] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
-| - | [Power Management (Power Domain)][Power Domain] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
-| - | [Power Management (System Power)][System Power] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
-| Reset Controller | [Reset Controller][Reset Controller] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
-| - | [ARM System Control and Management Interface (SCMI)][ARM SCMI] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
-| MFIS | [MBOX] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
+| - | [Power Management (Power Domain)][Power Domain] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch and [Upstream Zephyr][Upstream]| All available devices |
+| - | [Power Management (System Power)][System Power] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch and [Upstream Zephyr][Upstream]| All available devices |
+| Reset Controller | [Reset Controller][Reset Controller] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch and [Upstream Zephyr][Upstream]| All available devices |
+| - | [ARM System Control and Management Interface (SCMI)][ARM SCMI] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch and [Upstream Zephyr][Upstream]| All available devices |
+| MFIS | [MBOX] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch and [Upstream Zephyr][Upstream]| All available devices |
 | - | [RPMsg (OpenAMP)] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | gPTP | [PTP Clock] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
 | OSTM | [Counter][Counter] | Available on Renesas [wip_rcarsoc][wip_rcarsoc branch] branch | All available devices |
@@ -346,3 +346,5 @@ Refer to the [R-Car X5H Ironhide Sample and Demo hardware configuration][R-Car X
 [PTP Clock]: <https://docs.zephyrproject.org/latest/doxygen/html/group__ptp__clock__interface.html>
 [Beta1 Release]: <https://github.com/renesas/zephyr/tree/wip_rcarsoc_20260810>
 [Beta2 Release]: <https://github.com/renesas/zephyr/tree/wip_rcarsoc_20261030>
+
+[Upstream]: <https://github.com/zephyrproject-rtos/zephyr>
