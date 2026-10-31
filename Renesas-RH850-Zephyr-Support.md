@@ -100,6 +100,7 @@ For getting the Zephyr source code step, please use the following command instea
 | WDTB               | [Watchdog][Watchdog]                 | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
 | TAUD               | [PWM][PWM]                           | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
 | TAUD (3-phase PWM) | PWM3P                                | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All devices except R7F702302 156-pin and 144-pin (no PWM3P). R7F702302 176-pin has PWM3P0 only |
+| PIC                | PIC                                  | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
 
 
 --------------------------------------------------------------------------------------------------------------------

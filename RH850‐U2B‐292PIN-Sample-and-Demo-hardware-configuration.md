@@ -12,6 +12,9 @@ Followings are hardware connection and test samples for Y-RH850-U2B-292PIN-PB-T1
   - [PWM3P Hardware Connection](#pwm3p-hardware-connection)
   - [PWM3P Samples](#pwm3p-samples)
   - [PWM3P zTests](#pwm3p-ztests)
+- [PIC Sample](#pic-sample)
+  - [PIC Hardware Connection](#pic-hardware-connection)
+  - [PIC zTests](#pic-ztests)
 
 ---------------------------------------------------------------------------------
 # Option Byte Configuration
@@ -154,3 +157,26 @@ No external connection is required. Observe the outputs (pins selected in `pwm3p
   ```bash
   west build -p always -b pb_rh850u2b_292pin/r7f70254xafabb-c tests/drivers/pwm3p/<test>
   ```
+
+
+---------------------------------------------------------------------------------
+
+# PIC Sample
+
+The PIC (Peripheral Interconnect Controller) routes signals between on-chip peripherals. It has no standalone sample: it is configured from devicetree and used by other modules (e.g. PWM3P module). The PIC node `pic0` is disabled by default and is enabled by the overlay of the sample/test.
+
+## PIC Hardware Connection
+
+No external connection is required.
+
+## PIC zTests
+
+* **zTest pic_config_equivalence** (`tests/soc/renesas/rh850/pic/pic_config_equivalence`):
+
+  * Register-level test: after boot, reads the PIC ADC trigger registers (PIC20/PIC21) and compares every one of them with the values the board overlay must produce.
+  * Hardware configuration: No additional connection.
+  * Build command:
+
+    ```bash
+    west build -p always -b pb_rh850u2b_292pin/r7f70254xafabb-c tests/soc/renesas/rh850/pic/pic_config_equivalence
+    ```
