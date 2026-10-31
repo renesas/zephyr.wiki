@@ -34,7 +34,7 @@ For development environment setup, please refer to the [Getting started](https:/
 
 For getting the Zephyr source code step, please use the following command instead of the default west initialization command to get [wip_rh850][wip_rh850 branch] repository:
 
-- **Replace**: west init ~/zephyrproject, 
+- **Replace**: west init ~/zephyrproject,
 - **by**: west init -m https://github.com/renesas/zephyr.git --mr wip_rh850
 
 **Additional Software Preparation:**
@@ -99,6 +99,7 @@ For getting the Zephyr source code step, please use the following command instea
 | MSPI               | [SPI][SPI]                           | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
 | WDTB               | [Watchdog][Watchdog]                 | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
 | TAUD               | [PWM][PWM]                           | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
+| TAUD (3-phase PWM) | PWM3P                                | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All devices except R7F702302 156-pin and 144-pin (no PWM3P). R7F702302 176-pin has PWM3P0 only |
 
 
 --------------------------------------------------------------------------------------------------------------------
@@ -119,11 +120,11 @@ Currently RH850 arch hasn't support on Zephyr SDK yet, so we need to setup IAR R
 
   `$ export IAR_TOOLCHAIN_PATH=/opt/toolchains/IAR/ewrh850-3.20.2/bin/rh850`
 
-**Build command:** 
-- When executing the build command on a different board, replace the board name/SoC name (pb_rh850u2b_292pin/r7f70254xafabb-c) with the corresponding target values. 
+**Build command:**
+- When executing the build command on a different board, replace the board name/SoC name (pb_rh850u2b_292pin/r7f70254xafabb-c) with the corresponding target values.
    - Please refer to the [Supported Device List](#supported-device-list) table for the list of supported SoC name.
    - Please refer to the [Supported Board List](#supported-board-list) table for the list of supported Board name.
-  
+
   e.g:  `$ west build -b pb_rh850u2b_292pin/r7f70254xafabb-c -p always samples/hello_world`
 
 - Once the build is completed successfully, apply the common flash command as described below:
@@ -145,6 +146,7 @@ Refer to the “RH850 Sample and Demo Hardware Configuration” section in the s
 | 3   | CAN  | The current implementation supports only the following basic CANFD features: <br> Transmit Buffer. <br> Receive Buffer, Receive FIFO, Common FIFO Receive Mode. <br> Internal Loopback and Inter-channel Test Mode. <br> Receive Filter (Acceptance Filter List). <br> Error Bit Detection, Bus Error Warning/Passive and Bus-Off reporting. |
 | 4   | PWM  | Only PWM Output Function is supported (no input capture, compare or edge detection). <br> Slave channels assigned to the same master share the same PWM period. |
 | 5  | I2C  | Controller (master) mode only; target (slave) mode is not supported. <br> Supported bus speeds are Standard, Fast and Fast-plus; High-speed mode is not supported. <br> Transfers are blocking only (no asynchronous API); no bus-recovery support. |
+| 6   | PWM3P | The three phases (U/V/W) share one period and one deadtime, and enable/disable applies to all six outputs at once. |
 
 ---------------------------------------------------------------------------------
 

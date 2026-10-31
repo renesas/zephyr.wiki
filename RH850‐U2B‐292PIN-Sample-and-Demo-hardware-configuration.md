@@ -8,6 +8,10 @@ Followings are hardware connection and test samples for Y-RH850-U2B-292PIN-PB-T1
 - [Flash command](#flash-command)
 - [UART Sample](#uart-sample)
 - [GPIO Sample](#gpio-sample)
+- [PWM3P Sample](#pwm3p-sample)
+  - [PWM3P Hardware Connection](#pwm3p-hardware-connection)
+  - [PWM3P Samples](#pwm3p-samples)
+  - [PWM3P zTests](#pwm3p-ztests)
 
 ---------------------------------------------------------------------------------
 # Option Byte Configuration
@@ -71,3 +75,82 @@ The UART port can be accessed by connecting a USB-to-TTL converter to the UART0 
  	 | P34_0     | CN5_12          | Connect to P34_1 (CN5_11)                      |
 
    * Build command: `west build -p always -b pb_rh850u2b_292pin/r7f70254xafabb-c tests/drivers/gpio/gpio_basic_api`
+
+
+---------------------------------------------------------------------------------
+
+# PWM3P Sample
+
+The PWM3P module drives a 3-phase PWM: three complementary high-side/low-side output pairs (U/V/W) sharing one period (default 4000 counts) and one deadtime (default 240 counts). The pwm3p, pic0 nodes are disabled by default and are enabled by the board overlay of the sample/tests.
+
+## PWM3P Hardware Connection
+
+No external connection is required. Observe the outputs (pins selected in `pwm3p0_default` of the sample overlay `samples/drivers/pwm3p/boards/pb_rh850u2b_292pin_r7f70254xafabb-c.overlay`):
+
+| PWM3P Output | MCU Pin          | Configuration                            |
+| ------------ | ---------------- | ---------------------------------------- |
+| U high       | P12_5 (CN14_C37) | Probe with logic analyzer / oscilloscope |
+| U low        | P12_3 (CN14_D38) | Probe with logic analyzer / oscilloscope |
+| V high       | P12_0 (CN14_C33) | Probe with logic analyzer / oscilloscope |
+| V low        | P12_1 (CN14_D34) | Probe with logic analyzer / oscilloscope |
+| W high       | P12_2 (CN14_C35) | Probe with logic analyzer / oscilloscope |
+| W low        | P12_6 (CN14_D36) | Probe with logic analyzer / oscilloscope |
+
+## PWM3P Samples
+
+* **pwm3p** (`samples/drivers/pwm3p`): sweeps the shared duty cycle of the three phases between 25% and 75% once per second.
+
+  * Hardware configuration: Refer to [PWM3P Hardware Connection](#pwm3p-hardware-connection).
+  * Build command:
+
+    ```bash
+    west build -p always -b pb_rh850u2b_292pin/r7f70254xafabb-c samples/drivers/pwm3p
+    ```
+
+  * Expected output:
+
+    ```
+    PWM3P ready: period=4000 counts, counter clock=80000000 Hz (PWM freq=20000 Hz)
+    Cycle-end callback registered
+    PWM3P output enabled, sweeping duty 25%..75%
+    ```
+
+  * Expected waveform: the six outputs (UP/UN, VP/VN, WP/WN) are complementary with deadtime. The debugger is halted at the same line in each capture, so the `duty_percent` / `duty_cycles` values shown correspond to the waveform below them.
+
+    **Duty 25%** (`duty_cycles` = 1000 / `period_cycles` = 4000)
+
+    ![PWM3P duty 25%](images/pwm3p_sample_duty_25.png)
+
+    **Duty 50%** (`duty_cycles` = 2000 / `period_cycles` = 4000)
+
+    ![PWM3P duty 50%](images/pwm3p_sample_duty_50.png)
+
+    **Duty 75%** (`duty_cycles` = 3000 / `period_cycles` = 4000)
+
+    ![PWM3P duty 75%](images/pwm3p_sample_duty_75.png)
+
+**Notes:**
+
+* The per-period (cycle-end) callback is only available when the `pwm3p` node has an `interrupts` property.
+* The period must be an even number of counts and >= 2, and the deadtime must not exceed half of the period.
+* PWM3P generates triangle-wave PWM with deadtime through PIC; other TAUD functions (e.g. input capture) are not part of this driver.
+
+## PWM3P zTests
+
+* **zTest pwm3p_api** (`tests/drivers/pwm3p/pwm3p_api`)
+  * Hardware configuration: No additional connection.
+
+* **zTest pwm3p_taud3p_sync** (`tests/drivers/pwm3p/pwm3p_taud3p_sync`)
+  * Hardware configuration: No additional connection.
+
+* **zTest pwm3p_duty_cycles** (`tests/drivers/pwm3p/pwm3p_duty_cycles`)
+  * Hardware configuration: Refer to [PWM3P Hardware Connection](#pwm3p-hardware-connection).
+
+* **zTest pwm3p_deadtime_safety** (`tests/drivers/pwm3p/pwm3p_deadtime_safety`)
+  * Hardware configuration: Refer to [PWM3P Hardware Connection](#pwm3p-hardware-connection).
+
+* Build command (replace `<test>` with the test name):
+
+  ```bash
+  west build -p always -b pb_rh850u2b_292pin/r7f70254xafabb-c tests/drivers/pwm3p/<test>
+  ```
