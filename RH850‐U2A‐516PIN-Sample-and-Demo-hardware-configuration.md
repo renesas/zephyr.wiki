@@ -9,7 +9,7 @@ Followings are hardware connection and test samples for Y-RH850-U2A-516PIN-PB-T1
 - [Flash command](#flash-command)
 - [UART Sample](#uart-sample)
 - [GPIO Sampl*](#gpio-sample)
-- [ADC](#adc-sample)
+- [ADC Sample](#adc-sample)
   - [ADC Hardware Connection](#adc-hardware-connection)
   - [ADC Samples](#adc-samples)
   - [ADC zTests](#adc-ztests)
@@ -99,38 +99,77 @@ The ADC module supports ADC conversion validation for this board.
 
 ## ADC Hardware Connection
 
-| ADC Signal | Board Pin / Jumper | Configuration         |
-| ---------- | ------------------ | --------------------- |
-| ADCK input | CN14 A28 / AP0_4   | Connect to CN12 pin 1 |
-| Pull-up    | JP25 [2-3]         | 3.3V                  |
-| A0VCC      | JP32 [2-1]         | A0VCC 5.0V            |
-| A0VREFH    | JP33 [2-1]         | A0VREFH 5.0V          |
+| Board | ADC input | I/O Pin |Board pin | Configuration |
+| ----- | --------- | ------- |--------- | ------------- |
+| Y-RH850-U2A-516PIN-PB-T1-V1 | AN010 | AP0_4 | CN14_A28 | Connect to CN12-1 (5.0 V pull-up) |
+| | AN011 | AP0_5 | CN14_A29 | Connect to CN12-3 (5.0 V pull-up) |
+| | Pull-up | | JP25[2-1] | 5.0V pull-up |
+| | A0VREFH | | JP33 [1-2] | A0VREFH 5.0V |
+| | A0VCC | | JP32 [1-2] | A0VCC 5.0V |
 
 ## ADC Samples
 
-* **adc_dt** (`samples/drivers/adc/adc_dt`)
+* [adc_dt](https://docs.zephyrproject.org/latest/samples/drivers/adc/adc_dt/README.html)(`samples/drivers/adc/adc_dt`)
 
-  * Hardware configuration: Refer to [ADC Hardware Connection](#adc-hardware-connection).
+  * Hardware configuration: 
+      - ADC: refer to [ADC Hardware Connection](#adc-sample).
+      - UART: refer to [Default UART Connection](#default-uart-connection).
   * Build command:
 
     ```bash
     west build -p always -b pb_rh850u2a_516pin/r7f702300bebbc-c samples/drivers/adc/adc_dt
     ```
+  * Expected Output:
+    ```
+    - adc@ffca0000, channel 0: 4093 = 4996 mV
+    ...
+    ```
 
-* **adc_sequence** (`samples/drivers/adc/adc_sequence`)
+* [adc_sequence](https://docs.zephyrproject.org/latest/samples/drivers/adc/adc_sequence/README.html)(`samples/drivers/adc/adc_sequence`)
 
-  * Hardware configuration: Refer to [ADC Hardware Connection](#adc-hardware-connection).
+  * Hardware configuration: 
+      - ADC: refer to [ADC Hardware Connection](#adc-sample).
+      - UART: refer to [Default UART Connection](#default-uart-connection).
   * Build command:
 
     ```bash
     west build -p always -b pb_rh850u2a_516pin/r7f702300bebbc-c samples/drivers/adc/adc_sequence
+    ```
+  * Expected Output:
+    ```
+    - adc@ffca0000, channel 0, 5 sequence samples:
+    - 4094 = 4997mV
+    - 4094 = 4997mV
+    - 4094 = 4997mV
+    - 4092 = 4995mV
+    - 4093 = 4996mV
+    ...
+    ```
+
+* [adc_stream](https://docs.zephyrproject.org/latest/samples/drivers/adc/adc_stream/README.html)(`samples/drivers/adc/adc_stream`)
+
+  * Hardware configuration:
+      - ADC: refer to [ADC Hardware Connection](#adc-sample).
+      - UART: refer to [Default UART Connection](#default-uart-connection).
+  * Build command:
+
+    ```bash
+    west build -p always -b pb_rh850u2a_516pin/r7f702300bebbc-c samples/drivers/adc/adc_stream -T sample.drivers.adc.adc_stream.rh850-adcj-stream
+    ```
+  * Expected Output:
+    ```
+    ADC data for adc@ffca0000 channel 0 (5.000000) 1783500000ns
+    ADC data for adc@ffca0000 channel 1 (5.000000) 1783500000ns
+    ...
     ```
 
 ## ADC zTests
 
 * **zTest adc_api** (`tests/drivers/adc/adc_api`)
 
-  * Hardware configuration: Refer to [ADC Hardware Connection](#adc-hardware-connection).
+  * Hardware configuration:
+      - ADC: refer to [ADC Hardware Connection](#adc-sample).
+      - UART: refer to [Default UART Connection](#default-uart-connection).
   * Build command:
 
     ```bash
@@ -139,7 +178,9 @@ The ADC module supports ADC conversion validation for this board.
 
 * **zTest adc_accuracy_test** (`tests/drivers/adc/adc_accuracy_test`)
 
-  * Hardware configuration: Refer to [ADC Hardware Connection](#adc-hardware-connection).
+  * Hardware configuration:
+      - ADC: refer to [ADC Hardware Connection](#adc-sample).
+      - UART: refer to [Default UART Connection](#default-uart-connection).
   * Build command:
 
     ```bash

@@ -8,7 +8,7 @@ Followings are hardware connection and test samples for Y-RH850-U2B-468PIN-PB-T1
 - [Flash command](#flash-command)
 - [UART Sample](#uart-sample)
 - [GPIO Sample](#gpio-sample)
-- [ADC Samples and Tests](#adc-samples-and-tests)
+- [ADC Sample](#adc-sample)
   - [ADC Hardware Connection](#adc-hardware-connection)
   - [ADC Samples](#adc-samples)
   - [ADC zTests](#adc-ztests)
@@ -88,39 +88,94 @@ The ADC module supports ADC conversion validation for this board.
 
 ## ADC Hardware Connection
 
-| ADC Signal | Board Pin / Jumper | Configuration |
-| ---------- | ------------------ | ------------- |
-| ADCK0 channel 4 | CN13 pin 13 / AN01_0 | Connect to CN29-10 pull-up |
-| A0VREFH | CN10 [8-9] | A0VREFH 5.0V |
-| A0VCC | CN10 [11-12] | A0VCC 5.0V |
+| Board | ADC input | I/O Pin |Board pin | Configuration |
+| ----- | --------- | ------- |--------- | ------------- |
+| Y-RH850-U2B-468PIN-PB-T1-V1 | AN010 | AN01_0 | CN13_13 | Connect to CN29-10 (5.0 V pull-up) |
+| | AN011 | AN01_1 | CN13_16 | Connect to CN29-12 (5.0 V pull-up) |
+| | A0VREFH | | CN10 [8-9] | A0VREFH 5.0V |
+| | A0VCC | | CN10 [11-12] | A0VCC 5.0V |
 
 ## ADC Samples
 
-* [adc_dt](https://docs.zephyrproject.org/latest/samples/drivers/adc/adc_dt/README.html) (samples/drivers/adc/adc_dt):
+* [adc_dt](https://docs.zephyrproject.org/latest/samples/drivers/adc/adc_dt/README.html)(`samples/drivers/adc/adc_dt`)
 
-   * Hardware configuration: refer to [ADC Hardware Connection](#adc-hardware-connection).
-   * Build command:
-       * `west build -p always -b pb_rh850u2b_468pin/r7f70254xafabg-c samples/drivers/adc/adc_dt`
+  * Hardware configuration: 
+      - ADC: refer to [ADC Hardware Connection](#adc-sample).
+      - UART: refer to [Default UART Connection](#default-uart-connection).
+  * Build command:
 
-* [adc_sequence](https://docs.zephyrproject.org/latest/samples/drivers/adc/adc_sequence/README.html) (samples/drivers/adc/adc_sequence):
+    ```bash
+    west build -p always -b pb_rh850u2b_468pin/r7f70254xafabg-c samples/drivers/adc/adc_dt
+    ```
+  * Expected Output:
+    ```
+    - adc@ffca0000, channel 0: 4093 = 4996 mV
+    ...
+    ```
 
-   * Hardware configuration: refer to [ADC Hardware Connection](#adc-hardware-connection).
-   * Build command:
-       * `west build -p always -b pb_rh850u2b_468pin/r7f70254xafabg-c samples/drivers/adc/adc_sequence`
+* [adc_sequence](https://docs.zephyrproject.org/latest/samples/drivers/adc/adc_sequence/README.html)(`samples/drivers/adc/adc_sequence`)
+
+  * Hardware configuration: 
+      - ADC: refer to [ADC Hardware Connection](#adc-sample).
+      - UART: refer to [Default UART Connection](#default-uart-connection).
+  * Build command:
+
+    ```bash
+    west build -p always -b pb_rh850u2b_468pin/r7f70254xafabg-c samples/drivers/adc/adc_sequence
+    ```
+  * Expected Output:
+    ```
+    - adc@ffca0000, channel 0, 5 sequence samples:
+    - 4094 = 4997mV
+    - 4094 = 4997mV
+    - 4094 = 4997mV
+    - 4092 = 4995mV
+    - 4093 = 4996mV
+    ...
+    ```
+
+* [adc_stream](https://docs.zephyrproject.org/latest/samples/drivers/adc/adc_stream/README.html) (`samples/drivers/adc/adc_stream`)
+
+  * Hardware configuration:
+      - ADC: refer to [ADC Hardware Connection](#adc-sample).
+      - UART: refer to [Default UART Connection](#default-uart-connection).
+
+  * Build command:
+
+    ```bash
+    west build -p always -b pb_rh850u2b_468pin/r7f70254xafabg-c samples/drivers/adc/adc_stream -T sample.drivers.adc.adc_stream.rh850-adck-stream
+    ```
+
+  * Expected Output:
+    ```
+    ADC data for adc@ffca0000 channel 0 (5.000000) 1783500000ns
+    ADC data for adc@ffca0000 channel 1 (5.000000) 1783500000ns
+    ...
+    ```
 
 ## ADC zTests
 
-* **zTest adc_api** (tests/drivers/adc/adc_api):
+* **zTest adc_api** (`tests/drivers/adc/adc_api`)
 
-   * Hardware configuration: refer to [ADC Hardware Connection](#adc-hardware-connection).
-   * Build command:
-       * `west build -p always -b pb_rh850u2b_468pin/r7f70254xafabg-c tests/drivers/adc/adc_api`
+  * Hardware configuration:
+      - ADC: refer to [ADC Hardware Connection](#adc-sample).
+      - UART: refer to [Default UART Connection](#default-uart-connection).
+  * Build command:
 
-* **zTest adc_accuracy_test** (tests/drivers/adc/adc_accuracy_test):
+    ```bash
+    west build -p always -b pb_rh850u2b_468pin/r7f70254xafabg-c tests/drivers/adc/adc_api
+    ```
 
-   * Hardware configuration: refer to [ADC Hardware Connection](#adc-hardware-connection).
-   * Build command:
-       * `west build -p always -b pb_rh850u2b_468pin/r7f70254xafabg-c tests/drivers/adc/adc_accuracy_test`
+* **zTest adc_accuracy_test** (`tests/drivers/adc/adc_accuracy_test`)
+
+  * Hardware configuration:
+      - ADC: refer to [ADC Hardware Connection](#adc-sample).
+      - UART: refer to [Default UART Connection](#default-uart-connection).
+  * Build command:
+
+    ```bash
+    west build -p always -b pb_rh850u2b_468pin/r7f70254xafabg-c tests/drivers/adc/adc_accuracy_test
+    ```
 
 
 ---------------------------------------------------------------------------------
