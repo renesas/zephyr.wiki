@@ -20,6 +20,7 @@ Followings are hardware connection and test samples for Y-RH850-U2A-516PIN-PB-T1
 - [PIC Sample](#pic-sample)
   - [PIC Hardware Connection](#pic-hardware-connection)
   - [PIC zTests](#pic-ztests)
+- [PWM Sample](#pwm-sample)
 
 ---------------------------------------------------------------------------------
 # Option Byte Configuration
@@ -144,7 +145,6 @@ The ADC module supports ADC conversion validation for this board.
     ```bash
     west build -p always -b pb_rh850u2a_516pin/r7f702300bebbc-c tests/drivers/adc/adc_accuracy_test
     ```
-
 [Y-RH850-X2x-MB-T1-V1]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-x2x-mb-t1-v1>
 
 
@@ -248,3 +248,74 @@ No external connection is required.
     ```bash
     west build -p always -b pb_rh850u2a_516pin/r7f702300bebbc-c tests/soc/renesas/rh850/pic/pic_config_equivalence
     ```
+
+
+---------------------------------------------------------------------------------
+
+## PWM Sample
+
+### 1. Hardware Configuration
+
+#### Required Connections
+Only the pins wired on the board are configured:
+| Signal | Port Pin | Alternate Function | Board Pin | Description |
+|--------|----------|--------------------|-----------|-------------|
+| TAUD0O1 | P02_1 | ALT_OUT6 | CN15_A23 | PWM Output Function |
+| TAUD0O1 | P02_2 | ALT_OUT6 | CN15_A28 | PWM Output Function |
+| TAUD0I6 | P11_6 | ALT_IN6 | CN16_A26 | PWM Capture Function, connect to P02_1 (CN15_A23)|
+
+**Note:** Pins with `renesas,direct-control` property set require direct control register configuration.
+
+### 2. DTS Node Reference
+
+The SoC devicetree only contains the SoC settings; the board devicetree adds pins.
+
+**PWM (`dts/rh850/renesas/rh850u2a/r7f70230.dtsi`):**
+
+```dts
+pwm0_ch0: pwm@ffbf4000 {
+	compatible = "renesas,rh850-taud-pwm";
+	/* RH850/U2A User's Manual, TAUD chapter: DNFACTL0 and DNFAEN0. */
+	reg = <0xffbf4000 0x100>, <0xffed0a00 0x08>;
+	reg-names = "taud", "dnfa";
+	unit = <0>;
+	channel = <0>;
+	interrupt-parent = <&intc1_pe0>;
+	clocks = <&cgc RH850_PCLK(TAUD, 0, PCLK)>;
+	clock-source = <0>;
+	clock-divider = <5>;
+	interrupts = <10 1>;
+	#pwm-cells = <3>;
+	#address-cells = <1>;
+	#size-cells = <0>;
+	status = "disabled";
+
+	pwm0_ch1: channel@1 {
+		reg = <1>;
+		channel-mode = "synchronized";
+		status = "disabled";
+	};
+
+	pwm0_ch2: channel@2 {
+		reg = <2>;
+		channel-mode = "synchronized";
+		status = "disabled";
+	};
+
+	pwm0_ch6: channel@6 {
+		reg = <6>;
+		interrupts = <13 1>;
+		channel-mode = "independent";
+		status = "disabled";
+	};
+};
+```
+
+### 3. Sample Application — `samples/basic/blinky_pwm`
+
+The [PWM Blinky](https://docs.zephyrproject.org/latest/samples/basic/blinky_pwm/README.html) sample is an LED using the PWM API. It generates a PWM signal with a 50% duty cycle and periodically changes the PWM frequency. The board devicetree provides both normal (PWM_POLARITY_NORMAL) and inverted (PWM_POLARITY_INVERTED) polarity configurations. Since the standard Zephyr blinky_pwm sample uses only one PWM LED configuration during execution, normal polarity is used by default, while inverted polarity can be selected separately for validation.
+
+**Build commands:**
+```bash
+west build -p always -b pb_rh850u2a_516pin/r7f702300bebbc-c ./samples/basic/blinky_pwm
+```
