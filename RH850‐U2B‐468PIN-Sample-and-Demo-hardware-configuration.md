@@ -432,7 +432,7 @@ Push data from the Pi 5 side to the board's UDP download session:
 
 ```bash
 # Pi 5
-iperf -c 192.168.10.15 -u -b 100m -p 5001 -l 1064 -t 10 -i 1 -e
+iperf -c 192.168.10.15 -u -b 100m -p 5001 -l 1472 -t 10 -i 1 -e
 ```
 
 ---------------------------------------------------------------------------------
