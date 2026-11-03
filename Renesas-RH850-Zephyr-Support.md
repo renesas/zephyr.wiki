@@ -109,21 +109,21 @@ For getting the Zephyr source code step, please use the following command instea
 
 | Board name (Zephyr board name)                                                       | Status                                                    | Samples and demo Hardware connection                                                       |
 | ------------------------------------------------------------------------------------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| [Y-RH850-U2A-144PIN-PB-T1-V1][Y-RH850-U2A-144PIN-PB-T1-V1 link] (pb_rh850u2a_144pin) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | - |
+| [Y-RH850-U2A-156PIN-PB-T1-V1][Y-RH850-U2A-156PIN-PB-T1-V1 link] (pb_rh850u2a_156pin) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | - |
+| [Y-RH850-U2A-176PIN-PB-T1-V1][Y-RH850-U2A-176PIN-PB-T1-V1 link] (pb_rh850u2a_176pin) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | - |
+| [Y-RH850-U2A-292PIN-PB-T1-V2][Y-RH850-U2A-292PIN-PB-T1-V2 link] (pb_rh850u2a_292pin) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | - |
+| [Y-RH850-U2A-373PIN-PB-T1-V1][Y-RH850-U2A-373PIN-PB-T1-V1 link] (pb_rh850u2a_373pin) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | - |
 | [Y-RH850-U2A-516PIN-PB-T1-V1][Y-RH850-U2A-516PIN-PB-T1-V1 link] (pb_rh850u2a_516pin) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [ RH850-U2A-516PIN Sample and Demo hardware configuration][RH850-U2A-516PIN-HW connection] |
 | [Y-RH850-U2B-292PIN-PB-T1-V1][Y-RH850-U2B-292PIN-PB-T1-V1 link] (pb_rh850u2b_292pin) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [ RH850-U2B-292PIN Sample and Demo hardware configuration][RH850-U2B-292PIN-HW connection] |
+| [Y-RH850-U2B-373PIN-PB-T1-V1][Y-RH850-U2B-373PIN-PB-T1-V1 link] (pb_rh850u2b_373pin) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | - |
 | [Y-RH850-U2B-468PIN-PB-T1-V1][Y-RH850-U2B-468PIN-PB-T1-V1 link] (pb_rh850u2b_468pin) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [ RH850-U2B-468PIN Sample and Demo hardware configuration][RH850-U2B-468PIN-HW connection] |
+| [Y-RH850-U2C-100PIN-PB-T1-V1][Y-RH850-U2C-100PIN-PB-T1-V1 link] (pb_rh850u2c_100pin) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | - |
+| [Y-RH850-U2C-144PIN-PB-T1-V1][Y-RH850-U2C-144PIN-PB-T1-V1 link] (pb_rh850u2c_144pin) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | - |
 | [Y-RH850-U2C-292PIN-PB-T1-V1][Y-RH850-U2C-292PIN-PB-T1-V1 link] (pb_rh850u2c_292pin) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [ RH850-U2C-292PIN Sample and Demo hardware configuration][RH850-U2C-292PIN-HW connection] |
-| RH850/U2A 144pin PiggyBack Board (`pb_rh850u2a_144pin`) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | - |
-| RH850/U2A 156pin PiggyBack Board (`pb_rh850u2a_156pin`) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | - |
-| RH850/U2A 176pin PiggyBack Board (`pb_rh850u2a_176pin`) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | - |
-| RH850/U2A 292pin PiggyBack Board (`pb_rh850u2a_292pin`) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | - |
-| RH850/U2A 373pin PiggyBack Board (`pb_rh850u2a_373pin`) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | - |
-| Piggy Board RH850 U2B 373pin (`pb_rh850u2b_373pin`) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | - |
-| Piggy Board RH850 U2C 100pin (`pb_rh850u2c_100pin`) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | - |
-| Piggy Board RH850 U2C 144pin (`pb_rh850u2c_144pin`) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | - |
-| RH850/U2A Starter Kit (`y_ask_rh850u2a`) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [RH850/U2A Starter Kit hardware configuration](https://github.com/renesas/zephyr/wiki/RH850-U2A-Starter-Kit-Sample-and-Demo-hardware-configuration) |
-| RH850/U2B Starter Kit (`y_ask_rh850u2b`) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [RH850/U2B Starter Kit hardware configuration](https://github.com/renesas/zephyr/wiki/RH850-U2B-Starter-Kit-Sample-and-Demo-hardware-configuration) |
-| RH850/U2C Starter Kit (`y_ask_rh850u2c`) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [RH850/U2C Starter Kit hardware configuration](https://github.com/renesas/zephyr/wiki/RH850-U2C-Starter-Kit-Sample-and-Demo-hardware-configuration) |
+| [Y-ASK-RH850U2A][Y-ASK-RH850U2A link] (y_ask_rh850u2a) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [RH850/U2A Starter Kit hardware configuration](https://github.com/renesas/zephyr/wiki/RH850-U2A-Starter-Kit-Sample-and-Demo-hardware-configuration) |
+| [Y-ASK-RH850U2B][Y-ASK-RH850U2B link] (y_ask_rh850u2b) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [RH850/U2B Starter Kit hardware configuration](https://github.com/renesas/zephyr/wiki/RH850-U2B-Starter-Kit-Sample-and-Demo-hardware-configuration) |
+| [Y-ASK-RH850U2C][Y-ASK-RH850U2C link] (y_ask_rh850u2c) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [RH850/U2C Starter Kit hardware configuration](https://github.com/renesas/zephyr/wiki/RH850-U2C-Starter-Kit-Sample-and-Demo-hardware-configuration) |
 
 ## HWIP and Driver List
 
@@ -217,6 +217,17 @@ Refer to the “RH850 Sample and Demo Hardware Configuration” section in the s
 [Y-RH850-U2B-292PIN-PB-T1-V1 link]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-u2b-292pin-pb-t1-v1>
 [Y-RH850-U2B-468PIN-PB-T1-V1 link]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-u2b-468pin-pb-t1-v1>
 [Y-RH850-U2C-292PIN-PB-T1-V1 link]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-u2c-292pin-pb-t1-v1>
+[Y-RH850-U2A-144PIN-PB-T1-V1 link]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-u2a-144pin-pb-t1-v1>
+[Y-RH850-U2A-156PIN-PB-T1-V1 link]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-u2a-156pin-pb-t1-v1>
+[Y-RH850-U2A-176PIN-PB-T1-V1 link]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-u2a-176pin-pb-t1-v1>
+[Y-RH850-U2A-292PIN-PB-T1-V2 link]: <https://www.renesas.com/en/products/microcontrollers-microprocessors/rh850-automotive-mcus/y-rh850-u2a-292pin-pb-t1-v2-rh850u2a-292pin-piggyback-board-rh850-evaluation-platform>
+[Y-RH850-U2A-373PIN-PB-T1-V1 link]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-u2a-373pin-pb-t1-v1>
+[Y-RH850-U2B-373PIN-PB-T1-V1 link]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-u2b-373pin-pb-t1-v1>
+[Y-RH850-U2C-100PIN-PB-T1-V1 link]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-u2c-100pin-pb-t1-v1>
+[Y-RH850-U2C-144PIN-PB-T1-V1 link]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-u2c-144pin-pb-t1-v1>
+[Y-ASK-RH850U2A link]: <https://www.renesas.com/en/design-resources/boards-kits/y-ask-rh850u2a>
+[Y-ASK-RH850U2B link]: <https://www.renesas.com/en/design-resources/boards-kits/y-ask-rh850u2b>
+[Y-ASK-RH850U2C link]: <https://www.renesas.com/en/design-resources/boards-kits/y-ask-rh850u2c>
 [Y-RH850-X2x-MB-T1-V1 link]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-x2x-mb-t1-v1>
 
 
