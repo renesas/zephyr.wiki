@@ -228,7 +228,7 @@ Refer to the “RH850 Sample and Demo Hardware Configuration” section in the s
 [Y-RH850-U2A-144PIN-PB-T1-V1 link]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-u2a-144pin-pb-t1-v1>
 [Y-RH850-U2A-156PIN-PB-T1-V1 link]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-u2a-156pin-pb-t1-v1>
 [Y-RH850-U2A-176PIN-PB-T1-V1 link]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-u2a-176pin-pb-t1-v1>
-[Y-RH850-U2A-292PIN-PB-T1-V2 link]: <https://www.renesas.com/en/products/microcontrollers-microprocessors/rh850-automotive-mcus/y-rh850-u2a-292pin-pb-t1-v2-rh850u2a-292pin-piggyback-board-rh850-evaluation-platform>
+[Y-RH850-U2A-292PIN-PB-T1-V2 link]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-u2a-292pin-pb-t1-v2>
 [Y-RH850-U2A-373PIN-PB-T1-V1 link]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-u2a-373pin-pb-t1-v1>
 [Y-RH850-U2B-373PIN-PB-T1-V1 link]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-u2b-373pin-pb-t1-v1>
 [Y-RH850-U2C-100PIN-PB-T1-V1 link]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-u2c-100pin-pb-t1-v1>
