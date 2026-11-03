@@ -127,31 +127,38 @@ For getting the Zephyr source code step, please use the following command instea
 
 ## HWIP and Driver List
 
-| Renesas HW IP      | Mapping to Zephyr                    | Status                                                    | Board                 |
-| ------------------ | ------------------------------------ | --------------------------------------------------------- | --------------------- |
-| ADCK/ADCJ          | [ADC][ADC]                           | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
-| RS-CANFD           | [CAN][CAN]                           | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
-| Clock control      | [Clock Control][Clock Control]       | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
-| OSTM               | [Counter][Counter]                   | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
-| KCRC               | [CRC][CRC]                           | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
-| DMAC               | [DMA][DMA]                           | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
-| Ethernet T1S       | [Ethernet][Ethernet]                 | Available on Renesas [wip_rh850][wip_rh850 branch] branch | only RH850 U2C4/U2C8  |
-| Ethernet TSN       | [Ethernet][Ethernet]                 | Available on Renesas [wip_rh850][wip_rh850 branch] branch | only RH850 U2B6/U2B10/U2C4/U2C8 |
-| Ethernet PHY       | [Ethernet][Ethernet]                 | Available on Renesas [wip_rh850][wip_rh850 branch] branch | only RH850 U2B6/U2B10/U2C4/U2C8 |
-| External Interrupt | Interrupt Controller                 | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
-| RIIC               | [I2C][I2C]                           | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All devices except RH850 U2B6 (R7F70255x) |
-| I/O Ports          | [GPIO][GPIO] <br> [Pinctrl][Pinctrl] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
-| OSTM               | [System Timer][System Timer]         | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
-| RLIN3 (UART)       | [UART][UART]                         | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
-| RTCA               | [RTC][RTC]                           | Available on Renesas [wip_rh850][wip_rh850 branch] branch | RH850 U2A and U2C (not available on U2B) |
-| MSPI               | [SPI][SPI]                           | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
-| WDTB               | [Watchdog][Watchdog]                 | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
-| TAUD               | [PWM][PWM]                           | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
-| TAUD (3-phase PWM) | PWM3P                                | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All devices except R7F702302 156-pin and 144-pin (no PWM3P). R7F702302 176-pin has PWM3P0 only |
-| PIC                | PIC                                  | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
-| SSIF (I2S)         | [I2S][I2S]                           | Available on Renesas [wip_rh850][wip_rh850 branch] branch | RH850 U2C only |
-| PSI5               | [PSI5][PSI5]                         | Available on Renesas [wip_rh850][wip_rh850 branch] branch | RH850 U2A, RH850 U2B10 (R7F70254x), RH850 U2C |
-| RSENT (SENT)       | [SENT][SENT]                         | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
+The "Description of change" column compares this release with the previous release tag [wip_rh850_260630](https://github.com/renesas/zephyr/releases/tag/wip_rh850_260630):
+
+- **No changes**: the module was available in the previous release and is not changed.
+- **Bug fixes and Improvement**: the module was available in the previous release and has changes in this release.
+- **Initial version**: the module is added in this release.
+
+
+| Renesas HW IP | Mapping to Zephyr | Status | Board | Description of change |
+| ------------------ | ------------------------------------ | --------------------------------------------------------- | --------------------- | --- |
+| ADCK/ADCJ | [ADC][ADC] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices | Bug fixes and Improvement |
+| RS-CANFD | [CAN][CAN] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices | Bug fixes and Improvement |
+| Clock control | [Clock Control][Clock Control] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices | Bug fixes and Improvement |
+| OSTM | [Counter][Counter] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices | Bug fixes and Improvement |
+| KCRC | [CRC][CRC] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices | Bug fixes and Improvement |
+| DMAC | [DMA][DMA] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices | Bug fixes and Improvement |
+| Ethernet T1S | [Ethernet][Ethernet] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | only RH850 U2C4/U2C8 | Bug fixes and Improvement |
+| Ethernet TSN | [Ethernet][Ethernet] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | only RH850 U2B6/U2B10/U2C4/U2C8 | Initial version |
+| Ethernet PHY | [Ethernet][Ethernet] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | only RH850 U2B6/U2B10/U2C4/U2C8 | Bug fixes and Improvement (CT25205) <br> Initial version (generic MII PHY used by Ethernet TSN) |
+| External Interrupt | Interrupt Controller | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices | Bug fixes and Improvement |
+| RIIC | [I2C][I2C] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All devices except RH850 U2B6 (R7F70255x) | Bug fixes and Improvement |
+| I/O Ports | [GPIO][GPIO] <br> [Pinctrl][Pinctrl] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices | Bug fixes and Improvement |
+| OSTM | [System Timer][System Timer] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices | Bug fixes and Improvement |
+| RLIN3 (UART) | [UART][UART] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices | Bug fixes and Improvement |
+| RTCA | [RTC][RTC] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | RH850 U2A and U2C (not available on U2B) | Bug fixes and Improvement |
+| MSPI | [SPI][SPI] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices | Bug fixes and Improvement |
+| WDTB | [Watchdog][Watchdog] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices | Bug fixes and Improvement |
+| TAUD | [PWM][PWM] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices | Bug fixes and Improvement |
+| TAUD (3-phase PWM) | PWM3P | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All devices except R7F702302 156-pin and 144-pin (no PWM3P). R7F702302 176-pin has PWM3P0 only | Initial version |
+| PIC | PIC | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices | Initial version |
+| SSIF (I2S) | [I2S][I2S] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | RH850 U2C only | Initial version |
+| PSI5 | [PSI5][PSI5] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | RH850 U2A, RH850 U2B10 (R7F70254x), RH850 U2C | Initial version |
+| RSENT (SENT) | [SENT][SENT] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices | Initial version |
 
 
 --------------------------------------------------------------------------------------------------------------------
