@@ -9,18 +9,14 @@ Followings are hardware connection and test samples for Y-RH850-U2C-292PIN-PB-T1
 - [UART Sample](#uart-sample)
 - [GPIO Sample](#gpio-sample)
 - [Ethernet Sample](#ethernet-sample)
-  - [1. Hardware Configuration](#1-hardware-configuration)
-    - [Board](#board)
-    - [Required Connections — ETNF0 Pin Mapping](#required-connections--etnf0-pin-mapping)
-    - [Pin Control DTS](#pin-control-dts)
-    - [PHY Configuration](#phy-configuration)
-    - [Driver Kconfig Parameters](#driver-kconfig-parameters)
-    - [DTS Node Reference](#dts-node-reference)
-  - [2. IAR Toolchain — Known Limitation](#2-iar-toolchain--known-limitation)
-  - [3. Sample Application — `samples/net/zperf`](#3-sample-application--samplesnetzperf)
-    - [Expected Output](#expected-output)
-  - [4. Sample Application — `samples/net/dhcpv4_client`](#4-sample-application--samplesnetdhcpv4_client)
-    - [Expected Output](#expected-output-1)
+  - [1. Ethernet Interfaces and Selection](#1-ethernet-interfaces-and-selection)
+  - [2. Hardware Configuration — Ethernet T1S (ETNF)](#2-hardware-configuration--ethernet-t1s-etnf)
+  - [3. Hardware Configuration — Ethernet TSN (ETND)](#3-hardware-configuration--ethernet-tsn-etnd)
+  - [4. Driver Kconfig Parameters](#4-driver-kconfig-parameters)
+  - [5. DTS Node Reference](#5-dts-node-reference)
+  - [6. IAR Toolchain — Known Limitation](#6-iar-toolchain--known-limitation)
+  - [7. Sample Application — `samples/net/zperf`](#7-sample-application--samplesnetzperf)
+  - [8. Sample Application — `samples/net/dhcpv4_client`](#8-sample-application--samplesnetdhcpv4_client)
 - [ADC Sample](#adc-sample)
   - [ADC Hardware Connection](#adc-hardware-connection)
   - [ADC Samples](#adc-samples)
@@ -117,48 +113,54 @@ The UART port can be accessed by connecting a USB-to-TTL converter to the UART0 
 
 # Ethernet Sample
 
-## 1. Hardware Configuration
+## 1. Ethernet Interfaces and Selection
+
+RH850/U2C provides two Ethernet MACs:
+
+| MAC | Interface | PHY | SoC |
+|-----|-----------|-----|-----|
+| ETNF0 (Ethernet T1S) | 10BASE-T1S, half duplex, PLCA | CT25205, integrated (MDIO address 31) | r7f702600afabb-c, r7f702606afabb-c, r7f702613afabb-c, r7f702616afabb-c |
+| ETND0 (Ethernet TSN) | 10/100 Mbps MII | External PHY module (LAN8700, MDIO address `0x1f`) | r7f702600afabb-c, r7f702606afabb-c, r7f702613afabb-c, r7f702616afabb-c |
+
+Only one Ethernet interface is used at a time. ETNF0 is the default interface of the sample board files; ETND0 is selected with the board overlay `etnd.overlay`.
+
+All Ethernet nodes are disabled in the board devicetree; the sample board overlays enable the interface.
+
+**Selecting ETND0:**
+
+The board provides `boards/renesas/pb_rh850u2c_292pin/dts/etnd.overlay`. It disables ETNF0 and enables ETND0, its MDIO controller and the PHY, so ETND0 becomes the only network interface:
+
+```bash
+west build -p always -b pb_rh850u2c_292pin/r7f702600afabb-c samples/net/zperf -- -DEXTRA_DTC_OVERLAY_FILE="etnd.overlay"
+```
+
+---------------------------------------------------------------------------------
+
+## 2. Hardware Configuration — Ethernet T1S (ETNF)
 
 ### Board
 
 - [RH850 Common Main board](https://www.renesas.com/en/design-resources/boards-kits/y-common-mb-t1-v1)
 - [Ethernet Extension Board for 10BASE-T1S](https://www.renesas.com/en/design-resources/boards-kits/y-common-10base-t1s-nn)
-- Renesas **Y-RH850-U2C-292PIN-PB-T1-V1** (r7f702600afabb)
+- [Y-RH850-U2C-292PIN-PB-T1-V1](https://www.renesas.com/en/design-resources/boards-kits/y-rh850-u2c-292pin-pb-t1-v1)
 - Ethernet T1S interface connected to **ETNF0** peripheral
 
 ### Required Connections — ETNF0 Pin Mapping
 
+Only the pins wired on the board are configured:
+
 | Signal | Port Pin | Alternate Function | Description |
 |--------|----------|--------------------|-------------|
-| ETNF0 pin | PORT_20 pin 4 | ALT_OUT3 | Ethernet T1S signal |
-| ETNF0 pin | PORT_20 pin 11 | ALT_OUT3 | Ethernet T1S signal |
-| ETNF0 pin | PORT_22 pin 2 | ALT_OUT2 | Ethernet T1S signal |
-| ETNF0 pin (direct) | PORT_20 pin 3 | ALT_OUT3 | Ethernet T1S signal |
-| ETNF0 pin (direct) | PORT_20 pin 13 | ALT_OUT4 | Ethernet T1S signal |
-| ETNF0 pin (direct) | PORT_21 pin 0 | ALT_OUT2 | Ethernet T1S signall |
+| ETS0_TX | PORT_20 pin 4 | ALT_OUT3 | Transmit data |
+| ETS0_RX_MDC | PORT_20 pin 3 | ALT_OUT3 | Receive data / MDC (direct control) |
+| ETS0_ED_MDIO | PORT_20 pin 13 | ALT_OUT4 | Energy detect / MDIO (direct control) |
 
+**Note:** Pins with `renesas,direct-control` property set require direct control register configuration.
 
-### Pin Control DTS
+### Board Connection
 
-Defined in `pb_rh850u2c_292pin_r7f702600afabb-pinctrl.dtsi`:
-
-```dts
-etnf0_default: etnf0_default {
-    group1 {
-        psels = <RH850_PSEL(PORT_20, 4, ALT_OUT3)>,
-                <RH850_PSEL(PORT_20, 11, ALT_OUT3)>,
-                <RH850_PSEL(PORT_22, 2, ALT_OUT2)>;
-        drive-strength = "high";
-    };
-    group2 {
-        psels = <RH850_PSEL(PORT_20, 3, ALT_OUT3)>,
-                <RH850_PSEL(PORT_20, 13, ALT_OUT4)>,
-                <RH850_PSEL(PORT_21, 0, ALT_OUT2)>;
-        drive-strength = "high";
-        renesas,direct-control;
-    };
-};
-```
+1. Plug the piggyback board into the RH850 Common Main board.
+2. Plug the [Ethernet Extension Board for 10BASE-T1S](https://www.renesas.com/en/design-resources/boards-kits/y-common-10base-t1s-nn) into the RH850 Common Main board.
 
 ### PHY Configuration
 
@@ -166,61 +168,221 @@ etnf0_default: etnf0_default {
 |-----------|-------|
 | PHY Type | CT25205 (T1S PHY) |
 | PHY Address | 31 |
-| Flow Control | Disabled |
-| Network Speed | 10 Mbps |
+| MDIO interface | `shared` (ETS0_RX_MDC + ETS0_ED_MDIO) |
+| PMA mode | Filtered (`pma-filtered`) |
+| PLCA | Enabled, node ID 0, node count 8, burst count 0, burst timer 128, TO timer 32 |
+| Network Speed | 10 Mbps, half duplex |
 
-### Driver Kconfig Parameters
+PLCA parameters are set in the board devicetree (`&ct25205` node) and can be changed in an application overlay.
 
-| Config Symbol | Default | Range | Description |
-|---------------|---------|-------|-------------|
-| `CONFIG_ETH_RENESAS_RH850_ETNF` | y (auto) | — | Enable Renesas RH850 Ethernet T1S (10BASE-T1S) MAC driver |
-| `CONFIG_ETH_RENESAS_RH850_ETNF_RX_THREAD_STACK_SIZE` | 1500 | — | RX processing thread stack size (bytes) |
-| `CONFIG_ETH_RENESAS_RH850_ETNF_RX_THREAD_PRIORITY` | 2 | — | RX thread cooperative priority |
-| `CONFIG_ETH_RENESAS_RH850_ETNF_MAX_BROADCAST_PKTS` | 0 | 0–65535 | Maximum continuous broadcast frames before filtering |
+---------------------------------------------------------------------------------
 
-### DTS Node Reference
+## 3. Hardware Configuration — Ethernet TSN (ETND)
 
-The ETNF0 peripheral node in `r7f7026xx.dtsi`:
+### Board
+
+- [RH850 Common Main board](https://www.renesas.com/en/design-resources/boards-kits/y-common-mb-t1-v1)
+- [Y-RH850-U2C-292PIN-PB-T1-V1](https://www.renesas.com/en/design-resources/boards-kits/y-rh850-u2c-292pin-pb-t1-v1)
+- [Y-COMMON-100BASE-TX-LAN8700](https://www.renesas.com/en/design-resources/boards-kits/y-common-100base-tx-lan8700) PHY module (LAN8700, 10/100 Mbps), connected over MII to **ETND0**
+
+### Required Connections — ETND0 Pin Mapping
+
+| Signal | Port Pin | Alternate Function | Direction |
+|--------|----------|--------------------|-----------|
+| ETH0_MII_TXD0 | PORT_21 pin 2 | ALT_OUT6 | Output |
+| ETH0_MII_TXD1 | PORT_21 pin 3 | ALT_OUT4 | Output |
+| ETH0_MII_TXD2 | PORT_20 pin 9 | ALT_OUT7 | Output |
+| ETH0_MII_TXD3 | PORT_20 pin 10 | ALT_OUT7 | Output |
+| ETH0_MII_TX_EN | PORT_20 pin 5 | ALT_OUT4 | Output |
+| ETH0_MII_TX_ER | PORT_20 pin 6 | ALT_OUT3 | Output |
+| ETH0_MII_RXD0 | PORT_20 pin 0 | ALT_IN3 | Input |
+| ETH0_MII_RXD1 | PORT_20 pin 1 | ALT_IN3 | Input |
+| ETH0_MII_RXD2 | PORT_10 pin 1 | ALT_IN5 | Input |
+| ETH0_MII_RXD3 | PORT_10 pin 2 | ALT_IN9 | Input |
+| ETH0_MII_RX_CLK | PORT_10 pin 3 | ALT_IN4 | Input |
+| ETH0_MII_TX_CLK | PORT_21 pin 1 | ALT_IN5 | Input |
+| ETH0_MII_RX_ER | PORT_20 pin 12 | ALT_IN3 | Input |
+| ETH0_MII_RX_DV | PORT_20 pin 2 | ALT_IN2 | Input |
+| ETH0_MDC | PORT_22 pin 0 | ALT_OUT3 | Output |
+| ETH0_MDIO | PORT_22 pin 1 | ALT_OUT3 | Bidirectional (direct control) |
+
+### PHY Reset Pin
+
+| Signal | Port Pin |
+|--------|----------|
+| PHY reset (active low) | P21_10 |
+
+### Board Connection
+
+1. Plug the piggyback board into the RH850 Common Main board.
+2. Plug the [Y-COMMON-100BASE-TX-LAN8700](https://www.renesas.com/en/design-resources/boards-kits/y-common-100base-tx-lan8700) PHY module into the RH850 Common Main board.
+
+### PHY Configuration
+
+| Parameter | Value |
+|-----------|-------|
+| PHY Type | LAN8700 (generic `ethernet-phy` driver) |
+| PHY Address | `0x1f` (31) |
+| Connection | MII |
+| Supported speeds | 10BASE / 100BASE, full duplex (auto-negotiation) |
+| MAC address | `74:90:50:54:53:4e` (board default) |
+
+---------------------------------------------------------------------------------
+
+## 4. Driver Kconfig Parameters
+
+**ETNF (`drivers/ethernet/Kconfig.renesas_rh850`):**
+
+| Config Symbol | Default | Description |
+|---------------|---------|-------------|
+| `CONFIG_ETH_RENESAS_RH850_ETNF` | y (auto, when `etnf0` is enabled) | Renesas RH850 Ethernet T1S MAC driver |
+| `CONFIG_ETH_RENESAS_RH850_ETNF_RX_THREAD_STACK_SIZE` | 1500 | RX thread stack size (bytes) |
+| `CONFIG_ETH_RENESAS_RH850_ETNF_RX_THREAD_PRIORITY` | 2 | RX thread cooperative priority |
+| `CONFIG_ETH_RENESAS_RH850_ETNF_USE_ZEROCOPY` | n | Zero-copy TX/RX mode |
+| `CONFIG_ETH_RENESAS_RH850_ETNF_ADDR_FILTER` | n | Destination address filter table, from the `zephyr,mac-address-filter` devicetree property |
+
+**ETND (`drivers/ethernet/Kconfig.renesas_rh850`):**
+
+| Config Symbol | Default | Description |
+|---------------|---------|-------------|
+| `CONFIG_ETH_RENESAS_RH850_ETND` | y (auto, when `etnd0` is enabled) | Renesas RH850 Ethernet TSN MAC driver |
+| `CONFIG_ETH_RENESAS_RH850_ETND_RX_THREAD_STACK_SIZE` | 1600 | RX thread stack size (bytes) |
+| `CONFIG_ETH_RENESAS_RH850_ETND_RX_THREAD_PRIORITY` | 2 | RX thread cooperative priority |
+| `CONFIG_ETH_RENESAS_RH850_ETND_USE_ZEROCOPY` | y | Zero-copy TX/RX mode |
+| `CONFIG_ETH_RENESAS_RH850_ETND_ADDR_FILTER` | n | Destination address filter table, from the `zephyr,mac-address-filter` devicetree property |
+| `CONFIG_MDIO_RENESAS_RH850_ETND` | y (auto, when `etnd0_mdio` is enabled) | ETND MDIO controller driver |
+
+**Buffer counts** are devicetree properties of the MAC node:
+
+| Property | Node | Default | Range | Description |
+|----------|------|---------|-------|-------------|
+| `txb0-num` | `etnf0`, `etnd0` | 8 | 1–64 | TX buffer count of queue 0 |
+| `rxb0-num` | `etnf0`, `etnd0` | 8 | 1–64 | RX buffer count of queue 0 |
+| `txq0-max-frame-size` | `etnd0` | 1518 | 64–4095 | Maximum TX frame size |
+| `rxq0-max-frame-size` | `etnd0` | 1514 | 64–4095 | Maximum RX frame size, FCS excluded (set 1518 with `CONFIG_NET_VLAN`) |
+
+---------------------------------------------------------------------------------
+
+## 5. DTS Node Reference
+
+The SoC devicetree only contains the SoC settings; the board devicetree adds pins, MAC address and PHY settings.
+
+**SoC devicetree** (`dts/rh850/renesas/rh850u2c/r7f7026xx-u2c4.dtsi`):
 
 ```dts
-/* ETNF0 MAC node */
 etnf0: ethernet@ff1d0000 {
-    compatible = "renesas,rh850-ethernet-etnf";
-    reg = <0xff1d0000 0x77c>;
-    interrupts = <536 0>;
-    interrupt-parent = <&intc2>;
-    phy-connection-type = "internal";
-    mdio-interface = "shared";
-    pma-filtered;
-    status = "disabled";
+	compatible = "renesas,rh850-ethernet-etnf";
+	reg = <0xff1d0000 0x77c>;
+	interrupts = <536 0>;
+	interrupt-parent = <&intc2>;
+	clocks = <&cgc RH850_PCLK(ETNF, 0, CLKC_HBUS)>;
+	phy-connection-type = "internal";
+	status = "disabled";
 
-    ct25205: phy {
-        compatible = "renesas,ct25205-phy";
-        phy-lsi-addr = <31>;
-        plca-enable;
-        plca-node-id = <0>;
-        plca-node-count = <8>;
-        plca-burst-count = <0>;
-        plca-burst-timer = <128>;
-        plca-to-timer = <32>;
-        status = "okay";
-    };
+	ct25205: phy {
+		compatible = "renesas,ct25205-phy";
+		phy-lsi-addr = <31>;
+		status = "disabled";
+	};
+};
+
+etnd0: ethernet@ff940000 {
+	compatible = "renesas,rh850-ethernet-etnd";
+	reg = <0xff940000 0xc1c>;
+	interrupts = <520 0>;
+	interrupt-parent = <&intc2>;
+	interrupt-names = "data";
+	clocks = <&cgc RH850_PCLK(ETND, 0, CLKC_HBUS)>;
+	channel = <0>;
+	status = "disabled";
+};
+
+etnd0_mdio: mdio@ff943810 {
+	compatible = "renesas,rh850-etnd-mdio";
+	reg = <0xff943810 0x8>;
+	clocks = <&cgc RH850_PCLK(ETND, 0, CLKC_HBUS)>;
+	#address-cells = <1>;
+	#size-cells = <0>;
+	channel = <0>;
+	status = "disabled";
 };
 ```
 
-Enabled in `pb_rh850u2c_292pin_r7f702600afabb.dts`:
+**Board devicetree** (`pb_rh850u2c_292pin_r7f702600afabb-c.dts`):
 
 ```dts
 &etnf0 {
-    pinctrl-0 = <&etnf0_default>;
-    pinctrl-names = "default";
-    status = "okay";
+	pinctrl-0 = <&etnf0_default>;
+	pinctrl-names = "default";
+	local-mac-address = [74 90 50 12 34 56];
+	mdio-interface = "shared";
+	pma-filtered;
+};
+
+&ct25205 {
+	plca-enable;
+	plca-node-id = <0>;
+	plca-node-count = <8>;
+	plca-burst-count = <0>;
+	plca-burst-timer = <128>;
+	plca-to-timer = <32>;
+};
+
+&etnd0_mdio {
+	pinctrl-0 = <&etnd0_mdio_default>;
+	pinctrl-names = "default";
+
+	eth_phy0: ethernet-phy@1f {
+		compatible = "ethernet-phy";
+		reg = <0x1f>;
+		reset-gpios = <&ioport21 10 GPIO_ACTIVE_LOW>;
+		reset-assert-duration-us = <1000>;
+		reset-deassertion-timeout-ms = <10>;
+		default-speeds = "10BASE Full-Duplex", "100BASE Full-Duplex";
+		status = "disabled";
+	};
+};
+
+&etnd0 {
+	pinctrl-0 = <&etnd0_mii_default>;
+	pinctrl-names = "default";
+	phy-handle = <&eth_phy0>;
+	phy-connection-type = "mii";
+	local-mac-address = [74 90 50 54 53 4e];
+};
+```
+
+**Board overlay to select ETND0** (`boards/renesas/pb_rh850u2c_292pin/dts/etnd.overlay`):
+
+```dts
+&etnf0 {
+	status = "disabled";
+};
+
+&ct25205 {
+	status = "disabled";
+};
+
+&ioport21 {
+	status = "okay";
+};
+
+&etnd0_mdio {
+	status = "okay";
+};
+
+&eth_phy0 {
+	status = "okay";
+};
+
+&etnd0 {
+	status = "okay";
 };
 ```
 
 ---------------------------------------------------------------------------------
 
-## 2. IAR Toolchain — Known Limitation
+## 6. IAR Toolchain — Known Limitation
 
 Zephyr's POSIX socket layer (`CONFIG_POSIX_API`) is **not supported** with the IAR toolchain on RH850/U2C. The following components are therefore **skipped** on this platform:
 
@@ -232,6 +394,8 @@ Zephyr's POSIX socket layer (`CONFIG_POSIX_API`) is **not supported** with the I
 | **Socket API** | Customer code using `socket()`, `recv()`, `send()`, `close()`, `poll()`, `select()`, `fcntl()` | Not portable — requires Zephyr native BSD socket API |
 | **Linux/POSIX code ports** | Customer code ported from Linux or other POSIX environments | Requires porting effort to Zephyr native socket API |
 
+**Code optimization:** With the IAR toolchain, `samples/net/dhcpv4_client` crashes at runtime when built with the default `CONFIG_SIZE_OPTIMIZATIONS`. The board configuration files of this sample set `CONFIG_SPEED_OPTIMIZATIONS=y` as a workaround; keep this setting in applications based on this sample.
+
 **Samples validated with IAR on RH850/U2C:**
 
 - `samples/net/zperf`
@@ -239,197 +403,387 @@ Zephyr's POSIX socket layer (`CONFIG_POSIX_API`) is **not supported** with the I
 
 ---------------------------------------------------------------------------------
 
-## 3. Sample Application — `samples/net/zperf`
+## 7. Sample Application — `samples/net/zperf`
 
 The [zperf](https://docs.zephyrproject.org/latest/samples/net/zperf/README.html) sample is an Ethernet network benchmark tool that measures upload and download throughput using TCP or UDP. It relies on DHCPv4 to obtain an IP address automatically.
 
-**Board-specific files added:**
+**Board-specific files** (one `.conf` + `.overlay` pair per SoC, identical for all SoCs of this board):
 
-- `samples/net/zperf/boards/pb_rh850u2c_292pin_r7f702600afabb.conf`
+- `samples/net/zperf/boards/pb_rh850u2c_292pin_r7f702600afabb-c.{conf,overlay}`
+- `samples/net/zperf/boards/pb_rh850u2c_292pin_r7f702606afabb-c.{conf,overlay}`
+- `samples/net/zperf/boards/pb_rh850u2c_292pin_r7f702613afabb-c.{conf,overlay}`
+- `samples/net/zperf/boards/pb_rh850u2c_292pin_r7f702616afabb-c.{conf,overlay}`
 
-**Build command:**
+**Build commands:**
 
 ```bash
-west build -p always -b pb_rh850u2c_292pin/r7f702600afabb samples/net/zperf
+# ETNF0 (10BASE-T1S)
+west build -p always -b pb_rh850u2c_292pin/r7f702600afabb-c samples/net/zperf
+
+# ETND0
+west build -p always -b pb_rh850u2c_292pin/r7f702600afabb-c samples/net/zperf -- -DEXTRA_DTC_OVERLAY_FILE="etnd.overlay"
 ```
 
-**Board config (`pb_rh850u2c_292pin_r7f702600afabb.conf`):**
+**Board config (`pb_rh850u2c_292pin_r7f702600afabb-c.conf`):**
 
 ```kconfig
 CONFIG_NET_DHCPV4=y
-CONFIG_NET_IPV6=n
 CONFIG_NET_CONFIG_MY_IPV4_ADDR=""
 CONFIG_NET_CONFIG_PEER_IPV4_ADDR=""
-CONFIG_NET_PKT_RX_COUNT=10
-CONFIG_NET_PKT_TX_COUNT=10
-CONFIG_NET_BUF_RX_COUNT=30
-CONFIG_NET_BUF_TX_COUNT=30
-CONFIG_NET_BUF_DATA_SIZE=512
+CONFIG_NET_IP_ADDR_CHECK=n
+CONFIG_NET_STATISTICS=n
+CONFIG_NET_IPV6=n
+CONFIG_NET_PKT_RX_COUNT=40
+CONFIG_NET_PKT_TX_COUNT=40
+CONFIG_NET_BUF_RX_COUNT=48
+CONFIG_NET_BUF_TX_COUNT=32
+CONFIG_NET_BUF_DATA_SIZE=1536
+CONFIG_NET_ZPERF_MAX_PACKET_SIZE=8760
+CONFIG_NET_SOCKETS_SERVICE_STACK_SIZE=2048
+CONFIG_SHELL_STACK_SIZE=3072
+CONFIG_NET_TC_RX_COUNT=0
+CONFIG_ETH_RENESAS_RH850_ETNF_RX_THREAD_STACK_SIZE=2048
+CONFIG_ETH_RENESAS_RH850_ETND_RX_THREAD_STACK_SIZE=2048
+CONFIG_NET_TC_TX_COUNT=0
+CONFIG_NET_TCP_MAX_SEND_WINDOW_SIZE=30000
+# The POSIX API does not build with the IAR RH850 C library
 CONFIG_POSIX_API=n
 ```
 
+**Board overlay (`pb_rh850u2c_292pin_r7f702600afabb-c.overlay`):**
 
-### Expected Output
+```dts
+&etnf0 {
+	status = "okay";
+};
 
-After boot, the board acquires an IP via DHCPv4 and the Zephyr shell becomes available. The boot sequence observed:
+&ct25205 {
+	status = "okay";
+};
 
-```
-[00:00:00.000,000] <inf> eth_renesas_etnf: ETNF0 10BASE-T1S driver initialized
-[00:00:00.026,000] <inf> phy_renesas_ct25205: PHY CT25205 Initialized
-*** Booting Zephyr OS build v4.3.0-2T58-gdb608d403e81 ***
-[00:00:00.026,000] <inf> net_config: Initializing network
-[00:00:00.026,000] <inf> net_config: Waiting interface 1 (0xfe003d70) to be up...
-[00:00:00.527,000] <inf> eth_renesas_etnf: Link UP — 10BASE-T1S half-duplex 10 Mbps
-[00:00:00.527,000] <inf> net_config: Interface 1 (0xfe003d70) coming up
-[00:00:00.528,000] <inf> net_config: Running dhcpv4 client...
-[00:00:06.540,000] <inf> net_dhcpv4: Received: 192.168.10.11
-[00:00:06.540,000] <inf> net_config: IPv4 address: 192.168.10.11
-[00:00:06.540,000] <inf> net_config: Lease time: 43200 seconds
-[00:00:06.540,000] <inf> net_config: Subnet: 255.255.255.0
-[00:00:06.540,000] <inf> net_config: Router: 192.168.10.1
+&etnd0 {
+	rxb0-num = <64>;
+};
 ```
 
-Run zperf commands from the shell:
+`rxb0-num = <64>` takes effect only when `etnd.overlay` is added and ETND0 is enabled.
+
+### Expected Output — ETNF0 (10BASE-T1S)
+
+After boot, the board acquires an IP via DHCPv4. Run zperf commands from the shell.
+
+The results below are measured with a Raspberry Pi 5 as the iperf host, except where noted. Throughput depends on the host and the network setup.
 
 **TCP Upload — `zperf tcp upload <server_ip> <port> <duration_s> <packet_size>`:**
 
+Start an iperf server on the Pi 5 side to receive the uploaded data:
+
+```bash
+# Pi 5
+iperf -s -p 5001 -i 1 -e
 ```
-uart:~$ zperf tcp upload 192.168.10.1 5001 10 1K
+
+```
+uart:~$ zperf tcp upload 192.168.10.1 5001 10 1460
 Remote port is 5001
 Connecting to 192.168.10.1
 Duration:     10.00 s
-Packet size:  1000 bytes
+Packet size:  1460 bytes
 Rate:         10 Kbps
 Starting...
 -
 Upload completed!
-Duration:      10.00 s
-Num packets:   11071
-Num errors:    0 (retry or fail)
-Rate:          8.85 Mbps
+Duration:     10.00 s
+Num packets:  7587
+Num errors:   0 (retry or fail)
+Rate:         8.86 Mbps
 ```
 
-![TCP Upload evidence](images/tcp_upload.png)
+**TCP Download — `zperf tcp download <port> [<bind_ip>]`:**
 
-**TCP Download — `zperf tcp download <port> <server_ip>`:**
+TCP Download is measured with both a Raspberry Pi 5 and a PC as the iperf host. With the Raspberry Pi 5, the throughput is below 1 Mbps; with a PC, it reaches about 9 Mbps.
+
+*Raspberry Pi 5 as the iperf host:*
 
 ```
-# Zephyr
-uart:~$ zperf tcp download 5001 192.168.10.11
+uart:~$ zperf tcp download 5001
 New TCP session started.
 TCP session ended
-  Duration:   10.32 s
-  rate:       9.24 Mbps
-New TCP session started.
-TCP session ended
-  Duration:   10.33 s
-  rate:       9.23 Mbps
-New TCP session started.
-TCP session ended
-  Duration:   10.32 s
-  rate:       9.24 Mbps
-New TCP session started.
-TCP session ended
-  Duration:   10.33 s
-  rate:       9.23 Mbps
+ Duration:    10.84 s
+ rate:        725 Kbps
 ```
 
-![TCP Download evidence](images/tcp_download.png)
+Run iperf on the Pi 5 side to push data to the board:
 
-**UDP Download — `zperf udp download <port> <server_ip>`:**
-
-```
-uart:~$ zperf udp download 5001 192.168.10.11
-UDP server started on port 5001
-[00:00:51.025,000] <inf> net_zperf: Binding to 192.168.10.11
-[00:00:51.025,000] <inf> net_zperf: Listening on port 5001
-New session started.
-End of session!
- duration:            10.07 s
- received packets:    11486
- nb packets lost:     7
- nb packets outorder: 0
- jitter:              2.78 ms
- rate:                9.34 Mbps
-New session started.
-End of session!
- duration:            10.06 s
- received packets:    11482
- nb packets lost:     6
- nb packets outorder: 0
- jitter:              2.80 ms
- rate:                9.34 Mbps
+```bash
+# Pi 5
+iperf -c 192.168.10.11 -p 5001 -t 10 -i 1 -e
 ```
 
-![UDP Download evidence](images/udp_download.png)
+*PC as the iperf host:*
+
+```
+uart:~$ zperf tcp download 5001
+New TCP session started.
+TCP session ended
+ Duration:    10.27 s
+ rate:        9.28 Mbps
+```
+
+Run iperf on the PC side to push data to the board:
+
+```bash
+# PC
+iperf -c 192.168.10.11 -p 5001 -t 10 -i 1 -e
+```
 
 **UDP Upload — `zperf udp upload <server_ip> <port> <duration_s> <packet_size> <rate>`:**
 
-```
-uart:~$ zperf udp upload 192.168.10.1 5001 10 1K 10M
-Remote port is 5001
-Connecting to 192.168.10.1
-Duration:     10.00 s
-Packet size:  1000 bytes
-Rate:         10.00 Mbps
-Starting...
-Rate:         10.00 Mbps
-Packet duration 781 us
--
-Upload completed!
-Statistics:            server    (client)
-Duration:              9.99 s    (10.00 s)
-Num packets:           11485     (11485)
-Num packets out order: 0
-Num packets lost:      0
-Jitter:                855 us
-Rate:                  9.18 Mbps    (9.18 Mbps)
-uart:~$ zperf udp upload 192.168.10.1 5001 10 1K 10M
-Remote port is 5001
-Connecting to 192.168.10.1
-Duration:     10.00 s
-Packet size:  1000 bytes
-Rate:         10.00 Mbps
-Starting...
-Rate:         10.00 Mbps
-Packet duration 781 us
--
-Upload completed!
-Statistics:            server    (client)
-Duration:              10.00 s    (10.00 s)
-Num packets:           11493     (11493)
-Num packets out order: 0
-Num packets lost:      0
-Jitter:                855 us
-Rate:                  9.18 Mbps    (9.18 Mbps)
-```
-
-![UDP Upload evidence](images/udp_upload.png)
-
----
-
-## 4. Sample Application — `samples/net/dhcpv4_client`
-
-The [dhcpv4_client](https://docs.zephyrproject.org/latest/samples/net/dhcpv4_client/README.html) sample demonstrates automatic IPv4 address acquisition via DHCPv4 on the Ethernet T1S interface. No overlay is required — the existing board support for `pb_rh850u2c_292pin_r7f702600afabb` is sufficient.
-
-**Build command:**
+Start a UDP iperf server on the Pi 5 side to receive the uploaded data:
 
 ```bash
-west build -p always -b pb_rh850u2c_292pin/r7f702600afabb samples/net/dhcpv4_client
+# Pi 5
+iperf -s -u -p 5001 -l 1472 -i 1 -e
 ```
 
-### Expected Output
+```
+uart:~$ zperf udp upload 192.168.10.1 5001 10 1064 10M
+Remote port is 5001
+Connecting to 192.168.10.1
+Duration:     10.00 s
+Packet size:  1064 bytes
+Rate:         10.00 Mbps
+Starting...
+Rate:         10.00 Mbps
+Packet duration 831 us
+-
+Upload completed!
+Statistics:        server    (client)
+Duration:          10.01 s   (10.00 s)
+Num packets:       10858     (10858)
+Num packets out order: 0
+Num packets lost:  0
+Jitter:            661 us
+Rate:              9.23 Mbps    (9.24 Mbps)
+```
 
+**UDP Download — `zperf udp download <port> [<bind_ip>]`:**
 
-![dhcpv4_client evidence](images/dhcpv4_client.png)
+```
+uart:~$ zperf udp download 5001
+New session started.
+End of session!
+ duration:           10.05 s
+ received packets:   11066
+ nb packets lost:    17
+ nb packets outorder: 0
+ jitter:             3.41 ms
+ rate:               9.36 Mbps
+```
 
-> **Note:** The warning `DHCP server provided more DNS servers than can be saved` is non-critical and does not affect DHCPv4 functionality.
+Push data from the Pi 5 side to the board's UDP download session:
+
+```bash
+# Pi 5
+iperf -c 192.168.10.11 -u -b 10m -p 5001 -l 1064 -t 10 -i 1 -e
+```
+
+### Expected Output — ETND0 (100BASE-TX)
+
+After boot, the board acquires an IP via DHCPv4. Run zperf commands from the shell.
+
+The results below are measured with a Raspberry Pi 5 as the iperf host. Throughput depends on the host and the network setup.
+
+> **Known limitation:** On RH850/U2C, ETND0 throughput is lower than on RH850/U2B, except for UDP Download (TCP Upload: about 33 Mbps, TCP Download: about 46 Mbps, UDP Upload: about 46 Mbps). This will be improved in a future release.
+
+**TCP Upload — `zperf tcp upload <server_ip> <port> <duration_s> <packet_size>`:**
+
+Start an iperf server on the Pi 5 side to receive the uploaded data:
+
+```bash
+# Pi 5
+iperf -s -p 5001 -i 1 -e
+```
+
+```
+uart:~$ zperf tcp upload 192.168.10.1 5001 10 8760
+Remote port is 5001
+Connecting to 192.168.10.1
+Duration:     10.00 s
+Packet size:  8760 bytes
+Rate:         10 Kbps
+Starting...
+-
+Upload completed!
+Duration:     10.00 s
+Num packets:  4671
+Num errors:   0 (retry or fail)
+Rate:         32.73 Mbps
+```
+
+**TCP Download — `zperf tcp download <port> [<bind_ip>]`:**
+
+```
+uart:~$ zperf tcp download 5001
+TCP server started on port 5001
+[00:02:22.997,000] <inf> net_zperf: Binding to 0.0.0.0
+[00:02:22.997,000] <inf> net_zperf: Listening on port 5001
+New TCP session started.
+TCP session ended
+ Duration:    10.02 s
+ rate:        45.71 Mbps
+```
+
+Run iperf on the Pi 5 side to push data to the board:
+
+```bash
+# Pi 5
+iperf -c 192.168.10.15 -p 5001 -t 10 -i 1 -e
+```
+
+**UDP Upload — `zperf udp upload <server_ip> <port> <duration_s> <packet_size> <rate>`:**
+
+Start a UDP iperf server on the Pi 5 side to receive the uploaded data:
+
+```bash
+# Pi 5
+iperf -s -u -p 5001 -l 1472 -i 1 -e
+```
+
+```
+uart:~$ zperf udp upload 192.168.10.1 5001 10 1064 100M
+Remote port is 5001
+Connecting to 192.168.10.1
+Duration:     10.00 s
+Packet size:  1064 bytes
+Rate:         100.00 Mbps
+Starting...
+Rate:         100.00 Mbps
+Packet duration 83 us
+-
+Upload completed!
+Statistics:        server    (client)
+Duration:          9.99 s    (10.00 s)
+Num packets:       54276     (54276)
+Num packets out order: 0
+Num packets lost:  0
+Jitter:            300 us
+Rate:              46.20 Mbps    (46.19 Mbps)
+```
+
+**UDP Download — `zperf udp download <port> [<bind_ip>]`:**
+
+```
+uart:~$ zperf udp download 5001
+UDP server started on port 5001
+[00:03:11.928,000] <inf> net_zperf: Binding to 0.0.0.0
+[00:03:11.928,000] <inf> net_zperf: Listening on port 5001
+New session started.
+End of session!
+ duration:           10.01 s
+ received packets:   81338
+ nb packets lost:    0
+ nb packets outorder: 0
+ jitter:             463 us
+ rate:               95.68 Mbps
+```
+
+Push data from the Pi 5 side to the board's UDP download session:
+
+```bash
+# Pi 5
+iperf -c 192.168.10.15 -u -b 100m -p 5001 -l 1064 -t 10 -i 1 -e
+```
 
 ---------------------------------------------------------------------------------
 
+## 8. Sample Application — `samples/net/dhcpv4_client`
+
+The [dhcpv4_client](https://docs.zephyrproject.org/latest/samples/net/dhcpv4_client/README.html) sample demonstrates automatic IPv4 address acquisition via DHCPv4.
+
+**Board-specific files** (one `.conf` + `.overlay` pair per SoC, identical for all SoCs of this board):
+
+- `samples/net/dhcpv4_client/boards/pb_rh850u2c_292pin_r7f702600afabb-c.{conf,overlay}`
+- `samples/net/dhcpv4_client/boards/pb_rh850u2c_292pin_r7f702606afabb-c.{conf,overlay}`
+- `samples/net/dhcpv4_client/boards/pb_rh850u2c_292pin_r7f702613afabb-c.{conf,overlay}`
+- `samples/net/dhcpv4_client/boards/pb_rh850u2c_292pin_r7f702616afabb-c.{conf,overlay}`
+
+**Build commands:**
+
+```bash
+# ETNF0 (10BASE-T1S)
+west build -p always -b pb_rh850u2c_292pin/r7f702600afabb-c samples/net/dhcpv4_client
+
+# ETND0
+west build -p always -b pb_rh850u2c_292pin/r7f702600afabb-c samples/net/dhcpv4_client -- -DEXTRA_DTC_OVERLAY_FILE="etnd.overlay"
+```
+
+**Board config (`pb_rh850u2c_292pin_r7f702600afabb-c.conf`):**
+
+```kconfig
+CONFIG_NET_L2_ETHERNET=y
+# Workaround: the sample crashes with the default CONFIG_SIZE_OPTIMIZATIONS
+CONFIG_SPEED_OPTIMIZATIONS=y
+# The POSIX API does not build with the IAR RH850 C library
+CONFIG_POSIX_API=n
+```
+
+**Board overlay (`pb_rh850u2c_292pin_r7f702600afabb-c.overlay`):**
+
+```dts
+&etnf0 {
+	status = "okay";
+};
+
+&ct25205 {
+	status = "okay";
+};
+```
+
+### Expected Output — ETNF0 (10BASE-T1S)
+
+```
+[00:00:00.000,000] <inf> eth_renesas_etnf: ETNF0 10BASE-T1S driver initialized
+[00:00:00.031,000] <inf> phy_renesas_ct25205: PHY CT25205 Initialized
+*** Booting Zephyr OS build wip_rh850_260630-153-g30c8ce756bbd ***
+[00:00:00.031,000] <inf> net_dhcpv4_client_sample: Run dhcpv4 client
+[00:00:00.031,000] <inf> net_dhcpv4_client_sample: Start on ethernet@ff1d0000: index=1
+[00:00:00.532,000] <inf> eth_renesas_etnf: Link UP — 10BASE-T1S half-duplex 10 Mbps
+[00:00:00.534,000] <wrn> net_dhcpv4: DHCP server provided more DNS servers than can be saved
+[00:00:00.545,000] <wrn> net_dhcpv4: DHCP server provided more DNS servers than can be saved
+[00:00:00.545,000] <inf> net_dhcpv4: Received: 192.168.10.11
+[00:00:00.545,000] <inf> net_dhcpv4_client_sample:    Address[1]: 192.168.10.11
+[00:00:00.545,000] <inf> net_dhcpv4_client_sample:     Subnet[1]: 255.255.255.0
+[00:00:00.545,000] <inf> net_dhcpv4_client_sample:     Router[1]: 192.168.10.1
+[00:00:00.545,000] <inf> net_dhcpv4_client_sample: Lease time[1]: 43200 seconds
+```
+
+### Expected Output — ETND0 (100BASE-TX)
+
+```
+[00:00:00.012,000] <inf> phy_mii: PHY (31) ID 0
+[00:00:00.012,000] <inf> eth_renesas_etnd: ETND 10/100 TSN driver initialized
+[00:00:00.012,000] <inf> eth_renesas_etnd: Link DOWN
+*** Booting Zephyr OS build wip_rh850_260630-153-g30c8ce756bbd ***
+[00:00:00.012,000] <inf> net_dhcpv4_client_sample: Run dhcpv4 client
+[00:00:00.012,000] <inf> net_dhcpv4_client_sample: Start on ethernet@ff940000: index=1
+[00:00:01.527,000] <inf> phy_mii: PHY (31) Link speed 100 Mb, full duplex
+[00:00:01.527,000] <inf> eth_renesas_etnd: Link UP
+[00:00:02.309,000] <wrn> net_dhcpv4: DHCP server provided more DNS servers than can be saved
+[00:00:02.319,000] <wrn> net_dhcpv4: DHCP server provided more DNS servers than can be saved
+[00:00:02.319,000] <inf> net_dhcpv4: Received: 192.168.10.15
+[00:00:02.319,000] <inf> net_dhcpv4_client_sample:    Address[1]: 192.168.10.15
+[00:00:02.319,000] <inf> net_dhcpv4_client_sample:     Subnet[1]: 255.255.255.0
+[00:00:02.319,000] <inf> net_dhcpv4_client_sample:     Router[1]: 192.168.10.1
+[00:00:02.319,000] <inf> net_dhcpv4_client_sample: Lease time[1]: 43200 seconds
+```
+
+> **Note:** The warning `DHCP server provided more DNS servers than can be saved` depends on the DHCP server configuration and does not affect the sample.
+
 ---------------------------------------------------------------------------------
 
-# ADC Samples
+
+# ADC Sample
 
 The ADC module supports ADC conversion validation for this board.
 
