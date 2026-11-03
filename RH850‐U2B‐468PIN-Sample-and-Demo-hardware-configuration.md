@@ -256,9 +256,9 @@ Zephyr's POSIX socket layer (`CONFIG_POSIX_API`) is **not supported** with the I
 
 | Category | Affected Component | Status |
 |----------|--------------------|--------|
-| **Zephyr net/sockets samples** | All of `samples/net/sockets/*` (including `http_get`, `http_client`, `echo_server`, etc.) |  Skipped — cannot build with IAR |
-| **Third-party POSIX libraries** | Paho MQTT C client (`samples/net/mqtt_sn_publisher`) and any library depending on POSIX socket headers |  Skipped — cannot build with IAR |
-| **SNTP** | `samples/net/sntp` (Zephyr version dependent) |  Skipped — may not build with IAR |
+| **Zephyr net/sockets samples** | All of `samples/net/sockets/*` (including `http_get`, `http_client`, `echo_server`, etc.) | Skipped — cannot build with IAR |
+| **Third-party POSIX libraries** | Paho MQTT C client (`samples/net/mqtt_sn_publisher`) and any library depending on POSIX socket headers | Skipped — cannot build with IAR |
+| **SNTP** | `samples/net/sntp` (Zephyr version dependent) | Skipped — may not build with IAR |
 | **Socket API** | Customer code using `socket()`, `recv()`, `send()`, `close()`, `poll()`, `select()`, `fcntl()` | Not portable — requires Zephyr native BSD socket API |
 | **Linux/POSIX code ports** | Customer code ported from Linux or other POSIX environments | Requires porting effort to Zephyr native socket API |
 
@@ -492,7 +492,6 @@ CONFIG_POSIX_API=n
 [00:00:00.012,000] <inf> phy_mii: PHY (31) ID 0
 [00:00:00.012,000] <inf> eth_renesas_etnd: ETND 10/100 TSN driver initialized
 [00:00:00.012,000] <inf> eth_renesas_etnd: Link DOWN
-*** Booting Zephyr OS build wip_rh850_260630-153-g30c8ce756bbd ***
 [00:00:00.012,000] <inf> net_dhcpv4_client_sample: Run dhcpv4 client
 [00:00:00.012,000] <inf> net_dhcpv4_client_sample: Start on ethernet@ff940000: index=1
 [00:00:01.527,000] <inf> phy_mii: PHY (31) Link speed 100 Mb, full duplex

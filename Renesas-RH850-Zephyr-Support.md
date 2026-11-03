@@ -66,8 +66,15 @@ For getting the Zephyr source code step, please use the following command instea
 | RH850 U2B10 | 468            | R7F70254xFABG-C           |
 | RH850 U2B10 | 468            | R7F70254xAFABG-C          |
 | RH850 U2B10 | 292            | R7F70254xAFABB-C          |
+| RH850 U2B10 | 292            | R7F70254xFABB-C           |
+| RH850 U2B6  | 292            | R7F70255xAFABB-C          |
+| RH850 U2B6  | 292            | R7F70255xBFABB-C          |
+| RH850 U2B6  | 292            | R7F70255xFABB-C           |
 | RH850 U2C8  | 292            | R7F702600AFABB-C          |
 | RH850 U2C8  | 292            | R7F702600FABB-C           |
+| RH850 U2C4  | 292            | R7F702606AFABB-C          |
+| RH850 U2C4  | 292            | R7F702613AFABB-C          |
+| RH850 U2C4  | 292            | R7F702616AFABB-C          |
 
 ## Supported Board List
 
@@ -91,8 +98,9 @@ For getting the Zephyr source code step, please use the following command instea
 | OSTM               | [Counter][Counter]                   | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
 | KCRC               | [CRC][CRC]                           | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
 | DMAC               | [DMA][DMA]                           | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
-| Ethernet T1S       | [Ethernet][Ethernet]                 | Available on Renesas [wip_rh850][wip_rh850 branch] branch | only RH850 U2C8       |
-| Ethernet PHY       | [Ethernet][Ethernet]                 | Available on Renesas [wip_rh850][wip_rh850 branch] branch | only RH850 U2C8       |
+| Ethernet T1S       | [Ethernet][Ethernet]                 | Available on Renesas [wip_rh850][wip_rh850 branch] branch | only RH850 U2C4/U2C8  |
+| Ethernet TSN       | [Ethernet][Ethernet]                 | Available on Renesas [wip_rh850][wip_rh850 branch] branch | only RH850 U2B6/U2B10/U2C4/U2C8 |
+| Ethernet PHY       | [Ethernet][Ethernet]                 | Available on Renesas [wip_rh850][wip_rh850 branch] branch | only RH850 U2B6/U2B10/U2C4/U2C8 |
 | External Interrupt | Interrupt Controller                 | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
 | RIIC               | [I2C][I2C]                           | Available on Renesas [wip_rh850][wip_rh850 branch] branch | only RH850 U2A16/U2B10 |
 | I/O Ports          | [GPIO][GPIO] <br> [Pinctrl][Pinctrl] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
@@ -151,7 +159,9 @@ Refer to the “RH850 Sample and Demo Hardware Configuration” section in the s
 | 4   | PWM  | PWM output and capture functions are supported only by TAUD Unit 0. |
 | 5  | I2C  | Controller (master) mode only; target (slave) mode is not supported. <br> Supported bus speeds are Standard, Fast and Fast-plus; High-speed mode is not supported. <br> Transfers are blocking only (no asynchronous API); no bus-recovery support. |
 | 6   | PWM3P | The three phases (U/V/W) share one period and one deadtime, and enable/disable applies to all six outputs at once. |
-| 6  | RTC  | Calendar years are limited to 2000-2099, with one-second resolution. <br> One alarm supports minute, hour and weekday matching only. |
+| 7  | RTC  | Calendar years are limited to 2000-2099, with one-second resolution. <br> One alarm supports minute, hour and weekday matching only. |
+| 8   | Ethernet TSN | One TX queue and one RX queue. <br> When the destination address filter is enabled, the table is programmed once at open and is not updated at runtime when the network stack joins or leaves multicast groups. <br> On RH850 U2C, ETND throughput is lower than on RH850 U2B, except for UDP download. Measured with zperf: TCP upload about 33 Mbps, TCP download about 46 Mbps, UDP upload about 46 Mbps (U2B: about 71, 95 and 94 Mbps). |
+| 9   | Ethernet T1S | One TX queue and one RX queue. <br> When the destination address filter is enabled, the table is programmed once at open and is not updated at runtime when the network stack joins or leaves multicast groups. |
 
 ---------------------------------------------------------------------------------
 
