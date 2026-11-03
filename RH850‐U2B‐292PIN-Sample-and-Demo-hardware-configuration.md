@@ -27,7 +27,14 @@ Followings are hardware connection and test samples for Y-RH850-U2B-292PIN-PB-T1
   - [ADC Hardware Connection](#adc-hardware-connection)
   - [ADC Samples](#adc-samples)
   - [ADC zTests](#adc-ztests)
-
+- [PSI5 Sample](#psi5-sample)
+  - [PSI5 Hardware Connection](#psi5-hardware-connection)
+  - [PSI5 Samples](#psi5-samples)
+  - [PSI5 zTests](#psi5-ztests)
+- [SENT Sample](#sent-sample)
+  - [SENT Hardware Connection](#sent-hardware-connection)
+  - [SENT Samples](#sent-samples)
+  - [SENT zTests](#sent-ztests)
 - [CANFD Sample](#canfd-sample)
   - [CANFD Hardware Connection](#canfd-hardware-connection)
   - [CANFD Samples](#canfd-samples)
@@ -622,11 +629,11 @@ No external connection is required.
 
 ---------------------------------------------------------------------------------
 
-## PWM Sample
+# PWM Sample
 
-### 1. Hardware Configuration
+## 1. Hardware Configuration
 
-#### Required Connections
+### Required Connections
 Only the pins wired on the board are configured:
 | Signal | Port Pin | Alternate Function | Board Pin | Description |
 |--------|----------|--------------------|-----------|-------------|
@@ -636,7 +643,7 @@ Only the pins wired on the board are configured:
 
 **Note:** Pins with `renesas,direct-control` property set require direct control register configuration.
 
-### 2. DTS Node Reference
+## 2. DTS Node Reference
 
 The SoC devicetree only contains the SoC settings; the board devicetree adds pins.
 
@@ -679,7 +686,7 @@ pwm0_ch0: pwm@ffbf4000 {
 };
 ```
 
-### 3. Sample Application — `samples/basic/blinky_pwm`
+## 3. Sample Application — `samples/basic/blinky_pwm`
 
 The [PWM Blinky](https://docs.zephyrproject.org/latest/samples/basic/blinky_pwm/README.html) sample is an LED using the PWM API. It generates a PWM signal with a 50% duty cycle and periodically changes the PWM frequency. The board devicetree provides both normal (PWM_POLARITY_NORMAL) and inverted (PWM_POLARITY_INVERTED) polarity configurations. Since the standard Zephyr blinky_pwm sample uses only one PWM LED configuration during execution, normal polarity is used by default, while inverted polarity can be selected separately for validation.
 
@@ -705,7 +712,7 @@ The ADC module supports ADC conversion validation for this board.
 
 ## ADC Samples
 
-* [adc_dt](https://docs.zephyrproject.org/latest/samples/drivers/adc/adc_dt/README.html)(`samples/drivers/adc/adc_dt`)
+* [adc_dt](https://docs.zephyrproject.org/latest/samples/drivers/adc/adc_dt/README.html) (`samples/drivers/adc/adc_dt`)
 
   * Hardware configuration: 
       - ADC: refer to [ADC Hardware Connection](#adc-sample).
@@ -721,7 +728,7 @@ The ADC module supports ADC conversion validation for this board.
     ...
     ```
 
-* [adc_sequence](https://docs.zephyrproject.org/latest/samples/drivers/adc/adc_sequence/README.html)(`samples/drivers/adc/adc_sequence`)
+* [adc_sequence](https://docs.zephyrproject.org/latest/samples/drivers/adc/adc_sequence/README.html) (`samples/drivers/adc/adc_sequence`)
 
   * Hardware configuration: 
       - ADC: refer to [ADC Hardware Connection](#adc-sample).
@@ -742,7 +749,7 @@ The ADC module supports ADC conversion validation for this board.
     ...
     ```
 
-* [adc_stream](https://docs.zephyrproject.org/latest/samples/drivers/adc/adc_stream/README.html)(`samples/drivers/adc/adc_stream`)
+* [adc_stream](https://docs.zephyrproject.org/latest/samples/drivers/adc/adc_stream/README.html) (`samples/drivers/adc/adc_stream`)
 
   * Hardware configuration:
       - ADC: refer to [ADC Hardware Connection](#adc-sample).
@@ -783,6 +790,99 @@ The ADC module supports ADC conversion validation for this board.
     ```bash
     west build -p always -b pb_rh850u2b_292pin/r7f70254xafabb-c tests/drivers/adc/adc_accuracy_test
     ```
+---------------------------------------------------------------------------------
+
+# PSI5 Sample
+
+The PSI5 (Peripheral Sensor Interface 5) driver (`drivers/psi5/psi5_renesas_rh850.c`) receives sensor data frames and serial messages and transmits sync/data frames through the PSI5 API (`include/zephyr/drivers/psi5/psi5.h`). The sample and test overlays enable channel 0 of PSI50 (sync pulse period 500 us, 125 kbit/s receive rate, receive slot 0 with 10 data bits and parity).
+
+PSI5 is available only on the R7F70254x SoCs of this board (not on R7F70255x).
+
+## PSI5 Hardware Connection
+
+| Signal | I/O Pin | Alternate Function |
+| ------ | ------- | ------------------ |
+| PSI50TX | P02_1 | ALT_OUT2 |
+| PSI50RX | P02_0 | ALT_IN2 |
+
+The pins are selected by `psi50_default` in the overlays of `samples/drivers/psi5` and `tests/drivers/psi5`. The board connector pins are not described in the source; refer to the board manual.
+
+## PSI5 Samples
+
+* **psi5** (`samples/drivers/psi5`): Register the receive callbacks, start the sync pulses and transmit a long frame (data `0x1234`) on channel 0.
+
+  * Hardware configuration: a PSI5 sensor must be connected to the PSI50 pins above (the sample uses the `psi5-0` alias).
+  * Build command:
+
+    ```bash
+    west build -p always -b pb_rh850u2b_292pin/r7f70254xafabb-c samples/drivers/psi5
+    ```
+
+  * Output format: `Transmitted data on channel 0` after each transmission, and `Received a frame on channel 0, ...` for each received frame.
+
+## PSI5 zTests
+
+* **zTest psi5_api** (`tests/drivers/psi5/psi5_api`): Verify sync start/stop, receive callback registration and transmit with and without callback.
+
+  * Hardware configuration: no sensor is required by the test source.
+  * Build command:
+
+    ```bash
+    west build -p always -b pb_rh850u2b_292pin/r7f70254xafabb-c tests/drivers/psi5/psi5_api
+    ```
+
+* **zTest psi5_rx** (`tests/drivers/psi5/psi5_rx`): Receive Manchester-coded PSI5 frames generated by a test-only sensor emulator.
+
+  * Hardware configuration: wire **P22_0** (emulator output) to **P02_0** (PSI50RX).
+  * Build commands (synchronous data frame, asynchronous serial message, asynchronous data frame):
+
+    ```bash
+    west build -p always -b pb_rh850u2b_292pin/r7f70254xafabb-c tests/drivers/psi5/psi5_rx
+    west build -p always -b pb_rh850u2b_292pin/r7f70254xafabb-c tests/drivers/psi5/psi5_rx -- -DEXTRA_DTC_OVERLAY_FILE="async.overlay;smc.overlay"
+    west build -p always -b pb_rh850u2b_292pin/r7f70254xafabb-c tests/drivers/psi5/psi5_rx -- -DEXTRA_DTC_OVERLAY_FILE="async.overlay"
+    ```
+
+---------------------------------------------------------------------------------
+
+# SENT Sample
+
+The SENT (Single Edge Nibble Transmission) driver (`drivers/sent/sent_renesas_rh850.c`) receives SENT frames through the SENT API (`include/zephyr/drivers/sent/sent.h`). The sample overlay enables channel 0 of SENT1 (6 data nibbles, 3 us clock tick, enhanced serial slow-message format, successive calibration pulse method 2).
+
+## SENT Hardware Connection
+
+| Signal | I/O Pin | Alternate Function |
+| ------ | ------- | ------------------ |
+| SENT1 RX | P02_7 | ALT_IN3 |
+
+The pin is selected by `sent1_default` in the board pinctrl. The board connector pin is not described in the source; refer to the board manual.
+
+## SENT Samples
+
+* **sent** (`samples/drivers/sent`): Receive SENT frames on SENT1.
+
+  * Hardware configuration: a SENT sensor must be connected to the SENT1 RX pin above (the sample uses the `sent0` alias).
+  * Build command:
+
+    ```bash
+    west build -p always -b pb_rh850u2b_292pin/r7f70254xafabb-c samples/drivers/sent
+    ```
+
+## SENT zTests
+
+The emulator tests generate SENT waveforms with TAUD0 (channel 1 output, **P00_1**), so no sensor is needed. Wire **P00_1** (TAUD0O1) to the **P02_7** (SENT1 RX) pin and connect the board GND to the emulator GND.
+
+* **zTest sent_emu** (`tests/drivers/sent/sent_emu`): Receive enhanced-serial SENT frames with CPU data transfer.
+* **zTest sent_emu_dma** (`tests/drivers/sent/sent_emu_dma`): The same test with DMA data transfer.
+* **zTest sent_emu_feature_test** (`tests/drivers/sent/sent_emu_feature_test`): Pause pulse (variable and fixed length), Fast Channel CRC (recommended and legacy), calibration pulse error recovery and multi-channel variants; the variants are listed in `tests.yaml`.
+
+  * Build commands:
+
+    ```bash
+    west build -p always -b pb_rh850u2b_292pin/r7f70254xafabb-c tests/drivers/sent/sent_emu
+    west build -p always -b pb_rh850u2b_292pin/r7f70254xafabb-c tests/drivers/sent/sent_emu_dma
+    west build -p always -b pb_rh850u2b_292pin/r7f70254xafabb-c tests/drivers/sent/sent_emu_feature_test
+    ```
+
 ---------------------------------------------------------------------------------
 
 # CANFD Sample

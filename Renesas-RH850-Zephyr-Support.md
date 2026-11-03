@@ -26,7 +26,7 @@ The Renesas RH850 MCU is currently supported on [Zephyr latest](https://docs.zep
 
 **Supported Host OS**
 - Ubuntu version 24.04 LTS and later
-- Windows 10 or 11
+- Windows 10 or later
 
 **Development Environments**
 
@@ -60,21 +60,50 @@ For getting the Zephyr source code step, please use the following command instea
 
 | Group name  | Number of pins | Chip Part Number/SoC Name |
 | ----------- | -------------- | ------------------------- |
-| RH850 U2A16 | 516            | R7F702300EBBG-C           |
+| RH850 U2A16 | 292            | R7F702300AFABA-C          |
+| RH850 U2A16 | 292            | R7F702300BFABA-C          |
+| RH850 U2A16 | 292            | R7F702300EABA-C           |
+| RH850 U2A16 | 373            | R7F702300AEBBB-C          |
+| RH850 U2A16 | 373            | R7F702300BEBBB-C          |
+| RH850 U2A16 | 373            | R7F702300EBBB-C           |
 | RH850 U2A16 | 516            | R7F702300AEBBC-C          |
 | RH850 U2A16 | 516            | R7F702300BEBBC-C          |
-| RH850 U2B10 | 468            | R7F70254xFABG-C           |
-| RH850 U2B10 | 468            | R7F70254xAFABG-C          |
+| RH850 U2A16 | 516            | R7F702300EBBG-C           |
+| RH850 U2A6  | 144            | R7F702302FAFM-C           |
+| RH850 U2A6  | 156            | R7F702302FABD-C           |
+| RH850 U2A6  | 176            | R7F702302FAFK-C           |
+| RH850 U2A6  | 292            | R7F702302FABB-C           |
+| RH850 U2A8  | 292            | R7F702301AFABG-C          |
+| RH850 U2A8  | 292            | R7F702301BFABG-C          |
+| RH850 U2A8  | 292            | R7F702301EABG-C           |
+| RH850 U2A8  | 373            | R7F702301AEBBA-C          |
+| RH850 U2A8  | 373            | R7F702301BEBBA-C          |
+| RH850 U2A8  | 373            | R7F702301EBBA-C           |
 | RH850 U2B10 | 292            | R7F70254xAFABB-C          |
 | RH850 U2B10 | 292            | R7F70254xFABB-C           |
+| RH850 U2B10 | 373            | R7F70254xAFABA-C          |
+| RH850 U2B10 | 373            | R7F70254xFABA-C           |
+| RH850 U2B10 | 468            | R7F70254xAFABG-C          |
+| RH850 U2B10 | 468            | R7F70254xFABG-C           |
 | RH850 U2B6  | 292            | R7F70255xAFABB-C          |
 | RH850 U2B6  | 292            | R7F70255xBFABB-C          |
 | RH850 U2B6  | 292            | R7F70255xFABB-C           |
-| RH850 U2C8  | 292            | R7F702600AFABB-C          |
-| RH850 U2C8  | 292            | R7F702600FABB-C           |
+| RH850 U2C2  | 100            | R7F702608AFAFD-C          |
+| RH850 U2C2  | 144            | R7F702615AFAFB-C          |
+| RH850 U2C2  | 144            | R7F702615AFAFM-C          |
+| RH850 U2C4  | 100            | R7F702606AFAFD-C          |
+| RH850 U2C4  | 100            | R7F702613AFAFD-C          |
+| RH850 U2C4  | 100            | R7F702616AFAFD-C          |
+| RH850 U2C4  | 144            | R7F702606AFAFB-C          |
+| RH850 U2C4  | 144            | R7F702606AFAFM-C          |
+| RH850 U2C4  | 144            | R7F702614AFAFB-C          |
+| RH850 U2C4  | 144            | R7F702614AFAFM-C          |
+| RH850 U2C4  | 144            | R7F702616AFAFB-C          |
+| RH850 U2C4  | 144            | R7F702616AFAFM-C          |
 | RH850 U2C4  | 292            | R7F702606AFABB-C          |
 | RH850 U2C4  | 292            | R7F702613AFABB-C          |
 | RH850 U2C4  | 292            | R7F702616AFABB-C          |
+| RH850 U2C8  | 292            | R7F702600AFABB-C          |
 
 ## Supported Board List
 
@@ -84,6 +113,14 @@ For getting the Zephyr source code step, please use the following command instea
 | [Y-RH850-U2B-292PIN-PB-T1-V1][Y-RH850-U2B-292PIN-PB-T1-V1 link] (pb_rh850u2b_292pin) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [ RH850-U2B-292PIN Sample and Demo hardware configuration][RH850-U2B-292PIN-HW connection] |
 | [Y-RH850-U2B-468PIN-PB-T1-V1][Y-RH850-U2B-468PIN-PB-T1-V1 link] (pb_rh850u2b_468pin) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [ RH850-U2B-468PIN Sample and Demo hardware configuration][RH850-U2B-468PIN-HW connection] |
 | [Y-RH850-U2C-292PIN-PB-T1-V1][Y-RH850-U2C-292PIN-PB-T1-V1 link] (pb_rh850u2c_292pin) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [ RH850-U2C-292PIN Sample and Demo hardware configuration][RH850-U2C-292PIN-HW connection] |
+| RH850/U2A 144pin PiggyBack Board (`pb_rh850u2a_144pin`) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | - |
+| RH850/U2A 156pin PiggyBack Board (`pb_rh850u2a_156pin`) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | - |
+| RH850/U2A 176pin PiggyBack Board (`pb_rh850u2a_176pin`) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | - |
+| RH850/U2A 292pin PiggyBack Board (`pb_rh850u2a_292pin`) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | - |
+| RH850/U2A 373pin PiggyBack Board (`pb_rh850u2a_373pin`) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | - |
+| Piggy Board RH850 U2B 373pin (`pb_rh850u2b_373pin`) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | - |
+| Piggy Board RH850 U2C 100pin (`pb_rh850u2c_100pin`) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | - |
+| Piggy Board RH850 U2C 144pin (`pb_rh850u2c_144pin`) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | - |
 | RH850/U2A Starter Kit (`y_ask_rh850u2a`) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [RH850/U2A Starter Kit hardware configuration](https://github.com/renesas/zephyr/wiki/RH850-U2A-Starter-Kit-Sample-and-Demo-hardware-configuration) |
 | RH850/U2B Starter Kit (`y_ask_rh850u2b`) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [RH850/U2B Starter Kit hardware configuration](https://github.com/renesas/zephyr/wiki/RH850-U2B-Starter-Kit-Sample-and-Demo-hardware-configuration) |
 | RH850/U2C Starter Kit (`y_ask_rh850u2c`) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [RH850/U2C Starter Kit hardware configuration](https://github.com/renesas/zephyr/wiki/RH850-U2C-Starter-Kit-Sample-and-Demo-hardware-configuration) |
@@ -102,16 +139,19 @@ For getting the Zephyr source code step, please use the following command instea
 | Ethernet TSN       | [Ethernet][Ethernet]                 | Available on Renesas [wip_rh850][wip_rh850 branch] branch | only RH850 U2B6/U2B10/U2C4/U2C8 |
 | Ethernet PHY       | [Ethernet][Ethernet]                 | Available on Renesas [wip_rh850][wip_rh850 branch] branch | only RH850 U2B6/U2B10/U2C4/U2C8 |
 | External Interrupt | Interrupt Controller                 | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
-| RIIC               | [I2C][I2C]                           | Available on Renesas [wip_rh850][wip_rh850 branch] branch | only RH850 U2A16/U2B10 |
+| RIIC               | [I2C][I2C]                           | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All devices except RH850 U2B6 (R7F70255x) |
 | I/O Ports          | [GPIO][GPIO] <br> [Pinctrl][Pinctrl] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
 | OSTM               | [System Timer][System Timer]         | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
 | RLIN3 (UART)       | [UART][UART]                         | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
-| RTCA               | [RTC][RTC]                           | Available on Renesas [wip_rh850][wip_rh850 branch] branch | only RH850 U2C8/U2A16 |
+| RTCA               | [RTC][RTC]                           | Available on Renesas [wip_rh850][wip_rh850 branch] branch | RH850 U2A and U2C (not available on U2B) |
 | MSPI               | [SPI][SPI]                           | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
 | WDTB               | [Watchdog][Watchdog]                 | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
 | TAUD               | [PWM][PWM]                           | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
 | TAUD (3-phase PWM) | PWM3P                                | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All devices except R7F702302 156-pin and 144-pin (no PWM3P). R7F702302 176-pin has PWM3P0 only |
 | PIC                | PIC                                  | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
+| SSIF (I2S)         | [I2S][I2S]                           | Available on Renesas [wip_rh850][wip_rh850 branch] branch | RH850 U2C only |
+| PSI5               | PSI5                                 | Available on Renesas [wip_rh850][wip_rh850 branch] branch | RH850 U2A, RH850 U2B10 (R7F70254x), RH850 U2C |
+| RSENT (SENT)       | SENT                                 | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
 
 
 --------------------------------------------------------------------------------------------------------------------
@@ -151,17 +191,18 @@ Refer to the “RH850 Sample and Demo Hardware Configuration” section in the s
 ---------------------------------------------------------------------------------
 
 # Limitations
-| No  | Item | Description of limitations                                                                                                                    |
-| --- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | UART | When running at a baud rate of 1 Mbps, the processing time is slower than the rate at which new bytes are received, causing an overrun error. |
-| 2   | ADC  | The ADC multicycle feature is not supported. <br> External analog multiplexer control is not supported. <br> Hardware trigger source selection is supported in asynchronous ADC read modeare not fully supported. <br> ADC stream support is currently validated using DMA transfer mode are not fully supported. <br> Complete LPS low-power ADC operation is not supported. The ADC-side LPS trigger selector in FSP is not sufficient for complete LPS/low-power operation. |
-| 3   | CANFD  | Listen-only, one-shot and triple-sampling modes are not supported in the current integration. <br> Common FIFO TX mode is not supported; transmission uses priority TX queues. <br> Test coverage is incomplete; additional RX FIFO, TX queue and two-channel communication tests are planned. |
-| 4   | PWM  | PWM output and capture functions are supported only by TAUD Unit 0. |
-| 5  | I2C  | Controller (master) mode only; target (slave) mode is not supported. <br> Supported bus speeds are Standard, Fast and Fast-plus; High-speed mode is not supported. <br> Transfers are blocking only (no asynchronous API); no bus-recovery support. |
-| 6   | PWM3P | The three phases (U/V/W) share one period and one deadtime, and enable/disable applies to all six outputs at once. |
-| 7  | RTC  | Calendar years are limited to 2000-2099, with one-second resolution. <br> One alarm supports minute, hour and weekday matching only. |
-| 8   | Ethernet TSN | One TX queue and one RX queue. <br> When the destination address filter is enabled, the table is programmed once at open and is not updated at runtime when the network stack joins or leaves multicast groups. <br> On RH850 U2C, ETND throughput is lower than on RH850 U2B, except for UDP download. Measured with zperf: TCP upload about 33 Mbps, TCP download about 46 Mbps, UDP upload about 46 Mbps (U2B: about 71, 95 and 94 Mbps). |
-| 9   | Ethernet T1S | One TX queue and one RX queue. <br> When the destination address filter is enabled, the table is programmed once at open and is not updated at runtime when the network stack joins or leaves multicast groups. |
+| No  | Item         | Description of limitations |
+| --- | ------------ | -------------------------- |
+| 1   | UART         | When running at a baud rate of 1 Mbps, the processing time is slower than the rate at which new bytes are received, causing an overrun error. |
+| 2   | ADC          | The ADC multicycle feature is not supported. <br> External analog multiplexer control is not supported. <br> Hardware trigger source selection is supported in asynchronous ADC read mode; however, it has not been validated and tested. <br> ADC stream support is currently validated using DMA transfer mode only. Testing has been limited to the standard Zephyr ADC stream sample, and other usage scenarios have not yet been fully verified. <br> Complete LPS low-power ADC operation is not supported. The ADC-side LPS trigger selector in FSP is not sufficient for complete LPS/low-power operation. |
+| 3   | CANFD        | Listen-only, one-shot and triple-sampling modes are not supported in the current integration. <br> Common FIFO TX mode is not supported; transmission uses priority TX queues. |
+| 4   | PWM          | PWM output and capture functions are supported only by TAUD Unit 0. <br> Synchronized channels under the same primary channel share the same PWM period. |
+| 5   | I2C          | Controller (master) mode only; target (slave) mode is not supported. <br> Supported bus speeds are Standard, Fast and Fast-plus; High-speed mode is not supported. <br> Transfers are blocking only (no asynchronous API); no bus-recovery support. |
+| 6   | PWM3P        | The three phases (U/V/W) share one period and one deadtime, and enable/disable applies to all six outputs at once. |
+| 7   | RTC          | Calendar years are limited to 2000-2099, with one-second resolution. <br> One alarm supports minute, hour and weekday matching only. |
+| 8   | PIC          | No runtime API. The PIC is configured once at boot time and cannot be reconfigured at runtime. <br> Only the TAUD input control, TAUD INT signal, triangle-wave PWM and ADC hardware trigger routing are supported; other PIC routes are not. <br> Available TAUD units, INT signal outputs, ADC units and scan groups depend on the MCU (checked at build time). <br> The PIC node is disabled by default and must be enabled by the application overlay. |
+| 9   | Ethernet TSN | One TX queue and one RX queue. <br> When the destination address filter is enabled, the table is programmed once at open and is not updated at runtime when the network stack joins or leaves multicast groups. <br> On RH850 U2C, ETND throughput is lower than on RH850 U2B, except for UDP download. Measured with zperf: TCP upload about 33 Mbps, TCP download about 46 Mbps, UDP upload about 46 Mbps (U2B: about 71, 95 and 94 Mbps). |
+| 10  | Ethernet T1S | One TX queue and one RX queue. <br> When the destination address filter is enabled, the table is programmed once at open and is not updated at runtime when the network stack joins or leaves multicast groups. |
 
 ---------------------------------------------------------------------------------
 
