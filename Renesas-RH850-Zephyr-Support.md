@@ -218,7 +218,7 @@ Refer to the “RH850 Sample and Demo Hardware Configuration” section in the s
 
 | Release version    | Release date  | Release Scope                                                                                                                                                                                                                                                                       |
 | ----------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Final release | Dec 31 2026 | (Subject to be changed) <br> - I3C, LIN, Power Management, LVD <br> - All device variants <br> - MPU (Memory Protection Unit), SMP (Symmetric Multiprocessing) |
+| Final release | Dec 31 2026 | (Subject to be changed) <br> - Driver: I3C, LIN, Power Management, LVD <br> - Board and device: All device variants <br> - MPU (Memory Protection Unit) and SMP (Symmetric Multiprocessing) |
 
 
 [Y-RH850-U2A-516PIN-PB-T1-V1 link]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-u2a-516pin-pb-t1-v1>
