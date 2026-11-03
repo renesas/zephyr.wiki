@@ -216,9 +216,9 @@ Refer to the “RH850 Sample and Demo Hardware Configuration” section in the s
 
 # Next Release
 
-| Relase version    | Relase date  | Release Scope                                                                                                                                                                                                                                                                       |
+| Release version    | Release date  | Release Scope                                                                                                                                                                                                                                                                       |
 | ----------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Beta2 release | Oct 31 2026 |(Subject to be changed) I2S, PWM3P, Ethernet TSN, PSI5, RSENT |
+| Final release | Dec 31 2026 | (Subject to be changed) <br> - I3C, LIN, Power Management, LVD <br> - All device variants <br> - MPU (Memory Protection Unit), SMP (Symmetric Multiprocessing) |
 
 
 [Y-RH850-U2A-516PIN-PB-T1-V1 link]: <https://www.renesas.com/en/design-resources/boards-kits/y-rh850-u2a-516pin-pb-t1-v1>
