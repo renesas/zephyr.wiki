@@ -150,8 +150,8 @@ For getting the Zephyr source code step, please use the following command instea
 | TAUD (3-phase PWM) | PWM3P                                | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All devices except R7F702302 156-pin and 144-pin (no PWM3P). R7F702302 176-pin has PWM3P0 only |
 | PIC                | PIC                                  | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
 | SSIF (I2S)         | [I2S][I2S]                           | Available on Renesas [wip_rh850][wip_rh850 branch] branch | RH850 U2C only |
-| PSI5               | PSI5                                 | Available on Renesas [wip_rh850][wip_rh850 branch] branch | RH850 U2A, RH850 U2B10 (R7F70254x), RH850 U2C |
-| RSENT (SENT)       | SENT                                 | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
+| PSI5               | [PSI5][PSI5]                         | Available on Renesas [wip_rh850][wip_rh850 branch] branch | RH850 U2A, RH850 U2B10 (R7F70254x), RH850 U2C |
+| RSENT (SENT)       | [SENT][SENT]                         | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices |
 
 
 --------------------------------------------------------------------------------------------------------------------
@@ -260,3 +260,5 @@ Refer to the “RH850 Sample and Demo Hardware Configuration” section in the s
 [I2S]: <https://docs.zephyrproject.org/latest/hardware/peripherals/audio/i2s.html>
 [RTC]: <https://docs.zephyrproject.org/latest/hardware/peripherals/rtc.html>
 [Watchdog]: <https://docs.zephyrproject.org/latest/hardware/peripherals/watchdog.html>
+[PSI5]: <https://docs.zephyrproject.org/latest/hardware/peripherals/psi5.html>
+[SENT]: <https://docs.zephyrproject.org/latest/hardware/peripherals/sent.html>
