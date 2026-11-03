@@ -21,6 +21,10 @@ Followings are hardware connection and test samples for Y-RH850-U2A-516PIN-PB-T1
   - [PIC Hardware Connection](#pic-hardware-connection)
   - [PIC zTests](#pic-ztests)
 - [PWM Sample](#pwm-sample)
+- [RTC Sample](#rtc-sample)
+  - [RTC Hardware Connection](#rtc-hardware-connection)
+  - [RTC Samples](#rtc-samples)
+  - [RTC zTests](#rtc-ztests)
 
 ---------------------------------------------------------------------------------
 # Option Byte Configuration
@@ -360,3 +364,88 @@ The [PWM Blinky](https://docs.zephyrproject.org/latest/samples/basic/blinky_pwm/
 ```bash
 west build -p always -b pb_rh850u2a_516pin/r7f702300bebbc-c ./samples/basic/blinky_pwm
 ```
+
+
+# RTC Sample
+
+The RH850 MCU U2x RTC driver (`drivers/rtc/rtc_renesas_rh850.c`) provides calendar, alarm and update-callback functions through the Zephyr RTC API. The instructions below cover the regular PB targets in the [Support Board List](#support-board-list).
+
+## RTC Hardware Connection
+
+RTC0 uses the internal low-speed oscillator, configured for 240 kHz in the current integration. No additional RTC signal wiring is required.
+
+Connect the board power supply and J-Link debug probe. Connect the board console UART to the host using the [Default UART Connection](#default-uart-connection), and open the serial terminal at **115200 baud, 8 data bits, no parity and 1 stop bit**.
+
+The examples use `pb_rh850u2a_516pin/r7f702300bebbc-c`. Replace this target with the required PB board/SoC from the supported-device and board lists.
+
+## RTC Samples
+
+(`samples/drivers/rtc`): Set a fixed initial date/time, then read and print the RTC calendar approximately once per second.
+
+Build and flash from the Zephyr directory:
+
+```bash
+west build -p always -b pb_rh850u2a_516pin/r7f702300bebbc-c samples/drivers/rtc
+west flash
+```
+
+Each application start sets the RTC to `2024-11-17 04:19:00`. Confirm that the printed time keeps increasing:
+
+```text
+RTC date and time: 2024-11-17 04:19:00
+RTC date and time: 2024-11-17 04:19:01
+RTC date and time: 2024-11-17 04:19:02
+```
+
+## RTC zTests
+
+### RTC API Test
+
+(`tests/drivers/rtc/rtc_api`): Verify calendar set/get, time progression, alarm configuration/readback, alarm notification and periodic update callbacks. This suite exercises the physical RTCA driver.
+
+```bash
+west build -p always -b pb_rh850u2a_516pin/r7f702300bebbc-c tests/drivers/rtc/rtc_api
+west flash
+```
+
+Check the final result for:
+
+```text
+TESTSUITE rtc_api succeeded
+PROJECT EXECUTION SUCCESSFUL
+```
+
+`test_y2k` is expected to be skipped because it starts in 1999, outside the driver's supported year range. Invalid-input checks can produce error messages; assess the final test summary when determining the result.
+
+### RTC Shell Test
+
+(`tests/drivers/rtc/shell`): Verify RTC shell command parsing, date/time formatting and error handling with a fake RTC and the dummy shell backend.
+
+```bash
+west build -p always -b pb_rh850u2a_516pin/r7f702300bebbc-c tests/drivers/rtc/shell
+west flash
+```
+
+This is a software command test. Physical RTC behavior is covered by the API test above.
+
+### RTC Helper and Utility Tests
+
+These suites verify software conversion and validation helpers. They do not measure physical RTC accuracy or validate hardware calibration.
+
+| Test Location | Purpose |
+| ------------- | ------- |
+| `tests/drivers/rtc/rtc_api_helpers` | Verify RTC structure conversion and frequency-to-calibration calculations. |
+| `tests/drivers/rtc/rtc_utils` | Verify calendar/alarm field validation and range checks. |
+
+Build and flash the required suite:
+
+```bash
+west build -p always -b pb_rh850u2a_516pin/r7f702300bebbc-c tests/drivers/rtc/rtc_api_helpers
+west flash
+```
+
+```bash
+west build -p always -b pb_rh850u2a_516pin/r7f702300bebbc-c tests/drivers/rtc/rtc_utils
+west flash
+```
+

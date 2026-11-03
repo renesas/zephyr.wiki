@@ -148,6 +148,7 @@ Refer to the “RH850 Sample and Demo Hardware Configuration” section in the s
 | 4   | PWM  | PWM output and capture functions are supported only by TAUD Unit 0. |
 | 5  | I2C  | Controller (master) mode only; target (slave) mode is not supported. <br> Supported bus speeds are Standard, Fast and Fast-plus; High-speed mode is not supported. <br> Transfers are blocking only (no asynchronous API); no bus-recovery support. |
 | 6   | PWM3P | The three phases (U/V/W) share one period and one deadtime, and enable/disable applies to all six outputs at once. |
+| 6  | RTC  | Calendar years are limited to 2000-2099, with one-second resolution. <br> One alarm supports minute, hour and weekday matching only. |
 
 ---------------------------------------------------------------------------------
 
