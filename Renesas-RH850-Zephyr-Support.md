@@ -77,6 +77,9 @@ For getting the Zephyr source code step, please use the following command instea
 | [Y-RH850-U2B-292PIN-PB-T1-V1][Y-RH850-U2B-292PIN-PB-T1-V1 link] (pb_rh850u2b_292pin) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [ RH850-U2B-292PIN Sample and Demo hardware configuration][RH850-U2B-292PIN-HW connection] |
 | [Y-RH850-U2B-468PIN-PB-T1-V1][Y-RH850-U2B-468PIN-PB-T1-V1 link] (pb_rh850u2b_468pin) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [ RH850-U2B-468PIN Sample and Demo hardware configuration][RH850-U2B-468PIN-HW connection] |
 | [Y-RH850-U2C-292PIN-PB-T1-V1][Y-RH850-U2C-292PIN-PB-T1-V1 link] (pb_rh850u2c_292pin) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [ RH850-U2C-292PIN Sample and Demo hardware configuration][RH850-U2C-292PIN-HW connection] |
+| RH850/U2A Starter Kit (`y_ask_rh850u2a`) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [RH850/U2A Starter Kit hardware configuration](https://github.com/renesas/zephyr/wiki/RH850-U2A-Starter-Kit-Sample-and-Demo-hardware-configuration) |
+| RH850/U2B Starter Kit (`y_ask_rh850u2b`) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [RH850/U2B Starter Kit hardware configuration](https://github.com/renesas/zephyr/wiki/RH850-U2B-Starter-Kit-Sample-and-Demo-hardware-configuration) |
+| RH850/U2C Starter Kit (`y_ask_rh850u2c`) | Available on Renesas [wip_rh850][wip_rh850 branch] branch | [RH850/U2C Starter Kit hardware configuration](https://github.com/renesas/zephyr/wiki/RH850-U2C-Starter-Kit-Sample-and-Demo-hardware-configuration) |
 
 ## HWIP and Driver List
 
@@ -131,7 +134,7 @@ Currently RH850 arch hasn't support on Zephyr SDK yet, so we need to setup IAR R
 - Once the build is completed successfully, apply the common flash command as described below:
 
 **Flash command:**
-  `$ west flash -- --tool-opt="-auth id FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF -osc 20“`
+  `$ west flash -- --tool-opt="-auth id FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF -osc 20"`
 
 **Samples**
 
@@ -144,7 +147,7 @@ Refer to the “RH850 Sample and Demo Hardware Configuration” section in the s
 | --- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | UART | When running at a baud rate of 1 Mbps, the processing time is slower than the rate at which new bytes are received, causing an overrun error. |
 | 2   | ADC  | The ADC multicycle feature is not supported. <br> External analog multiplexer control is not supported. <br> Hardware trigger source selection is supported in asynchronous ADC read modeare not fully supported. <br> ADC stream support is currently validated using DMA transfer mode are not fully supported. <br> Complete LPS low-power ADC operation is not supported. The ADC-side LPS trigger selector in FSP is not sufficient for complete LPS/low-power operation. |
-| 3   | CAN  | The current implementation supports only the following basic CANFD features: <br> Transmit Buffer. <br> Receive Buffer, Receive FIFO, Common FIFO Receive Mode. <br> Internal Loopback and Inter-channel Test Mode. <br> Receive Filter (Acceptance Filter List). <br> Error Bit Detection, Bus Error Warning/Passive and Bus-Off reporting. |
+| 3   | CANFD  | Listen-only, one-shot and triple-sampling modes are not supported in the current integration. <br> Common FIFO TX mode is not supported; transmission uses priority TX queues. <br> Test coverage is incomplete; additional RX FIFO, TX queue and two-channel communication tests are planned. |
 | 4   | PWM  | PWM output and capture functions are supported only by TAUD Unit 0. |
 | 5  | I2C  | Controller (master) mode only; target (slave) mode is not supported. <br> Supported bus speeds are Standard, Fast and Fast-plus; High-speed mode is not supported. <br> Transfers are blocking only (no asynchronous API); no bus-recovery support. |
 | 6   | PWM3P | The three phases (U/V/W) share one period and one deadtime, and enable/disable applies to all six outputs at once. |
