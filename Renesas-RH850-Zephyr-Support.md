@@ -130,15 +130,16 @@ For getting the Zephyr source code step, please use the following command instea
 The "Description of change" column compares this release with the previous release tag [wip_rh850_260630](https://github.com/renesas/zephyr/releases/tag/wip_rh850_260630):
 
 - **No changes**: the module was available in the previous release and is not changed.
-- **Bug fixes and Improvement**: the module was available in the previous release and has changes in this release.
+- **Support new features**: the module was available in the previous release and gains new features in this release.
+- **Bug fixes and Improvement**: the module was available in the previous release and has bug fixes or improvements in this release.
 - **Initial version**: the module is added in this release.
 
 
 | Renesas HW IP | Mapping to Zephyr | Status | Board | Description of change |
 | ------------------ | ------------------------------------ | --------------------------------------------------------- | --------------------- | --- |
-| ADCK/ADCJ | [ADC][ADC] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices | Bug fixes and Improvement |
-| RS-CANFD | [CAN][CAN] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices | Bug fixes and Improvement |
-| Clock control | [Clock Control][Clock Control] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices | Bug fixes and Improvement |
+| ADCK/ADCJ | [ADC][ADC] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices | Support new features |
+| RS-CANFD | [CAN][CAN] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices | Support new features |
+| Clock control | [Clock Control][Clock Control] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices | Support new features |
 | OSTM | [Counter][Counter] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices | Bug fixes and Improvement |
 | KCRC | [CRC][CRC] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices | Bug fixes and Improvement |
 | DMAC | [DMA][DMA] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices | Bug fixes and Improvement |
@@ -153,7 +154,7 @@ The "Description of change" column compares this release with the previous relea
 | RTCA | [RTC][RTC] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | RH850 U2A and U2C (not available on U2B) | Bug fixes and Improvement |
 | MSPI | [SPI][SPI] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices | Bug fixes and Improvement |
 | WDTB | [Watchdog][Watchdog] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices | Bug fixes and Improvement |
-| TAUD | [PWM][PWM] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices | Bug fixes and Improvement |
+| TAUD | [PWM][PWM] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices | Support new features |
 | TAUD (3-phase PWM) | PWM3P | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All devices except R7F702302 156-pin and 144-pin (no PWM3P). R7F702302 176-pin has PWM3P0 only | Initial version |
 | PIC | PIC | Available on Renesas [wip_rh850][wip_rh850 branch] branch | All available devices | Initial version |
 | SSIF (I2S) | [I2S][I2S] | Available on Renesas [wip_rh850][wip_rh850 branch] branch | RH850 U2C only | Initial version |
