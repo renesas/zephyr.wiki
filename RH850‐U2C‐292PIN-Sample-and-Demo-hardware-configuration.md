@@ -789,10 +789,6 @@ CONFIG_POSIX_API=n
 
 ---------------------------------------------------------------------------------
 
-<<<<<<< HEAD
-
-=======
->>>>>>> 3362d0d (Update RH850 documents: fix mistakes and add PSI5, SENT and I2S)
 # ADC Sample
 
 The ADC module supports ADC conversion validation for this board.
