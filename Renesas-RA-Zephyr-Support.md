@@ -152,3 +152,4 @@ For on going PR on Zephyr upstream activity regarding Renesas RA MCU series on Z
 ## Special sample application
 
 * [AWS MQTT demo application](https://github.com/renesas/zephyr/wiki/Run-AWS-IOT-core-MQTT-sample-on-EK%E2%80%90RA8M1)
+* [MCUboot ML‐DSA‐87 post‐quantum secure boot on EK‐RA8P1](https://github.com/renesas/zephyr/wiki/MCUboot-ML%E2%80%90DSA%E2%80%9087-post%E2%80%90quantum-secure-boot-on-EK%E2%80%90RA8P1)
