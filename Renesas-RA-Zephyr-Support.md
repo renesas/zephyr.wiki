@@ -123,7 +123,10 @@ For required tool and environment setup to develop Zephyr, please check: [Gettin
 
 | Branch name | Information |
 | ------ | ------ |
-| [wip_ra](https://github.com/renesas/zephyr/tree/wip_ra) | Work in progress for RA platforms. Includes features not yet upstreamed and changes currently under review in open Pull Requests.|
+| [zephyr: wip_ra](https://github.com/renesas/zephyr/tree/wip_ra) | Work in progress for RA platforms. Includes features not yet upstreamed and changes currently underreview in open Pull Requests.|
+| [mcuboot: v2.4.0-zephyr-pqc-port](https://github.com/renesas/mcuboot/tree/v2.4.0-zephyr-pqc-port) | MCUboot v2.4.0 with ML-DSA 87 post-quantum support: bootloadersignature verification (Pure mode, through the PSA Crypto API), `imgtool` ML-DSA 87 signing and key handling, and Zephyr sysbuild integration. |
+| [tf-psa-crypto: v1.1.0-zephyr-pqc-port](https://github.com/renesas/tf-psa-crypto/tree/v1.1.0-zephyr-pqc-port) | TF-PSA-Crypto v1.1.0 with ML-DSA 87 added to the PSA CryptoAPI, backed by the mldsa-native driver. MCUboot and Zephyr crypto use it to verify ML-DSA signatures. |
+| [mbedtls: 554163f6](https://github.com/zephyrproject-rtos/mbedtls/tree/554163f6f7b2ec71fed9b423e81f2217a8615d29) | The Mbed TLS module stays on the upstream Zephyr fork,pinned to the same commit as Zephyr `main`. No Renesas fork is required. All PSA/PQC crypto goes through TF-PSA-Crypto above. |
 
 **Additions in `wip_ra` compared to Zephyr [main](https://github.com/zephyrproject-rtos/zephyr/):**
 
