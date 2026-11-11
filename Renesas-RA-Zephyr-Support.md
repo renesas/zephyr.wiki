@@ -171,6 +171,37 @@ For required tool and environment setup to develop Zephyr, please check: [Gettin
   | Tooling | `rfp` runner: `--erase-chip`, `--file`, and shared connection arguments (programs the TrustZone partition data for TF-M builds). `gen_dts_cmake` support for phandle-array properties. |
   | Arch | Cortex-M fix: clear `ctx_saved` in the FP context save. |
 
+**TF-M support in `wip_ra8m2`:**
+
+ TF-M v2.3.0 runs on the Cortex-M85 (CPU0) and serves the Zephyr non-secure image through TrustZone. Supported targets are ek_ra8m2/r7ka8m2jflcac/cm85/ns` and `ek_ra8p1/r7ka8p1kflcac/cm85/ns`.
+
+| Area | Status |
+| --- | --- |
+| Secure boot (BL2) | MCUboot-based BL2 in MRAM verifies two images, the TF-M secure image and the Zephyr non-secure image, with ML-DSA 87 signatures (`MCUBOOT_HW_KEY`: full public key in the image, hash checked against OTP). Upgrade strategy: `OVERWRITE_ONLY` with primary and secondary slots per image. Rollback protection through NV counters. |
+| Image signing | The Zephyr build signs both images with ML-DSA 87 (`CONFIG_TFM_KEY_FILE_S`, `CONFIG_TFM_KEY_FILE_NS`, default: TF-M development keys) and produces `tfm_merged.hex` (BL2 + TF-M + NS). |
+| Provisioning | Dummy provisioning only (`TFM_DUMMY_PROVISIONING`): HUK, IAK and BL2 key hashes are fixed values written to OTP on first boot. Using custom BL2 keys requires updating the key hashes in `bl2/src/provisioning.c`. The provisioning bundle flow is not supported. |
+| OTP / NV counters | Emulated in a dedicated secure MRAM partition (`tfm-otp`), with backup copy. Erased by a chip erase, which triggers provisioning again. |
+| SPM | IPC backend, isolation level 1, FPU enabled for secure and non-secure. |
+| Crypto partition | PSA Crypto API through TF-PSA-Crypto 1.1.0, including ML-DSA 87 verification (mldsa-native driver, reduced-RAM mode). Non-secure Zephyr code uses it with `CONFIG_PSA_CRYPTO_PROVIDER_TFM`. |
+| Internal Trusted Storage | Enabled, stored in secure MRAM (`tfm-its`, 16 KB). |
+| Protected Storage | Enabled with encryption, stored in secure MRAM (`tfm-ps`, 32 KB). |
+| Platform partition | Enabled: system reset and the Renesas ioctl service (interrupt CPU selection). |
+| TrustZone setup | MRAM and SRAM secure/non-secure boundaries come from the partition data file (`bl2.rpd`), which `west flash -r rfp` programs before the images. |
+| Clocks | Clock registers are secure. OCTACLK can be assigned to the non-secure side so that the NS OSPI_B driver can reprogram it. |
+| Dual core | TF-M serves the CM85 only. The CM33 (CPU1) runs a separate non-secure Zephyr image that is not a TF-M client. It is started by the CM85 NS image, or after verification in the `tfm_dual_core_ospi` sample. |
+| Tests | TF-M regression suites (`tests/modules/tf-m/regression`), including `tfm.regression.mldsa87` for EK-RA8M2 and EK-RA8P1. |
+
+**Not supported / not enabled:**
+
+| Feature | Note |
+| --- | --- |
+| Initial Attestation, Firmware Update partitions | Not enabled in the Zephyr integration. |
+| Isolation levels 2 and 3 | Not validated on RA. |
+| Image encryption, image binding, fault injection hardening (FIH) | Not enabled. |
+| CM33 as TF-M mailbox client | The TF-M platform contains mailbox code, but Zephyr builds with `RA_CM33_NS_PRESENT=OFF`. |
+| Non-secure image in external (OSPI) flash | Needs a TF-M flash driver for the external flash, not yet available. Code can still be executed from OSPI by the NS image, as in `mram_ospi_dispatch`. |
+| Production provisioning | Only dummy provisioning is available. |
+
 For on going PR on Zephyr upstream activity regarding Renesas RA MCU series on Zephyr, please visit: https://github.com/zephyrproject-rtos/zephyr/labels/platform%3A%20Renesas%20RA
 
 
