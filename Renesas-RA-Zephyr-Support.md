@@ -120,7 +120,7 @@ For required tool and environment setup to develop Zephyr, please check: [Gettin
   `$ west flash`
 
 ## WIP integration branch information
-
+### wip_ra
 | Branch name | Information |
 | ------ | ------ |
 | [zephyr: wip_ra](https://github.com/renesas/zephyr/tree/wip_ra) | Work in progress for RA platforms. Includes features not yet upstreamed and changes currently underreview in open Pull Requests.|
@@ -145,6 +145,31 @@ For required tool and environment setup to develop Zephyr, please check: [Gettin
 | SoC/tooling | Enable I/D-cache (RA8M1/RA8T1), ARM_MPU enablement (RA8D1), clock-control sys_clk selection fix, `hal_renesas` revision update. |
 | ETHERC enhancements | Support network DMA buffer allocation into No-Cache memory and Zero-copy in HAL layer. |
 | ADC_B | Renesas ADC_B support for RA8x2 series|
+
+
+### wip_ra8m2
+
+| Branch name | Information |
+  | ------ | ------ |
+  | [zephyr: wip_ra8m2](https://github.com/renesas/zephyr/tree/wip_ra8m2) | Work in progress for EK-RA8M2 and EK-RA8P1, based on Zephyr v4.5.0. Adds TrustZone with TF-M, ML-DSA 87 post-quantum secure boot, and the USB host class stack. Includes features not yet upstreamed. |
+  | [hal_renesas: wip_ra8m2](https://github.com/renesas/hal_renesas/tree/wip_ra8m2) | Renesas FSP HAL with the RA8M2 / RA8P1 support needed by the TrustZone, OSPI and USB host changes. |
+  | [mcuboot: mcuboot_v2.5.0+pqc-branch](https://github.com/renesas/mcuboot/tree/mcuboot_v2.5.0+pqc-branch) | MCUboot v2.5.0 with ML-DSA 87 post-quantum support: bootloader signature verification (Pure mode, through the PSA Crypto API), `imgtool` ML-DSA 87 signing and key handling, multiple verification keys, and Zephyr sysbuild integration. |
+  | [tf-psa-crypto: zephyr_tf-psa-crypto-1.1.0+pqc-branch](https://github.com/renesas/tf-psa-crypto/tree/zephyr_tf-psa-crypto-1.1.0+pqc-branch) | TF-PSA-Crypto v1.1.0 with ML-DSA 87 added to the PSA Crypto API, backed by the mldsa-native driver. MCUboot, TF-M and Zephyr crypto use it to verify ML-DSA signatures. |
+  | [trusted-firmware-m: zephyr_tf-m_v2.3.0](https://github.com/zephyrproject-rtos/trusted-firmware-m/tree/zephyr_tf-m_v2.3.0) | Upstream Zephyr TF-M v2.3.0. The Renesas RA8M2 / RA8P1 platform port, ML-DSA 87 BL2 support and regression tests are applied as patches from `zephyr/patches.yml` (`west patch apply`). No Renesas fork is required. |
+  | [mbedtls: 098e120a](https://github.com/zephyrproject-rtos/mbedtls/tree/098e120afb51877ed814bdc04443890ae12e0642) | The Mbed TLS module stays on the upstream Zephyr fork, pinned to a revision that matches TF-PSA-Crypto 1.1.0. No Renesas fork is required. All PSA/PQC crypto goes through TF-PSA-Crypto above. |
+
+  **Additions in `wip_ra8m2` compared to Zephyr [v4.5.0](https://github.com/zephyrproject-rtos/zephyr/releases/tag/v4.5.0):**
+
+  | Area | Features |
+  | --- | --- |
+  | TrustZone / TF-M | TF-M support for RA8M2 and RA8P1: TrustZone-M and secure clock enablement, SoC devicetrees restructured for secure/non-secure, secure and NS board variants for CM85 and CM33 on EK-RA8M2 and EK-RA8P1, devicetree partition CMake helpers, and the TF-M platform port applied as `west` patches. |
+  | Dual core | CM85 (TF-M, non-secure) and CM33 operation on one device, with the `tfm_dual_core` sample, and the `tfm_dual_core_ospi` sample that starts the CM33 from OSPI flash only after verifying its image. |
+  | Crypto / PQC | ML-DSA 87 post-quantum signatures for MCUboot and TF-M BL2 secure boot, sysbuild ML-DSA signature type, TF-M regression configuration for ML-DSA 87, a reduced-RAM option for the ML-DSA driver, and static PSA key slots sized for ML-DSA 87 keys. |
+  | OSPI / XIP | `mram_ospi_dispatch` sample: a dispatcher in MRAM verifies a signed (ML-DSA 87) code image in OSPI flash before executing it in place. Supports MCUboot (secure) and TF-M (non-secure) builds on EK-RA8M2 and EK-RA8P1. |
+  | USB host | USB host class drivers: CDC ACM, CDC-ECM, HID, MSC (with disk-access glue), DFU, vendor and Billboard. Also BOS descriptor fetch, hub enumeration fixes, HS/FS reset signaling and port speed handling, dynamic host/device role switching for the RA UDC, USB shell commands, a zperf CDC-ECM sample, and EK-RA8M2 test support. |
+  | Flash / MRAM | MRAM flash driver takes its size from the MRAM node `reg`. |
+  | Tooling | `rfp` runner: `--erase-chip`, `--file`, and shared connection arguments (programs the TrustZone partition data for TF-M builds). `gen_dts_cmake` support for phandle-array properties. |
+  | Arch | Cortex-M fix: clear `ctx_saved` in the FP context save. |
 
 For on going PR on Zephyr upstream activity regarding Renesas RA MCU series on Zephyr, please visit: https://github.com/zephyrproject-rtos/zephyr/labels/platform%3A%20Renesas%20RA
 
