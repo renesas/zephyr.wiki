@@ -66,8 +66,7 @@ Connect **CN15 (LCD)** on the RZ/A2M EVK board to **CN32 (TFT Header)** on the R
 </thead>
 <tbody>
 <tr><td rowspan="3"><code>samples/drivers/display</code></td><td>RGB565</td><td><pre><code>west build -p always -b rza2m_evk --shield renesas_rsk_tft samples/drivers/display -- -DCONFIG_TEST=y</code></pre></td></tr>
-<tr><td>CLUT1</td><td><pre><code>west build -p always -b rza2m_evk samples/drivers/display -- \
-  -DSHIELD=renesas_rsk_tft \
+<tr><td>CLUT1</td><td><pre><code>west build -p always -b rza2m_evk --shield renesas_rsk_tft samples/drivers/display -- \
   -DCONFIG_TEST=y \
   -DEXTRA_DTC_OVERLAY_FILE=boards/rza2m_evk_clut1.overlay</code></pre></td></tr>
 <tr><td>RGB888</td><td><pre><code>west build -p always -b rza2m_evk --shield renesas_rsk_tft samples/drivers/display -- \
@@ -77,8 +76,7 @@ Connect **CN15 (LCD)** on the RZ/A2M EVK board to **CN32 (TFT Header)** on the R
   -DCONFIG_DISPLAY_COLOR_PALETTE_MAX_SIZE=256 \
   -DEXTRA_DTC_OVERLAY_FILE=boards/rza2m_evk_clut8.overlay</code></pre></td></tr>
 <tr><td rowspan="6"><code>tests/drivers/display/display_read_write</code></td><td>RGB565</td><td><pre><code>west build -p always -b rza2m_evk --shield renesas_rsk_tft tests/drivers/display/display_read_write</code></pre></td></tr>
-<tr><td>CLUT1</td><td><pre><code>west build -p always -b rza2m_evk tests/drivers/display/display_read_write -- \
-  -DSHIELD=renesas_rsk_tft \
+<tr><td>CLUT1</td><td><pre><code>west build -p always -b rza2m_evk --shield renesas_rsk_tft tests/drivers/display/display_read_write -- \
   -DEXTRA_DTC_OVERLAY_FILE=../../../../samples/drivers/display/boards/rza2m_evk_clut1.overlay</code></pre></td></tr>
 <tr><td>CLUT4</td><td><pre><code>west build -p always -b rza2m_evk --shield renesas_rsk_tft tests/drivers/display/display_read_write -- \
   -DCONFIG_DISPLAY_COLOR_PALETTE=y \
