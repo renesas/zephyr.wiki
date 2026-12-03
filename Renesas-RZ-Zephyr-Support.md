@@ -10,7 +10,7 @@ The following content in this page describes current Zephyr support status for R
 | Device name | Status | Samples and demo Hardware connection|
 | ----------- | ------ | ---------------- |
 | [RZ/A3UL-SMARC][RZ/A3UL-SMARC Renesas] | Available on Zephyr main repository <br> [RZ/A3UL-SMARC Zephyr documentation][RZ/A3UL-SMARC Zephyr] | [RZ/A3UL-SMARC Sample and Demo hardware configuration][RZ/A3UL-SMARC HW connection] |
-| [RZ/A3M-EK][RZ/A3M-EK Renesas] | Available on Renesas [wip_rz](https://github.com/renesas/zephyr/tree/wip_rz) branch | [RZ/A3M-EK Sample and Demo hardware configuration][RZ/A3M-EK HW connection] |
+| [RZ/A3M-EK][RZ/A3M-EK Renesas] | Available on Zephyr main repository <br> [RZ/A3M-EK Zephyr documentation][RZ/A3M-EK Zephyr] | [RZ/A3M-EK Sample and Demo hardware configuration][RZ/A3M-EK HW connection] |
 | [RZ/A2M-EVK][RZ/A2M-EVK Renesas] | Available on Zephyr main repository <br> [RZ/A2M-EVK Zephyr documentation][RZ/A2M-EVK Zephyr] | [RZ/A2M-EVK Sample and Demo hardware configuration][RZ/A2M-EVK HW connection] |
 | [RZ/G3S-SMARC][RZ/G3S-SMARC Renesas] | Available on Zephyr main repository <br> [RZ/G3S-SMARC Zephyr documentation][RZ/G3S-SMARC Zephyr] | [RZ/G3S-SMARC Sample and Demo hardware configuration][RZ/G3S-SMARC HW connection] |
 | [RZ/G2L-SMARC][RZ/G2L-SMARC Renesas] | Available on Zephyr main repository <br> [RZ/G2L-SMARC Zephyr documentation][RZ/G2L-SMARC Zephyr] | [RZ/G2L-SMARC Sample and Demo hardware configuration][RZ/G2L-SMARC HW connection] |
@@ -117,6 +117,7 @@ For ongoing PR on Zephyr upstream activity regarding Renesas RZ MPU series on Ze
 [RZ/A2M-EVK Renesas]: <https://www.renesas.com/en/design-resources/boards-kits/rz-a2m-evkit>
 [RZ/A2M-EVK Zephyr]: <https://docs.zephyrproject.org/latest/boards/renesas/rza2m_evk/doc/index.html>
 [RZ/A2M-EVK HW connection]: <https://github.com/renesas/zephyr/wiki/RZA2M%E2%80%90EVK-Sample-and-Demo-hardware-configuration>
+[RZ/A3M-EK Zephyr]: <https://docs.zephyrproject.org/latest/boards/renesas/rza3m_ek/doc/index.html>
 [RZ/A3M-EK Renesas]: <https://www.renesas.com/en/design-resources/boards-kits/ek-rz-a3m>
 [RZ/A3M-EK HW connection]: <https://github.com/renesas/zephyr/wiki/RZA3M%E2%80%90EK-Sample-and-Demo-hardware-configuration>
 
