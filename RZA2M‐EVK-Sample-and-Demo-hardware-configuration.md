@@ -53,7 +53,7 @@ The UART port is accessed by USB-Serial port (CN5).
 
 > Note: only available on wip_rz branch
 
-Connect **CN15 (LCD)** on the RZ/A2M EVK board to **CN32 (TFT Header)** on the RSK TFT Application Board (*RSK+RZA1H RSK TFT Application Board Application Note*).
+Connect **CN15 (LCD)** on the RZ/A2M EVK board to **CN32 (TFT Header)** on the RSK TFT Application Board ([*RSK+RZA1H RSK TFT Application Board Application Note*](https://www.renesas.com/us/en/document/apn/rskrza1h-rsk-tft-application-board-application-note)).
 
 **Pixel format**
 
@@ -75,52 +75,48 @@ Connect **CN15 (LCD)** on the RZ/A2M EVK board to **CN32 (TFT Header)** on the R
 | | CLUT8 | `west build -p always -b rza2m_evk --shield renesas_rsk_tft tests/drivers/display/display_read_write -- -DCONFIG_DISPLAY_COLOR_PALETTE=y -DCONFIG_DISPLAY_COLOR_PALETTE_MAX_SIZE=256 -DEXTRA_DTC_OVERLAY_FILE=../../../../samples/subsys/display/color_palette/boards/rza2m_evk_clut8.overlay` |
 | | YCbCr422 | `west build -p always -b rza2m_evk --shield renesas_rsk_tft tests/drivers/display/display_read_write -- -DEXTRA_DTC_OVERLAY_FILE=boards/rza2m_evk_yuyv.overlay` |
 | | RGB888 | `west build -p always -b rza2m_evk --shield renesas_rsk_tft tests/drivers/display/display_read_write -- -DEXTRA_DTC_OVERLAY_FILE=../../../../samples/drivers/display/boards/rza2m_evk_xrgb8888.overlay` |
-| `samples/modules/lvgl/demos` | RGB565 (Benchmark)(*) | `west build -p always -b rza2m_evk --shield renesas_rsk_tft samples/modules/lvgl/demos -- -DCONFIG_LV_Z_DEMO_BENCHMARK=y` |
+| `samples/modules/lvgl/demos` | RGB565 (Benchmark)(*) | `west build -p always -b rza2m_evk --shield renesas_rsk_tft samples/modules/lvgl/demos -- -DCONFIG_LV_Z_DEMO_BENCHMARK=y -DCONFIG_LV_DEF_REFR_PERIOD=16` |
 | | RGB565 (Widgets) | `west build -p always -b rza2m_evk --shield renesas_rsk_tft samples/modules/lvgl/demos -- -DCONFIG_LV_Z_DEMO_WIDGETS=y` |
 
 **(*) LVGL benchmark result**
 
-LVGL 9.6.0 benchmark on Zephyr (`samples/modules/lvgl/demos` with `-DCONFIG_LV_Z_DEMO_BENCHMARK=y`, input format RGB565, output format RGB888). Times are in ms.
+LVGL 9.6.0 benchmark on Zephyr (`samples/modules/lvgl/demos` with `-DCONFIG_LV_Z_DEMO_BENCHMARK=y -DCONFIG_LV_DEF_REFR_PERIOD=16`, input format RGB565, output format RGB888). Times are in ms.
 
 | Scene | Avg. CPU | Avg. FPS | Avg. time | Render time | Flush time |
 |---|---|---|---|---|---|
-| Empty screen | 19% | 29 | 13 | 1 | 12 |
-| Moving wallpaper | 26% | 29 | 16 | 4 | 12 |
-| Single rectangle | 3% | 29 | 8 | 0 | 8 |
-| Multiple rectangles | 23% | 29 | 16 | 1 | 15 |
-| Multiple RGB images | 15% | 29 | 12 | 1 | 11 |
-| Multiple ARGB images | 20% | 29 | 13 | 3 | 10 |
-| Rotated ARGB images | 29% | 29 | 18 | 7 | 11 |
-| Multiple labels | 33% | 29 | 18 | 5 | 13 |
-| Screen sized text | 81% | 25 | 38 | 27 | 11 |
-| Multiple arcs | 7% | 29 | 10 | 1 | 9 |
-| Containers | 12% | 29 | 11 | 2 | 9 |
+| Empty screen | 38% | 58 | 16 | 2 | 14 |
+| Moving wallpaper | 51% | 59 | 16 | 4 | 12 |
+| Single rectangle | 8% | 59 | 16 | 0 | 16 |
+| Multiple rectangles | 47% | 59 | 16 | 1 | 15 |
+| Multiple RGB images | 20% | 59 | 15 | 0 | 15 |
+| Multiple ARGB images | 27% | 59 | 15 | 1 | 14 |
+| Rotated ARGB images | 39% | 59 | 15 | 4 | 11 |
+| Multiple labels | 65% | 59 | 15 | 5 | 10 |
+| Screen sized text | 81% | 24 | 38 | 27 | 11 |
+| Multiple arcs | 13% | 59 | 15 | 1 | 14 |
+| Containers | 12% | 59 | 15 | 1 | 14 |
 | Containers with overlay | 55% | 29 | 31 | 13 | 18 |
-| Containers with opa | 16% | 29 | 13 | 4 | 9 |
-| Containers with opa_layer | 27% | 29 | 16 | 7 | 9 |
-| Containers with scrolling | 35% | 29 | 17 | 6 | 11 |
-| Widgets demo | 56% | 29 | 26 | 14 | 12 |
-| **All scenes avg.** | **28%** | **28** | **17** | **6** | **11** |
-
-Notes from the log: FPS is capped at about 29-30 by the default 33 ms LVGL refresh period (`CONFIG_LV_DEF_REFR_PERIOD=33`).
+| Containers with opa | 17% | 59 | 15 | 2 | 13 |
+| Containers with opa_layer | 27% | 59 | 15 | 5 | 10 |
+| Containers with scrolling | 70% | 59 | 15 | 7 | 8 |
+| Widgets demo | 75% | 42 | 23 | 14 | 9 |
+| **All scenes avg.** | **40%** | **53** | **17** | **5** | **12** |
 
 ## **Thermostat app (`app/thermostat`)**
 
 >Note: only available on wip_rz branch
 
-LVGL thermostat demo (Elite skin) on the in-tree VDC6 driver: 800x480 panel and FT5x16 touch from the `renesas_rsk_tft` shield. Details are in `app/thermostat/README.md`.
+LVGL thermostat demo (Elite skin) on the in-tree VDC6 driver: 800x480 panel and FT5x16 touch from the `renesas_rsk_tft` shield (~59 FPS). Details are in `app/thermostat/README.md`
 
 | Configuration | Input format (`input-pixel-format`) | Build command |
 |---|---|---|
 | Double buffer (default) | RGB565 | `west build -p always -b rza2m_evk --shield renesas_rsk_tft app/thermostat` |
 | Zero copy | XRGB8888 | `west build -p always -b rza2m_evk --shield renesas_rsk_tft app/thermostat -- -DEXTRA_CONF_FILE=xrgb8888.conf -DEXTRA_DTC_OVERLAY_FILE=xrgb8888.overlay` |
-| Double buffer (**RAM overflow**) | XRGB8888 | `west build -p always -b rza2m_evk --shield renesas_rsk_tft app/thermostat -- -DEXTRA_DTC_OVERLAY_FILE=xrgb8888.overlay` |
 
 Memory footprint (internal SRAM: 3968 KB):
 
-| | RGB565 double buffer | XRGB8888 zero copy | XRGB8888 double buffer |
-|---|---|---|---|
-| Driver framebuffers | 2 × 750 KB (`CONFIG_RENESAS_RZA2M_VDC6_FB_DOUBLE=y`, default) | None (`CONFIG_RENESAS_RZA2M_VDC6_FB_ZERO_COPY=y`) | 2 × 1500 KB (`CONFIG_RENESAS_RZA2M_VDC6_FB_DOUBLE=y`, default) |
-| LVGL buffers | 2 × 75 KB, partial refresh | 1 × 1.5 MB, direct rendering | 2 × 75 KB, partial refresh |
-| RAM usage | 3404 KB (85.8%) | 3252 KB (82.0%) | About 4904 KB (123.6%): link fails, overflows by 936 KB |
-
+| | RGB565 double buffer | XRGB8888 zero copy |
+|---|---|---|
+| Driver framebuffers | 2 × 750 KB (`CONFIG_RENESAS_RZA2M_VDC6_FB_DOUBLE=y`, default) | None (`CONFIG_RENESAS_RZA2M_VDC6_FB_ZERO_COPY=y`) |
+| LVGL buffers | 2 × 75 KB, partial refresh | 1 × 1.5 MB, direct rendering |
+| RAM usage | 3404 KB (85.8%) | 3252 KB (82.0%) |
