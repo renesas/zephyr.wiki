@@ -102,11 +102,7 @@ LVGL 9.6.0 benchmark on Zephyr (`samples/modules/lvgl/demos` with `-DCONFIG_LV_Z
 | Widgets demo | 56% | 29 | 26 | 14 | 12 |
 | **All scenes avg.** | **28%** | **28** | **17** | **6** | **11** |
 
-Notes from the log:
-
-- FPS is capped at about 29-30 by the default 33 ms LVGL refresh period (`CONFIG_LV_DEF_REFR_PERIOD`).
-- `LV_USE_CHECK_ARG` is enabled, which slows the widgets demo.
-- `LV_DRAW_LAYER_SIMPLE_BUF_SIZE` is small, which makes `opa_layered` slow; LVGL suggests at least 1/20 of the screen (> 38 kB).
+Notes from the log: FPS is capped at about 29-30 by the default 33 ms LVGL refresh period (`CONFIG_LV_DEF_REFR_PERIOD=33`).
 
 ## **Thermostat app (`app/thermostat`)**
 
