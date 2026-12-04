@@ -114,7 +114,7 @@ LVGL thermostat demo (Elite skin) on the in-tree VDC6 driver: 800x480 panel and 
 |---|---|---|
 | Double buffer (default) | RGB565 | `west build -p always -b rza2m_evk --shield renesas_rsk_tft app/thermostat` |
 | Zero copy | XRGB8888 | `west build -p always -b rza2m_evk --shield renesas_rsk_tft app/thermostat -- -DEXTRA_CONF_FILE=xrgb8888.conf -DEXTRA_DTC_OVERLAY_FILE=xrgb8888.overlay` |
-| Double buffer (not supported, RAM overflow) | XRGB8888 | `west build -p always -b rza2m_evk --shield renesas_rsk_tft app/thermostat -- -DEXTRA_DTC_OVERLAY_FILE=xrgb8888.overlay` |
+| Double buffer (**RAM overflow**) | XRGB8888 | `west build -p always -b rza2m_evk --shield renesas_rsk_tft app/thermostat -- -DEXTRA_DTC_OVERLAY_FILE=xrgb8888.overlay` |
 
 Memory footprint (internal SRAM: 3968 KB):
 
