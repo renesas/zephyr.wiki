@@ -121,10 +121,10 @@ Memory footprint (internal SRAM: 3968 KB, serial flash: 4096 KB):
 
 | Configuration | Avg. CPU / FPS | Input format (`input-pixel-format`) | Build command |
 |---|---|---|---|
-| Double buffer (default) | 25% / 59 FPS | RGB565 | `west build -p always -b rza2m_evk --shield renesas_rsk_tft app/thermostat` |
-| Zero copy | 25% / 59 FPS | XRGB8888 | `west build -p always -b rza2m_evk --shield renesas_rsk_tft app/thermostat -- -DEXTRA_CONF_FILE=xrgb8888.conf -DEXTRA_DTC_OVERLAY_FILE=xrgb8888.overlay` |
-| Double buffer, XiP | 40% / 40 FPS | XRGB8888 | `west build -p always -b rza2m_evk --shield renesas_rsk_tft app/thermostat -- -DEXTRA_CONF_FILE=xrgb8888_xip.conf -DEXTRA_DTC_OVERLAY_FILE=xrgb8888.overlay` |
-| Double buffer, XiP, 2D GPU | 45% / 35 FPS | XRGB8888 | `west build -p always -b rza2m_evk --shield renesas_rsk_tft app/thermostat -- '-DEXTRA_CONF_FILE=xrgb8888_xip.conf;dave2d.conf' '-DEXTRA_DTC_OVERLAY_FILE=xrgb8888.overlay;dave2d.overlay' -DRZA2M_DAVE2D_LIBRARY="$PWD/dave2d/libdave2d.a"` |
+| Double buffer (default) | `25% / 59 FPS` | RGB565 | `west build -p always -b rza2m_evk --shield renesas_rsk_tft app/thermostat` |
+| Zero copy | `25% / 59 FPS` | XRGB8888 | `west build -p always -b rza2m_evk --shield renesas_rsk_tft app/thermostat -- -DEXTRA_CONF_FILE=xrgb8888.conf -DEXTRA_DTC_OVERLAY_FILE=xrgb8888.overlay` |
+| Double buffer, XiP | `40% / 40 FPS` | XRGB8888 | `west build -p always -b rza2m_evk --shield renesas_rsk_tft app/thermostat -- -DEXTRA_CONF_FILE=xrgb8888_xip.conf -DEXTRA_DTC_OVERLAY_FILE=xrgb8888.overlay` |
+| Double buffer, XiP, 2D GPU | `45% / 35 FPS` | XRGB8888 | `west build -p always -b rza2m_evk --shield renesas_rsk_tft app/thermostat -- '-DEXTRA_CONF_FILE=xrgb8888_xip.conf;dave2d.conf' '-DEXTRA_DTC_OVERLAY_FILE=xrgb8888.overlay;dave2d.overlay' -DRZA2M_DAVE2D_LIBRARY="$PWD/dave2d/libdave2d.a"` |
 
 - **Zero copy:** LVGL redraws the only buffer while the VDC6 scans it out, so redrawn areas may tear. A second 1.5 MB buffer does not fit while the code runs from RAM.
 - **Double buffer, XiP:** running the code from flash frees RAM for a second full-screen buffer. The driver switches the VDC6 to the new buffer at Vsync, so the screen does not tear. The cost is slower code fetches from flash and the copy LVGL makes to keep both buffers in sync.
