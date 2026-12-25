@@ -121,7 +121,7 @@ Memory footprint (internal SRAM: 3968 KB, serial flash: 4096 KB):
 
 | Configuration | Avg. CPU / FPS / Render + Flush time | Input format (`input-pixel-format`) | Build command |
 |---|---|---|---|
-| Double buffer (default) | TBD | RGB565 | `west build -p always -b rza2m_evk --shield renesas_rsk_tft app/thermostat` |
+| Double buffer (default) | xx % /xx /xx ms| RGB565 | `west build -p always -b rza2m_evk --shield renesas_rsk_tft app/thermostat` |
 | Zero copy | TBD | XRGB8888 | `west build -p always -b rza2m_evk --shield renesas_rsk_tft app/thermostat -- -DEXTRA_CONF_FILE=xrgb8888.conf -DEXTRA_DTC_OVERLAY_FILE=xrgb8888.overlay` |
 | Double buffer, XiP | TBD | XRGB8888 | `west build -p always -b rza2m_evk --shield renesas_rsk_tft app/thermostat -- -DEXTRA_CONF_FILE=xrgb8888_xip.conf -DEXTRA_DTC_OVERLAY_FILE=xrgb8888.overlay` |
 | Double buffer, XiP, 2D GPU | TBD | XRGB8888 | `west build -p always -b rza2m_evk --shield renesas_rsk_tft app/thermostat -- '-DEXTRA_CONF_FILE=xrgb8888_xip.conf;dave2d.conf' '-DEXTRA_DTC_OVERLAY_FILE=xrgb8888.overlay;dave2d.overlay' -DRZA2M_DAVE2D_LIBRARY="$PWD/dave2d/libdave2d.a"` |
