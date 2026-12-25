@@ -119,14 +119,12 @@ Build from the `zephyr/` directory. The 2D GPU build links the D/AVE 2D library 
 
 Memory footprint (internal SRAM: 3968 KB, serial flash: 4096 KB):
 
-| | RGB565 double buffer | XRGB8888 zero copy | XRGB8888 double buffer, XiP | XRGB8888 double buffer, XiP, 2D GPU |
-|---|---|---|---|---|
-| Code | RAM | RAM | Flash (`CONFIG_XIP=y`) | Flash (`CONFIG_XIP=y`) |
-| Driver framebuffers | 2 × 750 KB (`CONFIG_RENESAS_RZA2M_VDC6_FB_DOUBLE=y`, default) | None (`CONFIG_RENESAS_RZA2M_VDC6_FB_ZERO_COPY=y`) | None (`CONFIG_RENESAS_RZA2M_VDC6_FB_ZERO_COPY=y`) | None (`CONFIG_RENESAS_RZA2M_VDC6_FB_ZERO_COPY=y`) |
-| LVGL buffers | 2 × 75 KB, partial refresh | 1 × 1.5 MB, direct rendering | 2 × 1.5 MB, direct rendering, static | 2 × 1.5 MB, direct rendering, in the D1 pool (`CONFIG_LV_Z_BUFFER_ALLOC_D1=y`) |
-| Renderer | CPU | CPU | CPU | D/AVE 2D and NEON |
-| RAM usage | 3404 KB (85.8%) | 3256 KB (82.1%) | 3476 KB (87.6%) | 3924 KB (98.9%) |
-| Flash usage | | | 1323528 B (31.6%) | 1405500 B (33.5%) |
+| Configuration | Avg. CPU / FPS / Render + Flush time | Input format (`input-pixel-format`) | Build command |
+|---|---|---|---|
+| Double buffer (default) | TBD | RGB565 | `west build -p always -b rza2m_evk --shield renesas_rsk_tft app/thermostat` |
+| Zero copy | TBD | XRGB8888 | `west build -p always -b rza2m_evk --shield renesas_rsk_tft app/thermostat -- -DEXTRA_CONF_FILE=xrgb8888.conf -DEXTRA_DTC_OVERLAY_FILE=xrgb8888.overlay` |
+| Double buffer, XiP | TBD | XRGB8888 | `west build -p always -b rza2m_evk --shield renesas_rsk_tft app/thermostat -- -DEXTRA_CONF_FILE=xrgb8888_xip.conf -DEXTRA_DTC_OVERLAY_FILE=xrgb8888.overlay` |
+| Double buffer, XiP, 2D GPU | TBD | XRGB8888 | `west build -p always -b rza2m_evk --shield renesas_rsk_tft app/thermostat -- '-DEXTRA_CONF_FILE=xrgb8888_xip.conf;dave2d.conf' '-DEXTRA_DTC_OVERLAY_FILE=xrgb8888.overlay;dave2d.overlay' -DRZA2M_DAVE2D_LIBRARY="$PWD/dave2d/libdave2d.a"` |
 
 - **Zero copy:** LVGL redraws the only buffer while the VDC6 scans it out, so redrawn areas may tear. A second 1.5 MB buffer does not fit while the code runs from RAM.
 - **Double buffer, XiP:** running the code from flash frees RAM for a second full-screen buffer. The driver switches the VDC6 to the new buffer at Vsync, so the screen does not tear. The cost is slower code fetches from flash and the copy LVGL makes to keep both buffers in sync.
